@@ -1,0 +1,16 @@
+// Bastion chess engine - evaluation
+#pragma once
+#include "position.h"
+
+extern const int PieceValue[7];
+
+void initEval();
+
+// Static evaluation in centipawns from the side to move's point of view.
+int evaluate(const Position& pos);
+
+// Sealed Regions test. Returns true only when the position is a PROVEN draw:
+// every pawn is permanently blocked by another pawn, and neither side's pieces
+// can ever reach a square where a capture or a check becomes possible.
+// The test over-estimates where pieces can go, so a "true" answer is sound.
+bool isSealed(const Position& pos);

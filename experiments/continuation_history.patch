@@ -1,0 +1,107 @@
+diff -u /tmp/v3src/bastion/src/search.cpp bastion/src/search.cpp
+--- /tmp/v3src/bastion/src/search.cpp	2026-11-12 18:00:20.000000000 +0100
++++ bastion/src/search.cpp	2026-11-12 18:41:55.852904750 +0100
+@@ -23,6 +23,7 @@
+ }
+ 
+ void Searcher::clear() {
++    contHist.assign(768 * 768, 0);
+     std::fill(tt.begin(), tt.end(), TTEntry{});
+     std::memset(killers, 0, sizeof(killers));
+     std::memset(history, 0, sizeof(history));
+@@ -50,6 +51,23 @@
+     return false;
+ }
+ 
++// moveStack is indexed with an offset of 2 so that ply-1 and ply-2 are always valid.
++int Searcher::quietScore(const Position& pos, Move m, int ply) const {
++    int idx = pos.board[moveFrom(m)] * 64 + moveTo(m);
++    int s = history[pos.stm][moveFrom(m)][moveTo(m)];
++    if (moveStack[ply + 1] >= 0) s += contHist[moveStack[ply + 1] * 768 + idx];
++    if (moveStack[ply] >= 0) s += contHist[moveStack[ply] * 768 + idx];
++    return s;
++}
++
++void Searcher::updateQuiet(const Position& pos, Move m, int ply, int bonus) {
++    auto gravity = [&](auto& h) { h += bonus - h * std::abs(bonus) / 16384; };
++    int idx = pos.board[moveFrom(m)] * 64 + moveTo(m);
++    gravity(history[pos.stm][moveFrom(m)][moveTo(m)]);
++    if (moveStack[ply + 1] >= 0) gravity(contHist[moveStack[ply + 1] * 768 + idx]);
++    if (moveStack[ply] >= 0) gravity(contHist[moveStack[ply] * 768 + idx]);
++}
++
+ void Searcher::scoreMoves(const Position& pos, MoveList& ml, Move ttMove, int ply) const {
+     for (int i = 0; i < ml.n; i++) {
+         Move m = ml.moves[i];
+@@ -65,7 +83,7 @@
+         }
+         else if (m == killers[ply][0]) s = 900000;
+         else if (m == killers[ply][1]) s = 800000;
+-        else s = history[pos.stm][moveFrom(m)][moveTo(m)];
++        else s = quietScore(pos, m, ply);
+         ml.scores[i] = s;
+     }
+ }
+@@ -170,6 +188,7 @@
+             Position c = pos;
+             c.makeNull();
+             keyStack[rootKeyIdx + ply + 1] = c.key;
++            moveStack[ply + 2] = -1;
+             int R = 3 + depth / 4;
+             int score = -search(c, -beta, -beta + 1, depth - 1 - R, ply + 1, false);
+             if (stop) return 0;
+@@ -207,6 +226,7 @@
+         if (!c.makeMove(m)) continue;
+         legal++;
+         keyStack[rootKeyIdx + ply + 1] = c.key;
++        moveStack[ply + 2] = pos.board[moveFrom(m)] * 64 + moveTo(m);
+ 
+         int score;
+         if (legal == 1) {
+@@ -219,7 +239,7 @@
+                 if (m == killers[ply][0] || m == killers[ply][1]) r--;
+                 if (c.inCheck()) r--;
+                 if (!improving) r++;
+-                r -= history[pos.stm][moveFrom(m)][moveTo(m)] / 6000;
++                r -= quietScore(pos, m, ply) / 9000;
+                 r = std::clamp(r, 0, depth - 2);
+             }
+             score = -search(c, -alpha - 1, -alpha, depth - 1 - r, ply + 1, true);
+@@ -240,12 +260,8 @@
+                     if (quiet) {
+                         if (killers[ply][0] != m) { killers[ply][1] = killers[ply][0]; killers[ply][0] = m; }
+                         int bonus = std::min(depth * depth * 16, 2000);
+-                        auto update = [&](Move q, int b) {
+-                            int& h = history[pos.stm][moveFrom(q)][moveTo(q)];
+-                            h += b - h * std::abs(b) / 16384;
+-                        };
+-                        update(m, bonus);
+-                        for (int q = 0; q < nQuiets; q++) update(quiets[q], -bonus);
++                        updateQuiet(pos, m, ply, bonus);
++                        for (int q = 0; q < nQuiets; q++) updateQuiet(pos, quiets[q], ply, -bonus);
+                     }
+                     break;
+                 }
+@@ -285,6 +301,7 @@
+     stop = false;
+     nodes = 0;
+     std::memset(killers, 0, sizeof(killers));
++    for (int& x : moveStack) x = -1;
+ 
+     // Load game history for repetition detection
+     int n = int(gameKeys.size());
+diff -u /tmp/v3src/bastion/src/search.h bastion/src/search.h
+--- /tmp/v3src/bastion/src/search.h	2026-11-12 18:00:20.000000000 +0100
++++ bastion/src/search.h	2026-11-12 18:41:46.256565831 +0100
+@@ -47,6 +47,11 @@
+     int history[2][64][64];
+     int lmr[64][64];
+     int evalStack[MAX_PLY + 4];
++    // Continuation history: how good is (piece, to) as a follow-up to an earlier (piece, to)
++    std::vector<int16_t> contHist;            // [12*64][12*64]
++    int moveStack[MAX_PLY + 4];               // piece*64+to of the move made at each ply, -1 if none
++    int quietScore(const Position& pos, Move m, int ply) const;
++    void updateQuiet(const Position& pos, Move m, int ply, int bonus);
+     U64 keyStack[MAX_PLY + 1024];
+     int rootKeyIdx = 0;
+     Move rootBest = MOVE_NONE;
