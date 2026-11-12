@@ -2,7 +2,7 @@
 
 A UCI chess engine written in C++17. Working name, change it freely in `src/main.cpp`.
 
-Version 0.2.1 is the foundation plus the first tested improvements. The
+Version 0.2.2 is the foundation plus the first tested improvements. The
 long-term aim is a top-tier engine with NNUE evaluation and proven draw detection.
 
 ## What is in 0.2
@@ -87,6 +87,15 @@ simply capture each other. Condition 2 was missing. Fixed in 0.2.1.
 Example: `4k3/8/8/p1p1p1p1/PpPpPpPp/1P1P1P1P/8/3BKB2 w - - 0 1`. White is two
 bishops up but can never attack anything. Bastion reports a proven draw
 instantly. Stockfish 11 evaluates it as +9.22 at depth 60.
+
+## Endgame draw knowledge
+
+`drawScale` in `src/eval.cpp` scales the evaluation down in textbook drawn or
+drawish endings: lone minor piece, two knights against a bare king, pawnless
+endings with only a minor piece extra, rook pawns with the defending king at
+the queening corner (with no pieces or with the wrong-coloured bishop), and
+opposite-coloured bishops. Verified on known positions, not by Elo: these
+endings are too rare to measure in a few hundred games.
 
 ## Test results
 

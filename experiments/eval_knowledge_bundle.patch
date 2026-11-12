@@ -1,0 +1,123 @@
+diff --git a/src/eval.cpp b/src/eval.cpp
+index 29570a6..f608593 100644
+--- a/src/eval.cpp
++++ b/src/eval.cpp
+@@ -97,6 +97,12 @@ bool isSealed(const Position& pos) {
+ static const int MobMg[6] = {0, 4, 5, 2, 1, 0}, MobEg[6] = {0, 4, 5, 4, 2, 0};
+ static const int MobBase[6] = {0, 4, 6, 7, 13, 0};
+ static const int AttackWeight[6] = {0, 2, 2, 3, 5, 0};
++static const int ConnectedBonus[8] = {0, 0, 3, 6, 12, 25, 50, 0};
++constexpr U64 DARK_SQUARES = 0xAA55AA55AA55AA55ULL;
++
++static inline int dist(int a, int b) {
++    return std::max(std::abs(fileOf(a) - fileOf(b)), std::abs(rankOf(a) - rankOf(b)));
++}
+ 
+ int evaluate(const Position& pos) {
+     U64 wp = pos.bb(WHITE, PAWN), bp = pos.bb(BLACK, PAWN), pawns = wp | bp;
+@@ -107,6 +113,9 @@ int evaluate(const Position& pos) {
+     U64 occ = pos.occ();
+     U64 pawnAtt[2] = {((wp & ~FILE_A) << 7) | ((wp & ~FILE_H) << 9),
+                       ((bp & ~FILE_A) >> 9) | ((bp & ~FILE_H) >> 7)};
++    U64 attAll[2] = {pawnAtt[WHITE] | KingAttacks[pos.kingSq(WHITE)],
++                     pawnAtt[BLACK] | KingAttacks[pos.kingSq(BLACK)]};
++    U64 attMinor[2] = {0, 0}, attRook[2] = {0, 0};
+     int mg = 0, eg = 0, phase = 0;
+ 
+     for (int c = WHITE; c <= BLACK; c++) {
+@@ -121,22 +130,39 @@ int evaluate(const Position& pos) {
+             while (b) {
+                 int sq = popLsb(b);
+                 int rel = c == WHITE ? sq : sq ^ 56;
++                int rr = rankOf(rel);
+                 mg += sign * (PieceValue[pt] + PstMg[pt][rel]);
+                 eg += sign * (PieceValue[pt] + PstEg[pt][rel]);
+                 phase += PhaseWeight[pt];
+                 U64 fileBB = FILE_A << fileOf(sq);
++                U64 adj = ((fileBB & ~FILE_A) >> 1) | ((fileBB & ~FILE_H) << 1);
++                bool pawnSupported = PawnAttacks[them][sq] & myPawns;
+ 
+                 if (pt == PAWN) {
+                     if (!(PassedMask[c][sq] & theirPawns)) {
+-                        int bonus = PassedBonus[rankOf(rel)];
+-                        mg += sign * bonus / 2;
+-                        eg += sign * bonus;
++                        int bonus = PassedBonus[rr], mgb = bonus / 2, egb = bonus;
++                        int stop = sq + (c == WHITE ? 8 : -8);
++                        if (rr >= 3) {
++                            // In the endgame the kings race for the square in front of the pawn
++                            egb += (dist(eksq, stop) * 5 - dist(ksq, stop) * 2) * (rr - 2);
++                            if (!(occ & bit(stop))) egb += bonus / 4;
++                            else if (pos.colors[them] & bit(stop)) egb -= bonus / 4;   // blockaded
++                        }
++                        if (pawnSupported) { mgb += bonus / 4; egb += bonus / 4; }
++                        mg += sign * mgb;
++                        eg += sign * egb;
+                     }
+-                    U64 adj = ((fileBB & ~FILE_A) >> 1) | ((fileBB & ~FILE_H) << 1);
+                     if (!(adj & myPawns)) { mg -= sign * 12; eg -= sign * 15; }       // isolated
+                     if (popcount(fileBB & myPawns) > 1) { mg -= sign * 5; eg -= sign * 10; }  // doubled
++                    if (pawnSupported || (adj & (RANK_1 << (8 * rankOf(sq))) & myPawns)) {
++                        mg += sign * ConnectedBonus[rr];
++                        eg += sign * ConnectedBonus[rr] / 2;
++                    }
+                 } else if (pt != KING) {
+                     U64 att = pieceAttacks(pt, sq, occ);
++                    attAll[c] |= att;
++                    if (pt == ROOK) attRook[c] |= att;
++                    else if (pt != QUEEN) attMinor[c] |= att;
+                     int mob = popcount(att & ~own & ~pawnAtt[them]) - MobBase[pt];
+                     mg += sign * MobMg[pt] * mob;
+                     eg += sign * MobEg[pt] * mob;
+@@ -144,6 +170,20 @@ int evaluate(const Position& pos) {
+                     if (pt == ROOK) {
+                         if (!(fileBB & pawns)) { mg += sign * 20; eg += sign * 10; }
+                         else if (!(fileBB & myPawns)) { mg += sign * 10; eg += sign * 5; }
++                    } else if (pt != QUEEN) {
++                        // Outpost: supported by a pawn and safe from enemy pawns for good
++                        if (rr >= 3 && rr <= 5 && pawnSupported && !(PassedMask[c][sq] & adj & theirPawns)) {
++                            int v = pt == KNIGHT ? 25 : 12;
++                            mg += sign * v;
++                            eg += sign * v * 3 / 5;
++                        }
++                        if (pt == BISHOP) {
++                            // A bishop is worse when its own pawns sit on its colour
++                            U64 colour = (bit(sq) & DARK_SQUARES) ? DARK_SQUARES : ~DARK_SQUARES;
++                            int n = popcount(myPawns & colour);
++                            mg -= sign * 3 * n;
++                            eg -= sign * 4 * n;
++                        }
+                     }
+                 }
+             }
+@@ -159,7 +199,30 @@ int evaluate(const Position& pos) {
+                                                       : ~0ULL >> (8 * (8 - rankOf(ksq))));
+             mg += sign * (12 * popcount(near & myPawns) + 5 * popcount(front & myPawns & ~near));
+         }
++        // Open lines towards our king matter while the enemy still has a queen
++        if (pos.bb(them, QUEEN)) {
++            for (int f = std::max(0, fileOf(ksq) - 1); f <= std::min(7, fileOf(ksq) + 1); f++) {
++                U64 fb = FILE_A << f;
++                if (!(fb & myPawns)) mg -= sign * (fb & theirPawns ? 12 : 22);
++            }
++        }
+     }
++
++    // Threats: what each side attacks that the other cannot afford to leave there
++    for (int c = WHITE; c <= BLACK; c++) {
++        int sign = c == WHITE ? 1 : -1, them = c ^ 1;
++        U64 theirPieces = pos.colors[them] & ~pos.pieces[PAWN] & ~pos.pieces[KING];
++        U64 theirMajors = pos.colors[them] & (pos.pieces[ROOK] | pos.pieces[QUEEN]);
++        int n = popcount(pawnAtt[c] & theirPieces);
++        mg += sign * 45 * n; eg += sign * 35 * n;
++        n = popcount(attMinor[c] & theirMajors) + popcount(attRook[c] & pos.bb(them, QUEEN));
++        mg += sign * 30 * n; eg += sign * 22 * n;
++        n = popcount(attAll[c] & theirPieces & ~attAll[them]);            // hanging pieces
++        mg += sign * 30 * n; eg += sign * 25 * n;
++        n = popcount(attAll[c] & pos.bb(them, PAWN) & ~attAll[them]);     // hanging pawns
++        mg += sign * 6 * n; eg += sign * 14 * n;
++    }
++
+     phase = std::min(phase, 24);
+     int score = (mg * phase + eg * (24 - phase)) / 24;
+     // Fade the score as the 50-move counter climbs: no progress means drawish

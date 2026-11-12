@@ -98,6 +98,47 @@ static const int MobMg[6] = {0, 4, 5, 2, 1, 0}, MobEg[6] = {0, 4, 5, 4, 2, 0};
 static const int MobBase[6] = {0, 4, 6, 7, 13, 0};
 static const int AttackWeight[6] = {0, 2, 2, 3, 5, 0};
 
+constexpr U64 DARK_SQUARES = 0xAA55AA55AA55AA55ULL;
+
+static inline int dist(int a, int b) {
+    return std::max(std::abs(fileOf(a) - fileOf(b)), std::abs(rankOf(a) - rankOf(b)));
+}
+
+// Endgame knowledge: how much of the stronger side's advantage is real, out of 64.
+// These are textbook results that a material count gets wrong.
+static int drawScale(const Position& pos, int strong) {
+    int weak = strong ^ 1;
+    auto npm = [&](int c) {
+        return 320 * popcount(pos.bb(c, KNIGHT)) + 330 * popcount(pos.bb(c, BISHOP))
+             + 500 * popcount(pos.bb(c, ROOK)) + 900 * popcount(pos.bb(c, QUEEN));
+    };
+    int sNP = npm(strong), wNP = npm(weak);
+    U64 sp = pos.bb(strong, PAWN), sb = pos.bb(strong, BISHOP);
+
+    if (!sp) {
+        // No pawns: a lone minor cannot mate, two knights cannot force mate,
+        // and an extra minor (rook v bishop, rook and knight v rook) rarely wins.
+        if (sNP <= 330) return 0;
+        if (sNP == 640 && !sb && !pos.bb(weak, PAWN)) return 0;
+        if (sNP - wNP <= 330) return 8;
+        return 64;
+    }
+    // Rook pawns only, defending king in front of them at the queening corner:
+    // drawn with no pieces, and also with a bishop that does not control the corner.
+    bool allA = !(sp & ~FILE_A), allH = !(sp & ~FILE_H);
+    if ((allA || allH) && (sNP == 0 || (sNP == 330 && popcount(sb) == 1))) {
+        int corner = makeSq(allA ? 0 : 7, strong == WHITE ? 7 : 0);
+        bool cornerDark = bit(corner) & DARK_SQUARES;
+        bool wrongBishop = sNP == 0 || bool(sb & DARK_SQUARES) != cornerDark;
+        if (wrongBishop && dist(pos.kingSq(weak), corner) <= 1) return 0;
+    }
+    // Opposite-coloured bishops with nothing else: the defender blockades.
+    if (sNP == 330 && wNP == 330 && popcount(sb) == 1 && popcount(pos.bb(weak, BISHOP)) == 1
+        && bool(sb & DARK_SQUARES) != bool(pos.bb(weak, BISHOP) & DARK_SQUARES))
+        return 32;
+    return 64;
+}
+
 int evaluate(const Position& pos) {
     U64 wp = pos.bb(WHITE, PAWN), bp = pos.bb(BLACK, PAWN), pawns = wp | bp;
     // Cheap pre-check before the full sealed test: all pawns blocked by pawns.
@@ -162,6 +203,7 @@ int evaluate(const Position& pos) {
     }
     phase = std::min(phase, 24);
     int score = (mg * phase + eg * (24 - phase)) / 24;
+    score = score * drawScale(pos, score >= 0 ? WHITE : BLACK) / 64;
     // Fade the score as the 50-move counter climbs: no progress means drawish
     score = score * (200 - std::min(pos.halfmove, 100)) / 200;
     return (pos.stm == WHITE ? score : -score) + 10;
