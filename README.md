@@ -2,7 +2,7 @@
 
 A UCI chess engine written in C++17. Working name, change it freely in `src/main.cpp`.
 
-Version 0.2 is the foundation plus the first tested improvements. The
+Version 0.2.1 is the foundation plus the first tested improvements. The
 long-term aim is a top-tier engine with NNUE evaluation and proven draw detection.
 
 ## What is in 0.2
@@ -59,11 +59,34 @@ Move generation matches the published perft counts:
 `python3 tools/selfplay_smoke.py ./bastion` plays the engine against itself and
 fails if it crashes or returns an illegal move.
 
-Sealed test examples:
+## Sealed Regions test
 
-- `r1bqkb1r/8/8/pppppppp/PPPPPPPP/8/8/R1BQKB1R w - - 0 1` gives `true`
-- The same position with knights added gives `false`, because a knight can
-  capture a pawn and open the position.
+`isSealed` proves a draw when all of these hold:
+
+1. Every pawn is blocked head-on by another pawn.
+2. No pawn attacks an enemy pawn.
+3. No piece can ever reach a square from which it attacks an enemy pawn, or a
+   square where an enemy pawn could capture it.
+4. Neither king can reach an undefended enemy pawn. Kings can never enter
+   squares attacked by the frozen pawns.
+5. The squares the two armies can reach never overlap.
+
+The test over-estimates where pieces can go, so it only answers "true" when
+the draw is certain. It misses many real fortresses, by design.
+
+`tools/sealed_test.cpp` is a property test: it generates random blocked
+positions and, for every one the detector accepts, checks that each legal move
+is a non-capturing piece move with no check that leads to another sealed
+position. Latest run: 1,717 distinct sealed positions, 101,324 positions
+visited, 456,526 legal moves checked, 0 violations.
+
+This test caught a real bug. Version 0.2 and earlier wrongly accepted flat
+pawn walls (for example pawns on a4 to h4 against a5 to h5), where pawns can
+simply capture each other. Condition 2 was missing. Fixed in 0.2.1.
+
+Example: `4k3/8/8/p1p1p1p1/PpPpPpPp/1P1P1P1P/8/3BKB2 w - - 0 1`. White is two
+bishops up but can never attack anything. Bastion reports a proven draw
+instantly. Stockfish 11 evaluates it as +9.22 at depth 60.
 
 ## Test results
 

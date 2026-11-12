@@ -42,14 +42,15 @@ void initEval() {
 
 // Squares a piece of type pt starting on sq could ever stand on, with all
 // pawns frozen as obstacles and every other piece ignored (an over-estimate).
+// 'forbidden' squares can never be entered (used for kings and pawn attacks).
 // 'hits' collects the pawn squares it could attack along the way.
-static U64 flood(int pt, int sq, U64 pawns, U64& hits) {
+static U64 flood(int pt, int sq, U64 pawns, U64 forbidden, U64& hits) {
     U64 visited = bit(sq), frontier = bit(sq);
     while (frontier) {
         int s = popLsb(frontier);
         U64 att = pieceAttacks(pt, s, pawns);
         hits |= att & pawns;
-        U64 fresh = att & ~pawns & ~visited;
+        U64 fresh = att & ~pawns & ~forbidden & ~visited;
         visited |= fresh;
         frontier |= fresh;
     }
@@ -62,19 +63,34 @@ bool isSealed(const Position& pos) {
     // Every pawn must be blocked head-on by another pawn.
     if (((wp << 8) & ~pawns) || ((bp >> 8) & ~pawns)) return false;
 
-    U64 reach[2] = {0, 0}, hits[2] = {0, 0};
-    for (int c = WHITE; c <= BLACK; c++)
-        for (int pt = KNIGHT; pt <= KING; pt++) {
+    U64 pawnAtt[2] = {((wp & ~FILE_A) << 7) | ((wp & ~FILE_H) << 9),
+                      ((bp & ~FILE_A) >> 9) | ((bp & ~FILE_H) >> 7)};
+    // No pawn may be able to capture a pawn.
+    if ((pawnAtt[WHITE] & bp) || (pawnAtt[BLACK] & wp)) return false;
+    U64 myPawns[2] = {wp, bp};
+
+    U64 reach[2] = {0, 0};
+    for (int c = WHITE; c <= BLACK; c++) {
+        int them = c ^ 1;
+        // A king standing on a pawn-attacked square means check: not sealed.
+        if (bit(pos.kingSq(c)) & pawnAtt[them]) return false;
+        U64 pieceHits = 0, kingHits = 0, pieceReach = 0;
+        for (int pt = KNIGHT; pt <= QUEEN; pt++) {
             U64 b = pos.bb(c, pt);
-            while (b) reach[c] |= flood(pt, popLsb(b), pawns, hits[c]);
+            while (b) pieceReach |= flood(pt, popLsb(b), pawns, 0, pieceHits);
         }
-
-    if (reach[WHITE] & reach[BLACK]) return false;       // pieces could meet
-    if ((hits[WHITE] & bp) || (hits[BLACK] & wp)) return false;  // a pawn could be captured
-
-    U64 wAtt = ((wp & ~FILE_A) << 7) | ((wp & ~FILE_H) << 9);
-    U64 bAtt = ((bp & ~FILE_A) >> 9) | ((bp & ~FILE_H) >> 7);
-    if ((wAtt & reach[BLACK]) || (bAtt & reach[WHITE])) return false;  // a pawn could capture
+        // The pawns never move, so a king can never step onto a square they attack.
+        U64 kingReach = flood(KING, pos.kingSq(c), pawns, pawnAtt[them], kingHits);
+        // A piece could capture (or sacrifice itself on) an enemy pawn.
+        if (pieceHits & myPawns[them]) return false;
+        // A king can only capture a pawn that no pawn defends.
+        if (kingHits & myPawns[them] & ~pawnAtt[them]) return false;
+        // A piece could step onto a square where an enemy pawn captures it.
+        if (pieceReach & pawnAtt[them]) return false;
+        reach[c] = pieceReach | kingReach;
+    }
+    // The two armies could meet: captures or checks become possible.
+    if (reach[WHITE] & reach[BLACK]) return false;
     return true;
 }
 

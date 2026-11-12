@@ -1,0 +1,79 @@
+--- /dev/fd/63	2026-11-12 19:19:48.319802992 +0100
++++ src/search.cpp	2026-11-12 19:01:05.350948701 +0100
+@@ -141,12 +141,15 @@
+     if (timeUp()) return 0;
+ 
+     // Transposition table probe
++    Move excl = excluded[ply];
+     TTEntry& e = tt[pos.key & ttMask];
+     Move ttMove = MOVE_NONE;
+-    if (e.key == pos.key && e.flag) {
++    int ttScore = 0, ttDepth = -1, ttFlag = 0;
++    if (e.key == pos.key && e.flag && excl == MOVE_NONE) {
+         ttMove = e.move;
+         int s = e.score;
+         if (s >= MATE_BOUND) s -= ply; else if (s <= -MATE_BOUND) s += ply;
++        ttScore = s; ttDepth = e.depth; ttFlag = e.flag;
+         if (!pvNode && !root && e.depth >= depth) {
+             if (e.flag == 1) return s;
+             if (e.flag == 2 && s >= beta) return s;
+@@ -160,7 +163,7 @@
+     bool improving = !inCheck && ply >= 2 && staticEval > evalStack[ply - 2];
+ 
+     // Internal iterative reduction: no hash move means this node is likely unimportant
+-    if (depth >= 4 && ttMove == MOVE_NONE && !inCheck) depth--;
++    if (depth >= 4 && ttMove == MOVE_NONE && !inCheck && excl == MOVE_NONE) depth--;
+ 
+     if (!pvNode && !inCheck && std::abs(beta) < MATE_BOUND) {
+         // Reverse futility pruning
+@@ -203,6 +206,23 @@
+             }
+         }
+ 
++        if (m == excl) continue;
++
++        // Singular extension: if the hash move is much better than every
++        // alternative, search it one ply deeper.
++        int ext = 0;
++        if (!root && m == ttMove && depth >= 7 && excl == MOVE_NONE && ttDepth >= depth - 3
++            && ttFlag != 3 && std::abs(ttScore) < MATE_BOUND) {
++            int sBeta = ttScore - 2 * depth;
++            excluded[ply] = m;
++            int sScore = search(pos, sBeta - 1, sBeta, (depth - 1) / 2, ply, false);
++            excluded[ply] = MOVE_NONE;
++            if (stop) return 0;
++            if (sScore < sBeta) ext = 1;
++            else if (sBeta >= beta) return sBeta;      // several moves beat beta: prune
++            else if (ttScore >= beta) ext = -1;
++        }
++
+         Position c = pos;
+         if (!c.makeMove(m)) continue;
+         legal++;
+@@ -210,7 +230,7 @@
+ 
+         int score;
+         if (legal == 1) {
+-            score = -search(c, -beta, -alpha, depth - 1, ply + 1, true);
++            score = -search(c, -beta, -alpha, depth - 1 + ext, ply + 1, true);
+         } else {
+             int r = 0;
+             if (depth >= 3 && legal > 3 && quiet && !inCheck) {
+@@ -254,7 +274,8 @@
+         if (quiet && nQuiets < 256) quiets[nQuiets++] = m;
+     }
+ 
+-    if (legal == 0) return inCheck ? -MATE + ply : 0;
++    if (legal == 0) return excl != MOVE_NONE ? alpha : (inCheck ? -MATE + ply : 0);
++    if (excl != MOVE_NONE) return best;   // partial search: do not store
+ 
+     int store = best;
+     if (store >= MATE_BOUND) store += ply; else if (store <= -MATE_BOUND) store -= ply;
+@@ -285,6 +306,7 @@
+     stop = false;
+     nodes = 0;
+     std::memset(killers, 0, sizeof(killers));
++    std::memset(excluded, 0, sizeof(excluded));
+ 
+     // Load game history for repetition detection
+     int n = int(gameKeys.size());

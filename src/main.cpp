@@ -7,7 +7,7 @@
 #include <sstream>
 #include <thread>
 
-static const char* ENGINE_NAME = "Bastion 0.2";
+static const char* ENGINE_NAME = "Bastion 0.2.1";
 static const char* ENGINE_AUTHOR = "Anietie Ben";
 
 static Position pos;
