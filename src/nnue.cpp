@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <vector>
 
 namespace NN {
 
@@ -16,20 +17,32 @@ static int32_t B2;
 
 constexpr int QA = 255, QB = 64, SCALE = 400;
 
+bool loadMemory(const unsigned char* d, size_t size) {
+    int32_t h = 0;
+    if (size < 8 || std::memcmp(d, "BSTN", 4) != 0) return false;
+    std::memcpy(&h, d + 4, 4);
+    if (h <= 0 || h > MAX_HIDDEN) return false;
+    size_t need = 8 + size_t(768) * h * 2 + size_t(h) * 2 + size_t(h) * 4 + 4;
+    if (size < need) return false;
+    const unsigned char* p = d + 8;
+    for (int i = 0; i < 768; i++) { std::memcpy(W1[i], p, size_t(h) * 2); p += size_t(h) * 2; }
+    std::memcpy(B1, p, size_t(h) * 2); p += size_t(h) * 2;
+    std::memcpy(W2, p, size_t(h) * 4); p += size_t(h) * 4;
+    std::memcpy(&B2, p, 4);
+    hidden = h;
+    loaded = true;
+    return true;
+}
+
 bool load(const std::string& path) {
     FILE* f = std::fopen(path.c_str(), "rb");
     if (!f) return false;
-    char magic[4];
-    int32_t h = 0;
-    bool ok = std::fread(magic, 1, 4, f) == 4 && std::memcmp(magic, "BSTN", 4) == 0
-           && std::fread(&h, 4, 1, f) == 1 && h > 0 && h <= MAX_HIDDEN;
-    for (int i = 0; ok && i < 768; i++) ok = std::fread(W1[i], 2, h, f) == size_t(h);
-    ok = ok && std::fread(B1, 2, h, f) == size_t(h)
-            && std::fread(W2, 2, 2 * h, f) == size_t(2 * h)
-            && std::fread(&B2, 4, 1, f) == 1;
+    std::vector<unsigned char> buf;
+    unsigned char chunk[65536];
+    size_t n;
+    while ((n = std::fread(chunk, 1, sizeof(chunk), f)) > 0) buf.insert(buf.end(), chunk, chunk + n);
     std::fclose(f);
-    if (ok) { hidden = h; loaded = true; }
-    return ok;
+    return loadMemory(buf.data(), buf.size());
 }
 
 void reset(Accumulator& acc) {
