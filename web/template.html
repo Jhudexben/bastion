@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Bastion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column built like a fortress wall. Heavy condensed
+   wordmark with a battlement rule on top, the board as the keep, quiet controls below. */
+:root {
+  --ground: #e7eae4;
+  --panel: #f4f6f1;
+  --ink: #1b272a;
+  --muted: #5c6b6c;
+  --line: #c3cbc4;
+  --stone-light: #d7ddd2;
+  --stone-dark: #6a8a84;
+  --signal: #d68a1f;
+  --signal-soft: rgba(214, 138, 31, 0.45);
+  --danger: #b8402f;
+  --piece-white: #fbfaf4;
+  --piece-black: #172022;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #12191b;
+    --panel: #1a2326;
+    --ink: #e6ebe6;
+    --muted: #93a3a2;
+    --line: #2f3d40;
+    --stone-light: #a9b8ae;
+    --stone-dark: #47645f;
+    --signal: #eaa23a;
+    --signal-soft: rgba(234, 162, 58, 0.5);
+    --danger: #e0644f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #12191b;
+  --panel: #1a2326;
+  --ink: #e6ebe6;
+  --muted: #93a3a2;
+  --line: #2f3d40;
+  --stone-light: #a9b8ae;
+  --stone-dark: #47645f;
+  --signal: #eaa23a;
+  --signal-soft: rgba(234, 162, 58, 0.5);
+  --danger: #e0644f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+header { display: flex; flex-direction: column; gap: 6px; }
+.mark-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 44px;
+  line-height: 0.95;
+  letter-spacing: 0.06em;
+  margin: 0;
+  text-transform: uppercase;
+}
+.version { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+/* Battlement: a crenellated rule under the wordmark */
+.battlement {
+  height: 10px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) bottom / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 14px, transparent 14px 28px) top / 100% 6px no-repeat;
+}
+.status {
+  display: flex; align-items: center; gap: 8px; min-height: 28px;
+  font-weight: 600; font-size: 16px;
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--stone-dark); flex: none; }
+.status.thinking .dot { background: var(--signal); animation: pulse 1s ease-in-out infinite; }
+.status.over .dot { background: var(--danger); }
+@keyframes pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .status.thinking .dot { animation: none; } }
+
+.board-wrap { position: relative; }
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1;
+  border: 4px solid var(--ink);
+  user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.sq {
+  position: relative; border: 0; padding: 0; margin: 0;
+  display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 1; min-width: 0;
+  font-family: "Noto Sans Symbols 2", "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+  font-size: min(9.6vw, 50px);
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sq.light { background: var(--stone-light); }
+.sq.dark { background: var(--stone-dark); }
+.sq.last::before, .sq.sel::before {
+  content: ""; position: absolute; inset: 0; background: var(--signal-soft);
+}
+.sq.sel::before { background: var(--signal); opacity: 0.75; }
+.sq.check::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle, var(--danger) 0%, transparent 72%);
+}
+.sq.target::after {
+  content: ""; position: absolute; width: 28%; height: 28%; border-radius: 50%;
+  background: rgba(23, 32, 34, 0.42);
+}
+.sq.target.occupied::after {
+  width: 86%; height: 86%; background: none; border: 4px solid rgba(23, 32, 34, 0.42);
+}
+.sq:focus-visible { outline: 3px solid var(--signal); outline-offset: -3px; z-index: 2; }
+.pc { position: relative; z-index: 1; pointer-events: none; }
+.pc.w { color: var(--piece-white); -webkit-text-stroke: 1.2px var(--piece-black); paint-order: stroke fill; }
+.pc.b { color: var(--piece-black); -webkit-text-stroke: 0.6px rgba(251, 250, 244, 0.55); paint-order: stroke fill; }
+.coord {
+  position: absolute; font-family: var(--mono); font-size: 9px; font-weight: 500;
+  color: var(--piece-black); opacity: 0.7; pointer-events: none; z-index: 1;
+}
+.coord.file { right: 3px; bottom: 1px; }
+.coord.rank { left: 3px; top: 1px; }
+
+.promo {
+  position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+  background: rgba(18, 25, 27, 0.72); z-index: 5; padding: 16px;
+}
+.promo.open { display: flex; }
+.promo-box { background: var(--panel); border: 3px solid var(--ink); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.promo-box p { margin: 0; font-weight: 600; }
+.promo-row { display: flex; gap: 8px; }
+.promo-row button {
+  width: 58px; height: 58px; font-size: 40px; line-height: 1; border: 2px solid var(--ink);
+  background: var(--stone-dark); cursor: pointer;
+  font-family: "Noto Sans Symbols 2", "Apple Symbols", "Segoe UI Symbol", sans-serif;
+}
+
+.engine-line {
+  display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chip {
+  display: none; align-self: flex-start; font-size: 13px; font-weight: 600;
+  padding: 4px 9px; border: 2px solid var(--signal); color: var(--ink);
+}
+.chip.on { display: inline-block; }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  flex: 1 1 0; min-width: 0; min-height: 46px; padding: 8px 6px; white-space: nowrap;
+  font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--ground); background: var(--ink); border: 2px solid var(--ink); cursor: pointer;
+}
+.btn.ghost { color: var(--ink); background: transparent; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn:focus-visible, .seg button:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+
+.settings { display: grid; grid-template-columns: 1fr; gap: 10px; border-top: 2px solid var(--line); padding-top: 12px; }
+.field { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.field > span { font-weight: 500; }
+.seg { display: inline-flex; border: 2px solid var(--ink); }
+.seg button {
+  min-height: 40px; padding: 6px 14px; border: 0; background: transparent; color: var(--ink);
+  font-family: var(--body); font-size: 14px; font-weight: 500; cursor: pointer;
+}
+.seg button + button { border-left: 2px solid var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+
+.moves-panel { border-top: 2px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0; color: var(--muted); }
+.moves {
+  font-family: var(--mono); font-size: 13.5px; line-height: 1.9; margin: 0; padding: 0;
+  max-height: 150px; overflow-y: auto; font-variant-numeric: tabular-nums;
+}
+.moves .n { color: var(--muted); margin-right: 4px; }
+.moves .m { margin-right: 12px; white-space: nowrap; }
+.note { font-size: 13px; color: var(--muted); margin: 0; max-width: 60ch; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark-row">
+      <h1>Bastion</h1>
+      <span class="version">engine 0.2.2</span>
+    </div>
+    <div class="battlement" aria-hidden="true"></div>
+  </header>
+
+  <div class="status" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="status-text">Loading the engine</span></div>
+
+  <div class="board-wrap">
+    <div class="board" id="board" aria-label="Chess board"></div>
+    <div class="promo" id="promo">
+      <div class="promo-box">
+        <p>Promote to</p>
+        <div class="promo-row" id="promo-row"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="engine-line"><span id="engine-eval">No search yet</span><span id="engine-depth"></span></div>
+  <span class="chip" id="sealed-chip">Proven draw: the position is sealed</span>
+
+  <div class="row">
+    <button class="btn" id="new-game" type="button">New game</button>
+    <button class="btn ghost" id="undo" type="button">Undo</button>
+    <button class="btn ghost" id="flip" type="button">Flip</button>
+  </div>
+
+  <section class="settings" aria-label="Settings">
+    <div class="field">
+      <span id="side-label">You play</span>
+      <div class="seg" role="group" aria-labelledby="side-label">
+        <button type="button" id="side-w" data-side="w">White</button>
+        <button type="button" id="side-b" data-side="b">Black</button>
+      </div>
+    </div>
+    <div class="field">
+      <span id="time-label">Bastion thinks for</span>
+      <div class="seg" role="group" aria-labelledby="time-label">
+        <button type="button" id="time-300" data-ms="300">0.3 s</button>
+        <button type="button" id="time-1000" data-ms="1000">1 s</button>
+        <button type="button" id="time-3000" data-ms="3000">3 s</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="moves-panel">
+    <h2>Moves</h2>
+    <p class="moves" id="moves">No moves yet.</p>
+  </section>
+
+  <p class="note">Bastion measured about 2450 Elo on a desktop computer. In a phone browser it searches more slowly, so it plays somewhat below that. Changing the side you play starts a new game.</p>
+</main>
+
+<script type="application/octet-stream" id="wasm-b64">__WASM_BASE64__</script>
+
+<script type="text/plain" id="worker-src">
+let ex = null, mem = null, bufPtr = 0;
+const enc = new TextEncoder(), dec = new TextDecoder();
+function put(s) { const b = enc.encode(s + '\0'); new Uint8Array(mem.buffer, bufPtr, b.length).set(b); }
+function get() { const u = new Uint8Array(mem.buffer, bufPtr, 16384); return dec.decode(u.slice(0, u.indexOf(0))); }
+function setup(moves) {
+  put(moves);
+  const status = ex.bastion_setup();
+  if (status < 0) return { status };
+  const p = get().split('|');
+  return { status, fen: p[0], check: p[1] === '1', sealed: p[2] === '1', legal: p[3] ? p[3].split(' ') : [] };
+}
+onmessage = async (e) => {
+  const d = e.data;
+  try {
+    if (d.type === 'init') {
+      const mod = await WebAssembly.compile(d.bytes);
+      const wasi = {};
+      for (const imp of WebAssembly.Module.imports(mod)) wasi[imp.name] = () => 52;
+      wasi.clock_time_get = (id, prec, ptr) => {
+        new DataView(mem.buffer).setBigUint64(ptr, BigInt(Math.round(performance.now() * 1e6)), true); return 0;
+      };
+      wasi.fd_write = (fd, iov, n, out) => {
+        const dv = new DataView(mem.buffer); let t = 0;
+        for (let i = 0; i < n; i++) t += dv.getUint32(iov + 8 * i + 4, true);
+        dv.setUint32(out, t, true); return 0;
+      };
+      wasi.proc_exit = () => { throw new Error('engine exited'); };
+      const inst = await WebAssembly.instantiate(mod, { wasi_snapshot_preview1: wasi });
+      ex = inst.exports; mem = ex.memory;
+      if (ex._initialize) ex._initialize();
+      ex.bastion_init();
+      bufPtr = ex.bastion_buffer();
+      postMessage({ type: 'ready' });
+    } else if (d.type === 'setup') {
+      postMessage(Object.assign({ type: 'setup', gen: d.gen }, setup(d.moves)));
+    } else if (d.type === 'go') {
+      setup(d.moves);
+      ex.bastion_go(d.ms);
+      const p = get().split(' ');
+      postMessage({ type: 'move', gen: d.gen, move: p[0], score: +p[1], depth: +p[2], nodes: +p[3] });
+    } else if (d.type === 'newgame') {
+      ex.bastion_newgame();
+    }
+  } catch (err) {
+    postMessage({ type: 'error', message: String(err && err.message || err) });
+  }
+};
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  var NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+  var STORE = 'bastion-game-v1';
+
+  var state = { moves: [], san: [], human: 'w', ms: 1000, flip: false };
+  var view = { fen: '', legal: [], status: 0, check: false, sealed: false, board: [], turn: 'w' };
+  var sel = null, pendingPromo = null, gen = 0, thinking = false, ready = false, worker = null;
+  var lastInfo = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var boardEl = $('board'), statusEl = $('status'), statusText = $('status-text');
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+  function load(initial) {
+    var s = initial && initial.moves ? initial : null;
+    if (!s) { try { s = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { s = null; } }
+    if (s && Array.isArray(s.moves) && Array.isArray(s.san) && s.moves.length === s.san.length) {
+      state.moves = s.moves.slice(); state.san = s.san.slice();
+      state.human = s.human === 'b' ? 'b' : 'w';
+      state.ms = [300, 1000, 3000].indexOf(s.ms) >= 0 ? s.ms : 1000;
+      state.flip = !!s.flip;
+    }
+  }
+
+  function parseFen(fen) {
+    var parts = fen.split(' '), rows = parts[0].split('/'), b = new Array(64).fill(null);
+    for (var r = 0; r < 8; r++) {
+      var f = 0;
+      for (var i = 0; i < rows[r].length; i++) {
+        var c = rows[r][i];
+        if (c >= '1' && c <= '8') f += +c;
+        else { b[(7 - r) * 8 + f] = c; f++; }
+      }
+    }
+    return { board: b, turn: parts[1] };
+  }
+  function sqName(i) { return 'abcdefgh'[i % 8] + (Math.floor(i / 8) + 1); }
+  function sqIndex(n) { return (n.charCodeAt(0) - 97) + (n.charCodeAt(1) - 49) * 8; }
+
+  function orientationBlack() { return (state.human === 'b') !== state.flip; }
+
+  function render() {
+    var black = orientationBlack();
+    var last = state.moves.length ? state.moves[state.moves.length - 1] : null;
+    var targets = {};
+    if (sel !== null) view.legal.forEach(function (m) { if (m.slice(0, 2) === sqName(sel)) targets[m.slice(2, 4)] = true; });
+    var kingSq = -1;
+    if (view.check) kingSq = view.board.indexOf(view.turn === 'w' ? 'K' : 'k');
+
+    boardEl.textContent = '';
+    for (var row = 0; row < 8; row++) {
+      for (var col = 0; col < 8; col++) {
+        var file = black ? 7 - col : col, rank = black ? row : 7 - row, i = rank * 8 + file;
+        var name = sqName(i), pc = view.board[i];
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'sq ' + ((file + rank) % 2 === 0 ? 'dark' : 'light');
+        el.dataset.sq = i;
+        if (last && (last.slice(0, 2) === name || last.slice(2, 4) === name)) el.classList.add('last');
+        if (sel === i) el.classList.add('sel');
+        if (i === kingSq) el.classList.add('check');
+        if (targets[name]) { el.classList.add('target'); if (pc) el.classList.add('occupied'); }
+        var label = name;
+        if (pc) {
+          var white = pc === pc.toUpperCase(), t = pc.toLowerCase();
+          var span = document.createElement('span');
+          span.className = 'pc ' + (white ? 'w' : 'b');
+          span.textContent = GLYPH[t] + '︎';
+          el.appendChild(span);
+          label += ', ' + (white ? 'white ' : 'black ') + NAMES[t];
+        }
+        el.setAttribute('aria-label', label);
+        if (row === 7) { var fc = document.createElement('span'); fc.className = 'coord file'; fc.textContent = 'abcdefgh'[file]; el.appendChild(fc); }
+        if (col === 0) { var rk = document.createElement('span'); rk.className = 'coord rank'; rk.textContent = rank + 1; el.appendChild(rk); }
+        boardEl.appendChild(el);
+      }
+    }
+    renderStatus();
+    renderMoves();
+    $('sealed-chip').classList.toggle('on', view.sealed && view.status === 0);
+    $('undo').disabled = state.moves.length === 0;
+    ['w', 'b'].forEach(function (s) { $('side-' + s).setAttribute('aria-pressed', String(state.human === s)); });
+    [300, 1000, 3000].forEach(function (m) { $('time-' + m).setAttribute('aria-pressed', String(state.ms === m)); });
+  }
+
+  function renderStatus() {
+    var over = view.status !== 0, text;
+    var humanToMove = view.turn === state.human;
+    if (!ready) text = 'Loading the engine';
+    else if (view.status === 1) text = humanToMove ? 'Checkmate. Bastion wins.' : 'Checkmate. You win.';
+    else if (view.status === 2) text = 'Draw by stalemate.';
+    else if (view.status === 3) text = 'Draw by the fifty-move rule.';
+    else if (view.status === 4) text = 'Draw by threefold repetition.';
+    else if (view.status === 5) text = 'Draw. Neither side can mate.';
+    else if (thinking) text = 'Bastion is thinking';
+    else text = (view.check ? 'Check. ' : '') + 'Your move (' + (state.human === 'w' ? 'White' : 'Black') + ')';
+    statusText.textContent = text;
+    statusEl.classList.toggle('thinking', thinking && !over);
+    statusEl.classList.toggle('over', over);
+  }
+
+  function renderMoves() {
+    var el = $('moves');
+    if (!state.san.length) { el.textContent = 'No moves yet.'; return; }
+    el.textContent = '';
+    for (var i = 0; i < state.san.length; i += 2) {
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = (i / 2 + 1) + '.';
+      var m = document.createElement('span'); m.className = 'm';
+      m.textContent = state.san[i] + (state.san[i + 1] ? '  ' + state.san[i + 1] : '');
+      el.appendChild(n); el.appendChild(m);
+    }
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function renderInfo() {
+    if (!lastInfo) { $('engine-eval').textContent = 'No search yet'; $('engine-depth').textContent = ''; return; }
+    var s = lastInfo.whiteScore, txt;
+    if (Math.abs(s) >= 31000) txt = 'Forced mate for ' + (s > 0 ? 'White' : 'Black');
+    else txt = 'Evaluation ' + (s > 0 ? '+' : '') + (s / 100).toFixed(2) + ' (White\'s view)';
+    $('engine-eval').textContent = txt;
+    $('engine-depth').textContent = 'depth ' + lastInfo.depth + ', ' + Math.round(lastInfo.nodes / 1000) + 'k positions';
+  }
+
+  // Long algebraic notation built from the board before the move is played
+  function notate(uci) {
+    var from = sqIndex(uci.slice(0, 2)), to = sqIndex(uci.slice(2, 4)), pc = view.board[from];
+    if (!pc) return uci;
+    var t = pc.toLowerCase();
+    if (t === 'k' && Math.abs((to % 8) - (from % 8)) === 2) return to % 8 === 6 ? 'O-O' : 'O-O-O';
+    var capture = !!view.board[to] || (t === 'p' && (to % 8) !== (from % 8));
+    var s = (t === 'p' ? '' : t.toUpperCase()) + uci.slice(0, 2) + (capture ? 'x' : '-') + uci.slice(2, 4);
+    if (uci.length > 4) s += '=' + uci[4].toUpperCase();
+    return s;
+  }
+
+  function sync() {
+    gen++;
+    worker.postMessage({ type: 'setup', gen: gen, moves: state.moves.join(' ') });
+  }
+
+  function play(uci) {
+    state.san.push(notate(uci));
+    state.moves.push(uci);
+    sel = null;
+    save();
+    sync();
+  }
+
+  function onSetup(d) {
+    if (d.gen !== gen) return;
+    if (d.status < 0) { state.moves = []; state.san = []; save(); sync(); return; }
+    var p = parseFen(d.fen);
+    view = { fen: d.fen, legal: d.legal, status: d.status, check: d.check, sealed: d.sealed, board: p.board, turn: p.turn };
+    // mark check or mate on the move that caused it
+    if (state.san.length && d.check) {
+      var lastSan = state.san[state.san.length - 1];
+      if (!/[+#]$/.test(lastSan)) state.san[state.san.length - 1] = lastSan + (d.status === 1 ? '#' : '+');
+    }
+    thinking = false;
+    if (d.status === 0 && p.turn !== state.human) {
+      thinking = true;
+      worker.postMessage({ type: 'go', gen: gen, moves: state.moves.join(' '), ms: state.ms });
+    }
+    render();
+  }
+
+  function onMove(d) {
+    if (d.gen !== gen) return;
+    var engineWhite = state.human === 'b';
+    lastInfo = { whiteScore: engineWhite ? d.score : -d.score, depth: d.depth, nodes: d.nodes };
+    renderInfo();
+    thinking = false;
+    if (d.move && d.move !== '0000') play(d.move);
+  }
+
+  function tap(i) {
+    if (!ready || thinking || view.status !== 0 || view.turn !== state.human) return;
+    var pc = view.board[i];
+    var mine = pc && ((pc === pc.toUpperCase()) === (state.human === 'w'));
+    if (sel !== null) {
+      var prefix = sqName(sel) + sqName(i);
+      var options = view.legal.filter(function (m) { return m.slice(0, 4) === prefix; });
+      if (options.length === 1) { play(options[0]); return; }
+      if (options.length > 1) { openPromo(prefix); return; }
+    }
+    sel = mine && sel !== i ? i : null;
+    render();
+  }
+
+  function openPromo(prefix) {
+    pendingPromo = prefix;
+    var row = $('promo-row');
+    row.textContent = '';
+    ['q', 'r', 'b', 'n'].forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', NAMES[t]);
+      var span = document.createElement('span');
+      span.className = 'pc ' + state.human;
+      span.textContent = GLYPH[t] + '︎';
+      b.appendChild(span);
+      b.addEventListener('click', function () { $('promo').classList.remove('open'); var p = pendingPromo; pendingPromo = null; play(p + t); });
+      row.appendChild(b);
+    });
+    $('promo').classList.add('open');
+  }
+
+  function newGame() {
+    state.moves = []; state.san = []; sel = null; lastInfo = null; thinking = false;
+    $('promo').classList.remove('open');
+    worker.postMessage({ type: 'newgame' });
+    renderInfo(); save(); sync();
+  }
+
+  function undo() {
+    if (!state.moves.length) return;
+    // Go back to the human's previous turn
+    var n = (state.moves.length % 2 === 0) === (state.human === 'w') ? 2 : 1;
+    n = Math.min(n, state.moves.length);
+    state.moves.length -= n; state.san.length -= n;
+    sel = null; thinking = false;
+    $('promo').classList.remove('open');
+    save(); sync();
+  }
+
+  boardEl.addEventListener('click', function (e) {
+    var t = e.target.closest('.sq');
+    if (t) tap(+t.dataset.sq);
+  });
+  $('promo').addEventListener('click', function (e) {
+    if (e.target === $('promo')) { $('promo').classList.remove('open'); pendingPromo = null; sel = null; render(); }
+  });
+  $('new-game').addEventListener('click', newGame);
+  $('undo').addEventListener('click', undo);
+  $('flip').addEventListener('click', function () { state.flip = !state.flip; save(); render(); });
+  ['w', 'b'].forEach(function (s) {
+    $('side-' + s).addEventListener('click', function () {
+      if (state.human === s) return;
+      state.human = s; state.flip = false; newGame();
+    });
+  });
+  [300, 1000, 3000].forEach(function (m) {
+    $('time-' + m).addEventListener('click', function () { state.ms = m; save(); render(); });
+  });
+
+  function start(initial) {
+    load(initial);
+    view.board = parseFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1').board;
+    render();
+    try {
+      var bin = atob($('wasm-b64').textContent.trim());
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([$('worker-src').textContent], { type: 'text/javascript' }));
+      worker = new Worker(url);
+      worker.onmessage = function (e) {
+        var d = e.data;
+        if (d.type === 'ready') { ready = true; sync(); }
+        else if (d.type === 'setup') onSetup(d);
+        else if (d.type === 'move') onMove(d);
+        else if (d.type === 'error') { statusText.textContent = 'The engine stopped: ' + d.message + '. Reload the page to restart it.'; }
+      };
+      worker.onerror = function () { statusText.textContent = 'The engine could not start in this browser.'; };
+      worker.postMessage({ type: 'init', bytes: bytes.buffer }, [bytes.buffer]);
+    } catch (err) {
+      statusText.textContent = 'The engine could not start in this browser.';
+    }
+    var hot = window.claude && window.claude.hot;
+    if (hot && hot.snapshot) hot.snapshot(function () { return JSON.parse(JSON.stringify(state)); });
+  }
+
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.ready) hot.ready(start);
+  else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>

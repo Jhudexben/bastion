@@ -21,7 +21,7 @@ struct Limits {
 
 class Searcher {
 public:
-    Searcher();
+    explicit Searcher(int hashMb = 64);
     void setHash(int mb);
     void clear();
     // Searches the position and returns the best move. Prints UCI info lines
@@ -31,6 +31,7 @@ public:
     std::atomic<bool> stop{false};
     std::vector<U64> gameKeys;   // keys of all positions played so far, including the root
     U64 nodes = 0;
+    int lastScore = 0, lastDepth = 0;   // result of the last completed iteration
 
 private:
     int search(const Position& pos, int alpha, int beta, int depth, int ply, bool nullOk);

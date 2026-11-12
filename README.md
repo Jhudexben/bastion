@@ -126,3 +126,15 @@ Stockfish 11's own scale at a fast time control.
 3. Self-play data generation and a first NNUE network trained with Bullet
 4. Proof-aware search built on the Sealed Regions test
 5. Multithreading, tablebases
+
+## Browser version
+
+`web/template.html` is a phone-friendly page for playing against the engine.
+The engine is compiled to WebAssembly from `src/wasm_api.cpp` with zig:
+
+    python3 -m ziglang c++ -target wasm32-wasi -O2 -s -std=c++17 -fno-exceptions \
+      -fno-rtti -DNDEBUG -mexec-model=reactor -Wl,--max-memory=268435456 \
+      -Wl,--strip-all -o web/bastion.wasm src/wasm_api.cpp src/bitboard.cpp \
+      src/position.cpp src/eval.cpp src/search.cpp
+
+The page embeds the module as base64 in place of `__WASM_BASE64__`.

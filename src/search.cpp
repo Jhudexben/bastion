@@ -6,11 +6,11 @@
 #include <cstring>
 #include <iostream>
 
-Searcher::Searcher() {
+Searcher::Searcher(int hashMb) {
     for (int d = 0; d < 64; d++)
         for (int m = 0; m < 64; m++)
             lmr[d][m] = (d && m) ? int(0.75 + std::log(d) * std::log(m) / 2.25) : 0;
-    setHash(64);
+    setHash(hashMb);
     clear();
 }
 
@@ -319,6 +319,8 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
         if (rootBest != MOVE_NONE) best = rootBest;
         if (stop) break;
         prev = score;
+        lastScore = score;
+        lastDepth = d;
 
         long long ms = elapsed();
         if (!quiet) {
