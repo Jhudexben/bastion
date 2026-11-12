@@ -203,6 +203,8 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
             }
         }
 
+        if (root && !rootSkip.empty() && std::find(rootSkip.begin(), rootSkip.end(), m) != rootSkip.end()) continue;
+
         Position c = pos;
         if (!c.makeMove(m)) continue;
         legal++;
@@ -298,12 +300,15 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
     MoveList ml;
     genMoves(root, ml, false);
     for (int i = 0; i < ml.n && best == MOVE_NONE; i++) {
+        if (std::find(rootSkip.begin(), rootSkip.end(), ml.moves[i]) != rootSkip.end()) continue;
         Position c = root;
         if (c.makeMove(ml.moves[i])) best = ml.moves[i];
     }
     if (best == MOVE_NONE) return MOVE_NONE;
 
     int prev = 0;
+    lastScore = 0;
+    lastDepth = 0;
     for (int d = 1; d <= limits.depth; d++) {
         rootBest = MOVE_NONE;
         int alpha = -INF, beta = INF, delta = 25, score = 0;

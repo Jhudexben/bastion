@@ -73,6 +73,35 @@ EXPORT("bastion_go") void bastion_go(int ms) {
                   searcher->lastDepth, (unsigned long long)searcher->nodes);
 }
 
+// Like bastion_go, but picks at random among the best few moves whose scores
+// are within marginCp of the best one. Used by the web page for opening variety.
+EXPORT("bastion_go_varied") void bastion_go_varied(int ms, int marginCp, unsigned rnd) {
+    struct Cand { Move m; int score, depth; };
+    Cand cands[3];
+    int n = 0;
+    unsigned long long nodes = 0;
+    searcher->gameKeys = keys;
+    searcher->rootSkip.clear();
+    static const int share[3] = {50, 25, 25};
+    for (int i = 0; i < 3; i++) {
+        Limits lim;
+        lim.hardMs = ms * share[i] / 100;
+        lim.softMs = lim.hardMs * 6 / 10;
+        Move m = searcher->think(pos, lim, true);
+        nodes += searcher->nodes;
+        if (m == MOVE_NONE) break;
+        // An alternative only counts if it was searched properly and is nearly as good
+        if (i > 0 && (searcher->lastDepth < cands[0].depth - 3
+                      || searcher->lastScore < cands[0].score - marginCp)) break;
+        cands[n++] = {m, searcher->lastScore, searcher->lastDepth};
+        searcher->rootSkip.push_back(m);
+    }
+    searcher->rootSkip.clear();
+    if (n == 0) { std::snprintf(buf, sizeof(buf), "0000 0 0 0"); return; }
+    const Cand& c = cands[rnd % n];
+    std::snprintf(buf, sizeof(buf), "%s %d %d %llu", moveToStr(c.m).c_str(), c.score, c.depth, nodes);
+}
+
 EXPORT("bastion_newgame") void bastion_newgame() { searcher->clear(); }
 
 }

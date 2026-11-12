@@ -32,6 +32,7 @@ public:
     std::vector<U64> gameKeys;   // keys of all positions played so far, including the root
     U64 nodes = 0;
     int lastScore = 0, lastDepth = 0;   // result of the last completed iteration
+    std::vector<Move> rootSkip;         // root moves to leave out (used to find alternatives)
 
 private:
     int search(const Position& pos, int alpha, int beta, int depth, int ply, bool nullOk);

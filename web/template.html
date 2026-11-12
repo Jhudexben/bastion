@@ -260,7 +260,7 @@ h2 { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spac
     <p class="moves" id="moves">No moves yet.</p>
   </section>
 
-  <p class="note">Bastion measured about 2450 Elo on a desktop computer. In a phone browser it searches more slowly, so it plays somewhat below that. Changing the side you play starts a new game.</p>
+  <p class="note">Bastion measured about 2450 Elo on a desktop computer. In a phone browser it searches more slowly, so it plays somewhat below that. It has no opening book. For its first six moves it picks at random among moves it rates within 0.20 of its best, so games vary. Changing the side you play starts a new game.</p>
 </main>
 
 <script type="application/octet-stream" id="wasm-b64">__WASM_BASE64__</script>
@@ -303,7 +303,9 @@ onmessage = async (e) => {
       postMessage(Object.assign({ type: 'setup', gen: d.gen }, setup(d.moves)));
     } else if (d.type === 'go') {
       setup(d.moves);
-      ex.bastion_go(d.ms);
+      // Early in the game, choose at random among moves the search rates as nearly equal
+      if (d.vary) ex.bastion_go_varied(d.ms, 20, Math.floor(Math.random() * 1e9));
+      else ex.bastion_go(d.ms);
       const p = get().split(' ');
       postMessage({ type: 'move', gen: d.gen, move: p[0], score: +p[1], depth: +p[2], nodes: +p[3] });
     } else if (d.type === 'newgame') {
@@ -481,7 +483,7 @@ onmessage = async (e) => {
     thinking = false;
     if (d.status === 0 && p.turn !== state.human) {
       thinking = true;
-      worker.postMessage({ type: 'go', gen: gen, moves: state.moves.join(' '), ms: state.ms });
+      worker.postMessage({ type: 'go', gen: gen, moves: state.moves.join(' '), ms: state.ms, vary: state.moves.length < 12 });
     }
     render();
   }
