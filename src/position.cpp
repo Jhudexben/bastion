@@ -36,6 +36,7 @@ void Position::put(int piece, int sq) {
     pieces[pieceType(piece)] |= bit(sq);
     colors[pieceColor(piece)] |= bit(sq);
     key ^= ZPiece[piece][sq];
+    if (NN::loaded) NN::add(acc, piece, sq);
 }
 
 void Position::remove(int sq) {
@@ -44,6 +45,7 @@ void Position::remove(int sq) {
     pieces[pieceType(piece)] &= ~bit(sq);
     colors[pieceColor(piece)] &= ~bit(sq);
     key ^= ZPiece[piece][sq];
+    if (NN::loaded) NN::sub(acc, piece, sq);
 }
 
 bool Position::attacked(int sq, int by) const {
@@ -66,6 +68,7 @@ void Position::setFen(const std::string& fen) {
     colors[0] = colors[1] = 0;
     for (auto& b : board) b = NO_PIECE;
     key = 0;
+    if (NN::loaded) NN::reset(acc);
     std::istringstream ss(fen);
     std::string brd, side, cast, ep;
     halfmove = 0; fullmove = 1;

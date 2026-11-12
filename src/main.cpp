@@ -3,7 +3,10 @@
 #include "search.h"
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <iostream>
+#include <random>
 #include <sstream>
 #include <thread>
 
@@ -100,14 +103,102 @@ static void bench() {
               << total * 1000 / std::max(1LL, ms) << std::endl;
 }
 
+// Self-play data generation for network training.
+// Each record is 28 bytes: occupancy bitboard, one nibble per piece (in square
+// order), search score and game result from the side to move's view, side to move.
+#pragma pack(push, 1)
+struct DataRec { U64 occ; uint8_t pcs[16]; int16_t score; uint8_t result; uint8_t stm; };
+#pragma pack(pop)
+
+static void datagen(int games, U64 nodesPerMove, U64 seed, const std::string& out) {
+    std::mt19937_64 rng(seed);
+    FILE* f = std::fopen(out.c_str(), "ab");
+    if (!f) { std::cout << "cannot open " << out << std::endl; return; }
+    Searcher s(16);
+    U64 written = 0, played = 0;
+    auto t0 = std::chrono::steady_clock::now();
+    for (int g = 0; g < games; g++) {
+        Position p;
+        p.setFen(START_FEN);
+        s.clear();
+        std::vector<U64> keys{p.key};
+        bool ok = true;
+        // Random opening moves give every game a different start
+        for (int i = 0, n = 8 + (g & 1); i < n && ok; i++) {
+            MoveList ml;
+            genMoves(p, ml, false);
+            Move legal[256]; int cnt = 0;
+            for (int j = 0; j < ml.n; j++) { Position c = p; if (c.makeMove(ml.moves[j])) legal[cnt++] = ml.moves[j]; }
+            if (!cnt) { ok = false; break; }
+            p.makeMove(legal[rng() % cnt]);
+            keys.push_back(p.key);
+        }
+        if (!ok) continue;
+        std::vector<DataRec> recs;
+        int result = -1, winCnt = 0, drawCnt = 0;   // result from White's view: 0 loss, 1 draw, 2 win
+        for (int ply = 0; ply < 400; ply++) {
+            MoveList ml;
+            genMoves(p, ml, false);
+            bool any = false;
+            for (int j = 0; j < ml.n && !any; j++) { Position c = p; any = c.makeMove(ml.moves[j]); }
+            if (!any) { result = p.inCheck() ? (p.stm == WHITE ? 0 : 2) : 1; break; }
+            int reps = 0;
+            for (U64 k : keys) reps += k == p.key;
+            if (p.halfmove >= 100 || p.insufficientMaterial() || reps >= 3) { result = 1; break; }
+
+            Limits lim;
+            lim.nodes = nodesPerMove;
+            s.gameKeys = keys;
+            Move m = s.think(p, lim, true);
+            int sc = s.lastScore;
+            if (ply == 0 && std::abs(sc) > 300) { recs.clear(); result = -2; break; }   // lopsided opening
+            int ws = p.stm == WHITE ? sc : -sc;
+            if (std::abs(sc) >= 1500) { if (++winCnt >= 4) { result = ws > 0 ? 2 : 0; break; } } else winCnt = 0;
+            if (ply >= 60 && std::abs(sc) <= 8) { if (++drawCnt >= 12) { result = 1; break; } } else drawCnt = 0;
+
+            // Keep quiet positions only: the network should learn static judgement
+            if (!p.inCheck() && !isCapture(m) && !isPromo(m) && std::abs(sc) < 3000) {
+                DataRec r{};
+                r.occ = p.occ();
+                U64 b = r.occ; int i = 0;
+                while (b) { int sq = popLsb(b); r.pcs[i / 2] |= uint8_t(p.board[sq] << (4 * (i & 1))); i++; }
+                r.score = int16_t(sc);
+                r.stm = uint8_t(p.stm);
+                recs.push_back(r);
+            }
+            p.makeMove(m);
+            keys.push_back(p.key);
+        }
+        if (result == -2) continue;
+        if (result < 0) result = 1;
+        for (auto& r : recs) r.result = uint8_t(r.stm == WHITE ? result : 2 - result);
+        std::fwrite(recs.data(), sizeof(DataRec), recs.size(), f);
+        std::fflush(f);
+        written += recs.size(); played++;
+        if (played % 200 == 0) {
+            double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+            std::cout << "games " << played << " positions " << written << " (" << int(written / sec) << "/s)" << std::endl;
+        }
+    }
+    std::fclose(f);
+    std::cout << "done: games " << played << " positions " << written << std::endl;
+}
+
 int main(int argc, char** argv) {
     initBitboards();
     initZobrist();
     initEval();
+    // A network file named after the executable ("bastion.nnue") is loaded if present
+    if (NN::load(std::string(argv[0]) + ".nnue"))
+        std::cout << "info string network loaded, hidden size " << NN::hidden << std::endl;
     pos.setFen(START_FEN);
     searcher.gameKeys = {pos.key};
 
     if (argc > 1 && std::string(argv[1]) == "bench") { bench(); return 0; }
+    if (argc > 5 && std::string(argv[1]) == "datagen") {
+        datagen(std::atoi(argv[2]), std::strtoull(argv[3], nullptr, 10), std::strtoull(argv[4], nullptr, 10), argv[5]);
+        return 0;
+    }
 
     std::string line;
     while (std::getline(std::cin, line)) {
@@ -118,6 +209,7 @@ int main(int argc, char** argv) {
             std::cout << "id name " << ENGINE_NAME << "\nid author " << ENGINE_AUTHOR
                       << "\noption name Hash type spin default 64 min 1 max 65536"
                       << "\noption name Threads type spin default 1 min 1 max 1"
+                      << "\noption name EvalFile type string default <none>"
                       << "\nuciok" << std::endl;
         } else if (cmd == "isready") {
             std::cout << "readyok" << std::endl;
@@ -125,6 +217,13 @@ int main(int argc, char** argv) {
             std::string name, value, tok;
             ss >> tok >> name >> tok >> value;
             if (name == "Hash") { stopSearch(); searcher.setHash(std::max(1, std::stoi(value))); }
+            else if (name == "EvalFile") {
+                stopSearch();
+                std::string fen = pos.fen();
+                bool ok = NN::load(value);
+                pos.setFen(fen);
+                std::cout << "info string " << (ok ? "network loaded" : "could not load network") << std::endl;
+            }
         } else if (cmd == "ucinewgame") {
             stopSearch();
             searcher.clear();

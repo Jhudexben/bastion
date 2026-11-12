@@ -1,6 +1,7 @@
 // Bastion chess engine - board state
 #pragma once
 #include "bitboard.h"
+#include "nnue.h"
 
 constexpr int WK_CASTLE = 1, WQ_CASTLE = 2, BK_CASTLE = 4, BQ_CASTLE = 8;
 extern const char* START_FEN;
@@ -11,6 +12,7 @@ struct Position {
     uint8_t board[64];
     int stm, castling, epSq, halfmove, fullmove;
     U64 key;
+    NN::Accumulator acc;   // network inputs, kept in step with the board
 
     U64 occ() const { return colors[WHITE] | colors[BLACK]; }
     U64 bb(int c, int pt) const { return colors[c] & pieces[pt]; }

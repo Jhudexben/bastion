@@ -145,6 +145,13 @@ int evaluate(const Position& pos) {
     if (wp && bp && !((wp << 8) & ~pawns) && !((bp >> 8) & ~pawns) && isSealed(pos))
         return 0;
 
+    if (NN::loaded) {
+        // Network score, then the same draw knowledge as the hand-written evaluation
+        int s = NN::evaluate(pos.acc, pos.stm);
+        s = s * drawScale(pos, s >= 0 ? pos.stm : pos.stm ^ 1) / 64;
+        return s * (200 - std::min(pos.halfmove, 100)) / 200;
+    }
+
     U64 occ = pos.occ();
     U64 pawnAtt[2] = {((wp & ~FILE_A) << 7) | ((wp & ~FILE_H) << 9),
                       ((bp & ~FILE_A) >> 9) | ((bp & ~FILE_H) >> 7)};
