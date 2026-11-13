@@ -65,3 +65,35 @@ Two families of networks are trained and compared:
 
 Leela's training data is released under the Open Database License (ODbL 1.0).
 Any network trained on it must say so.
+
+## Lichess bot job
+
+Runs Bastion on Lichess for one session (about 11 hours), playing rated blitz and rapid
+against other bots and anyone who challenges it. No opening book and no online help,
+so the rating is the engine's own.
+
+One-time setup:
+
+1. Create a new Lichess account for the bot. It must never have played a game.
+2. On Lichess: Preferences, API access tokens, new token, tick only "Play games with the bot API".
+3. In the Kaggle notebook: Add-ons, Secrets, add `LICHESS_TOKEN` with that token and attach it.
+
+Cell (same as the usual one, plus the Lichess token line):
+
+```python
+import os, subprocess
+from kaggle_secrets import UserSecretsClient
+os.environ["GH_TOKEN"] = UserSecretsClient().get_secret("GITHUB_TOKEN")
+os.environ["LICHESS_TOKEN"] = UserSecretsClient().get_secret("LICHESS_TOKEN")
+os.environ["JOB"] = "lichess"
+script = r'''
+set -e
+git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=$GH_TOKEN"; }; f'
+rm -rf /tmp/bastion
+git clone -q --depth 1 https://github.com/Jhudexben/bastion /tmp/bastion
+bash /tmp/bastion/kaggle/run.sh "$JOB"
+'''
+subprocess.run(["bash", "-c", script], check=True)
+```
+
+The first run switches the account to a bot account, which cannot be undone.
