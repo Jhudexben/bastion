@@ -184,6 +184,51 @@ static void datagen(int games, U64 nodesPerMove, U64 seed, const std::string& ou
     std::cout << "done: games " << played << " positions " << written << std::endl;
 }
 
+// Keeps only quiet, legal positions from a data file: not in check, and with no
+// capture sequence that changes the evaluation by more than the margin.
+static void filterData(const std::string& in, const std::string& out, int margin) {
+    FILE* fi = std::fopen(in.c_str(), "rb");
+    FILE* fo = std::fopen(out.c_str(), "wb");
+    if (!fi || !fo) { std::cout << "cannot open files" << std::endl; return; }
+    Searcher s(1);
+    DataRec r;
+    U64 total = 0, kept = 0, illegal = 0, checks = 0, noisy = 0;
+    while (std::fread(&r, sizeof(r), 1, fi) == 1) {
+        total++;
+        // Rebuild the position from the record
+        std::string fen;
+        int idx = 0, pieceAt[64];
+        for (int sq = 0; sq < 64; sq++)
+            pieceAt[sq] = (r.occ >> sq) & 1 ? ((r.pcs[idx / 2] >> (4 * (idx & 1))) & 15) : -1, idx += (r.occ >> sq) & 1;
+        bool bad = false;
+        for (int rank = 7; rank >= 0; rank--) {
+            int empty = 0;
+            for (int f = 0; f < 8; f++) {
+                int p = pieceAt[rank * 8 + f];
+                if (p < 0) { empty++; continue; }
+                if (p > 11) { bad = true; p = 0; }
+                if (empty) { fen += char('0' + empty); empty = 0; }
+                fen += "PNBRQKpnbrqk"[p];
+            }
+            if (empty) fen += char('0' + empty);
+            if (rank) fen += '/';
+        }
+        fen += r.stm ? " b - - 0 1" : " w - - 0 1";
+        Position p;
+        p.setFen(fen);
+        if (bad || popcount(p.bb(WHITE, KING)) != 1 || popcount(p.bb(BLACK, KING)) != 1
+            || ((p.pieces[PAWN]) & (RANK_1 | RANK_8)) || p.attacked(p.kingSq(p.stm ^ 1), p.stm)) { illegal++; continue; }
+        if (p.inCheck()) { checks++; continue; }
+        if (std::abs(s.quiesce(p) - evaluate(p)) > margin) { noisy++; continue; }
+        std::fwrite(&r, sizeof(r), 1, fo);
+        kept++;
+    }
+    std::fclose(fi);
+    std::fclose(fo);
+    std::cout << "filter: total " << total << " kept " << kept << " illegal " << illegal
+              << " in-check " << checks << " noisy " << noisy << std::endl;
+}
+
 int main(int argc, char** argv) {
     initBitboards();
     initZobrist();
@@ -195,6 +240,10 @@ int main(int argc, char** argv) {
     searcher.gameKeys = {pos.key};
 
     if (argc > 1 && std::string(argv[1]) == "bench") { bench(); return 0; }
+    if (argc > 3 && std::string(argv[1]) == "filter") {
+        filterData(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 80);
+        return 0;
+    }
     if (argc > 5 && std::string(argv[1]) == "datagen") {
         datagen(std::atoi(argv[2]), std::strtoull(argv[3], nullptr, 10), std::strtoull(argv[4], nullptr, 10), argv[5]);
         return 0;

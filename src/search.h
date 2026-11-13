@@ -27,6 +27,8 @@ public:
     // Searches the position and returns the best move. Prints UCI info lines
     // unless quiet is set.
     Move think(const Position& root, const Limits& lim, bool quiet = false);
+    // Quiescence score of a position (captures resolved), for data filtering.
+    int quiesce(const Position& pos);
 
     std::atomic<bool> stop{false};
     std::vector<U64> gameKeys;   // keys of all positions played so far, including the root

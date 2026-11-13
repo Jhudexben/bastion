@@ -45,4 +45,16 @@ push fails.
 
 | Job | Hardware | What it does | Rough duration |
 |---|---|---|---|
-| `baseline` | CPU | Records the machine, builds Bastion, plays 200 games each against four anchor engines | 3 hours |
+| `baseline` | CPU | Records the machine, builds Bastion, plays 200 games each against four anchor engines | 2 hours |
+| `leela_probe` | CPU | Downloads a small sample of Leela data, converts it, checks the conversion against Bastion, reports speed | 15 minutes |
+| `selfplay` | CPU | Self-play data on every core for 11 hours. Data files stay in the notebook output under `data/` | 11 hours |
+
+## Network lineages
+
+Two families of networks are trained and compared:
+
+- `self`: trained only on Bastion's own self-play data.
+- `mix`: trained on Leela's open data first, then fine-tuned on self-play.
+
+Leela's training data is released under the Open Database License (ODbL 1.0).
+Any network trained on it must say so.

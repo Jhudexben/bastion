@@ -340,3 +340,12 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
     }
     return best;
 }
+
+int Searcher::quiesce(const Position& pos) {
+    limits = Limits{};
+    stop = false;
+    nodes = 1;            // avoids the time check firing on node zero
+    rootKeyIdx = 0;
+    keyStack[0] = pos.key;
+    return qsearch(pos, -INF, INF, 0);
+}
