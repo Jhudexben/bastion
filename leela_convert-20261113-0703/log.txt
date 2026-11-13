@@ -51,3 +51,19 @@ progress: 279 min, 927 files, 476,797,058 positions kept (79% of read), 13.4 GB
 progress: 289 min, 954 files, 494,373,427 positions kept (79% of read), 13.8 GB
 ERROR training-run2-test91-20260522-2317.tar: EOFError: Compressed file ended before the end-of-stream marker was reached
 progress: 300 min, 980 files, 511,850,465 positions kept (79% of read), 14.3 GB
+results pushed (Progress: leela_convert 20261113-0703, 515480121 positions)
+progress: 310 min, 1004 files, 529,481,435 positions kept (79% of read), 14.8 GB
+progress: 320 min, 1025 files, 546,194,208 positions kept (79% of read), 15.3 GB
+progress: 331 min, 1053 files, 565,007,997 positions kept (79% of read), 15.8 GB
+progress: 341 min, 1084 files, 583,147,921 positions kept (79% of read), 16.3 GB
+progress: 351 min, 1117 files, 600,814,912 positions kept (79% of read), 16.8 GB
+# Leela conversion 20261113-0703
+
+- source: https://storage.lczero.org/files/training_data/test91/
+- files converted: 1130, errors: 7
+- records read: 768,423,560
+- positions kept (quiet, legal, not in check): 608,055,376
+- output size: 17.03 GB in /kaggle/working/data (files leela-20261113-0703-*.bin)
+- time: 5.92 hours, 102.7 million positions per hour
+- licence: Leela Chess Zero training data, Open Database License (ODbL 1.0)
+job exit status: 0
