@@ -23,7 +23,7 @@ mkdir -p "$OUT/pgn"
 ENGINE_DIR="$ROOT" PGN_DIR="$OUT/pgn" python3 kaggle/lichess_config.py "$BOT/config.yml.default" /tmp/lichess-config.yml || exit 1
 
 cd "$BOT"
-timeout -s INT -k 20m "${HOURS}h" python3 lichess-bot.py --config /tmp/lichess-config.yml 2>&1 | grep -v -i "bearer"
+timeout -s INT -k 20m "${HOURS}h" python3 -u lichess-bot.py --config /tmp/lichess-config.yml 2>&1 | grep --line-buffered -v -i "bearer"
 cd "$ROOT"
 
 curl -s -H "Authorization: Bearer $LICHESS_TOKEN" https://lichess.org/api/account > /tmp/account.json
