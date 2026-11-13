@@ -194,6 +194,42 @@ static void datagen(int games, U64 nodesPerMove, U64 seed, const std::string& ou
 
 // Keeps only quiet, legal positions from a data file: not in check, and with no
 // capture sequence that changes the evaluation by more than the margin.
+// Rebuilds the position stored in a training record. Sets bad if a piece code is invalid.
+static std::string recToFen(const DataRec& r, bool& bad) {
+    std::string fen;
+    int idx = 0, pieceAt[64];
+    for (int sq = 0; sq < 64; sq++)
+        pieceAt[sq] = (r.occ >> sq) & 1 ? ((r.pcs[idx / 2] >> (4 * (idx & 1))) & 15) : -1, idx += (r.occ >> sq) & 1;
+    for (int rank = 7; rank >= 0; rank--) {
+        int empty = 0;
+        for (int f = 0; f < 8; f++) {
+            int p = pieceAt[rank * 8 + f];
+            if (p < 0) { empty++; continue; }
+            if (p > 11) { bad = true; p = 0; }
+            if (empty) { fen += char('0' + empty); empty = 0; }
+            fen += "PNBRQKpnbrqk"[p];
+        }
+        if (empty) fen += char('0' + empty);
+        if (rank) fen += '/';
+    }
+    fen += r.stm ? " b - - 0 1" : " w - - 0 1";
+    return fen;
+}
+
+// Prints the raw network output for the first n records of a data file (trainer self-check).
+static void nnEval(const std::string& in, int n) {
+    FILE* fi = std::fopen(in.c_str(), "rb");
+    if (!fi) { std::cout << "cannot open file" << std::endl; return; }
+    DataRec r;
+    while (n-- > 0 && std::fread(&r, sizeof(r), 1, fi) == 1) {
+        bool bad = false;
+        Position p;
+        p.setFen(recToFen(r, bad));
+        std::cout << NN::evaluate(p.acc, p.stm, popcount(p.occ())) << "\n";
+    }
+    std::fclose(fi);
+}
+
 static void filterData(const std::string& in, const std::string& out, int margin) {
     FILE* fi = std::fopen(in.c_str(), "rb");
     FILE* fo = std::fopen(out.c_str(), "wb");
@@ -203,25 +239,8 @@ static void filterData(const std::string& in, const std::string& out, int margin
     U64 total = 0, kept = 0, illegal = 0, checks = 0, noisy = 0;
     while (std::fread(&r, sizeof(r), 1, fi) == 1) {
         total++;
-        // Rebuild the position from the record
-        std::string fen;
-        int idx = 0, pieceAt[64];
-        for (int sq = 0; sq < 64; sq++)
-            pieceAt[sq] = (r.occ >> sq) & 1 ? ((r.pcs[idx / 2] >> (4 * (idx & 1))) & 15) : -1, idx += (r.occ >> sq) & 1;
         bool bad = false;
-        for (int rank = 7; rank >= 0; rank--) {
-            int empty = 0;
-            for (int f = 0; f < 8; f++) {
-                int p = pieceAt[rank * 8 + f];
-                if (p < 0) { empty++; continue; }
-                if (p > 11) { bad = true; p = 0; }
-                if (empty) { fen += char('0' + empty); empty = 0; }
-                fen += "PNBRQKpnbrqk"[p];
-            }
-            if (empty) fen += char('0' + empty);
-            if (rank) fen += '/';
-        }
-        fen += r.stm ? " b - - 0 1" : " w - - 0 1";
+        std::string fen = recToFen(r, bad);
         Position p;
         p.setFen(fen);
         if (bad || popcount(p.bb(WHITE, KING)) != 1 || popcount(p.bb(BLACK, KING)) != 1
@@ -248,6 +267,11 @@ int main(int argc, char** argv) {
     searcher.gameKeys = {pos.key};
 
     if (argc > 1 && std::string(argv[1]) == "bench") { bench(); return 0; }
+    if (argc > 3 && std::string(argv[1]) == "nneval") {
+        if (!NN::load(argv[2])) { std::cout << "cannot load network" << std::endl; return 1; }
+        nnEval(argv[3], argc > 4 ? std::atoi(argv[4]) : 1000);
+        return 0;
+    }
     if (argc > 3 && std::string(argv[1]) == "filter") {
         filterData(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 80);
         return 0;

@@ -10,26 +10,38 @@ namespace NN {
 bool loaded = false;
 int hidden = 0;
 
+int buckets = 1;
+
 static int16_t W1[768][MAX_HIDDEN];
 static int16_t B1[MAX_HIDDEN];
-static int16_t W2[2 * MAX_HIDDEN];
-static int32_t B2;
+static int16_t W2[MAX_BUCKETS][2 * MAX_HIDDEN];
+static int32_t B2[MAX_BUCKETS];
+static int32_t outScale = 400;
 
-constexpr int QA = 255, QB = 64, SCALE = 400;
+constexpr int QA = 255, QB = 64;
 
+// Two file formats:
+//   "BSTN": int32 hidden, then W1, B1, W2, B2 for a single output (scale 400).
+//   "BST2": int32 hidden, int32 buckets, int32 scale, then W1, B1, W2 per bucket, B2 per bucket.
 bool loadMemory(const unsigned char* d, size_t size) {
-    int32_t h = 0;
-    if (size < 8 || std::memcmp(d, "BSTN", 4) != 0) return false;
-    std::memcpy(&h, d + 4, 4);
-    if (h <= 0 || h > MAX_HIDDEN) return false;
-    size_t need = 8 + size_t(768) * h * 2 + size_t(h) * 2 + size_t(h) * 4 + 4;
+    int32_t h = 0, nb = 1, sc = 400;
+    size_t head = 8;
+    if (size < 16) return false;
+    if (std::memcmp(d, "BST2", 4) == 0) {
+        std::memcpy(&h, d + 4, 4); std::memcpy(&nb, d + 8, 4); std::memcpy(&sc, d + 12, 4);
+        head = 16;
+    } else if (std::memcmp(d, "BSTN", 4) == 0) {
+        std::memcpy(&h, d + 4, 4);
+    } else return false;
+    if (h <= 0 || h > MAX_HIDDEN || nb <= 0 || nb > MAX_BUCKETS || sc <= 0 || sc > 4000) return false;
+    size_t need = head + size_t(768) * h * 2 + size_t(h) * 2 + size_t(nb) * h * 4 + size_t(nb) * 4;
     if (size < need) return false;
-    const unsigned char* p = d + 8;
+    const unsigned char* p = d + head;
     for (int i = 0; i < 768; i++) { std::memcpy(W1[i], p, size_t(h) * 2); p += size_t(h) * 2; }
     std::memcpy(B1, p, size_t(h) * 2); p += size_t(h) * 2;
-    std::memcpy(W2, p, size_t(h) * 4); p += size_t(h) * 4;
-    std::memcpy(&B2, p, 4);
-    hidden = h;
+    for (int k = 0; k < nb; k++) { std::memcpy(W2[k], p, size_t(h) * 4); p += size_t(h) * 4; }
+    std::memcpy(B2, p, size_t(nb) * 4);
+    hidden = h; buckets = nb; outScale = sc;
     loaded = true;
     return true;
 }
@@ -66,16 +78,19 @@ void sub(Accumulator& acc, int piece, int sq) {
     for (int i = 0; i < hidden; i++) { acc.v[0][i] -= w[i]; acc.v[1][i] -= b[i]; }
 }
 
-int evaluate(const Accumulator& acc, int stm) {
+int evaluate(const Accumulator& acc, int stm, int pieceCount) {
     const int16_t* us = acc.v[stm];
     const int16_t* them = acc.v[stm ^ 1];
+    // Output bucket by piece count: 2-5 pieces use bucket 0, ..., 30-32 use the last one.
+    int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
+    const int16_t* w = W2[k];
     int64_t sum = 0;
     for (int i = 0; i < hidden; i++) {
         int32_t a = std::clamp<int32_t>(us[i], 0, QA);
         int32_t b = std::clamp<int32_t>(them[i], 0, QA);
-        sum += a * W2[i] * a + b * W2[hidden + i] * b;
+        sum += a * w[i] * a + b * w[hidden + i] * b;
     }
-    return int((sum / QA + B2) * SCALE / (QA * QB));
+    return int((sum / QA + B2[k]) * outScale / (QA * QB));
 }
 
 }

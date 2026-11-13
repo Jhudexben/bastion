@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Trains the two network lineages on a Kaggle GPU:
+#   self  - self-play data only
+#   leela - Leela data only
+#   mix   - the leela network, then fine-tuned on self-play data
+# Data comes from the two data notebooks attached as inputs (/kaggle/input/...).
+set -uo pipefail
+OUT=$1
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+HIDDEN=${HIDDEN:-512}
+BUCKETS=${BUCKETS:-8}
+SELF_HOURS=${SELF_HOURS:-1.5}
+LEELA_HOURS=${LEELA_HOURS:-4}
+TUNE_HOURS=${TUNE_HOURS:-0.75}
+IN=${IN:-/kaggle/input}
+CK=/kaggle/working/ckpt
+NETS="$OUT/nets"
+mkdir -p "$CK" "$NETS" /kaggle/working/nets
+cd "$ROOT"
+secs() { python3 -c "print(int(float('$1') * 3600))"; }
+
+nvidia-smi --query-gpu=name,memory.total --format=csv 2>/dev/null || { echo "NO GPU: turn on the GPU accelerator for this notebook"; exit 1; }
+make -j"$(nproc)" || { echo "BUILD FAILED"; exit 1; }
+
+SELF_N=$(find "$IN" -name 'self-*.bin' 2>/dev/null | wc -l)
+LEELA_N=$(find "$IN" -name 'leela-*.bin' 2>/dev/null | wc -l)
+echo "self-play files: $SELF_N ($(find "$IN" -name 'self-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {printf "%.1f", s/28/1e6}') million positions)"
+echo "leela files: $LEELA_N ($(find "$IN" -name 'leela-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {printf "%.1f", s/28/1e6}') million positions)"
+if [ "$SELF_N" = 0 ] && [ "$LEELA_N" = 0 ]; then echo "NO DATA: attach the data notebooks as inputs"; exit 1; fi
+
+FIRST=$(find "$IN" -name '*-*.bin' -size +1M 2>/dev/null | head -1)
+python3 tools/train_gpu.py --selftest ./bastion --data "$FIRST" || { echo "SELF-TEST FAILED: not training"; exit 1; }
+
+variants() {   # name: write the net at three output scales
+    for S in 400 250 160; do
+        python3 tools/train_gpu.py --data "$FIRST" --init "$CK/$1.pt" --export-only --scale "$S" --out "$NETS/$1-s$S.nnue"
+    done
+}
+
+if [ "$SELF_N" != 0 ]; then
+    echo "=== self: self-play data only"
+    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" \
+        --passes 8 --max-seconds "$(secs "$SELF_HOURS")" --ckpt "$CK/self.pt" --out "$NETS/self-s400.nnue" \
+        && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, self done"
+fi
+if [ "$LEELA_N" != 0 ]; then
+    echo "=== leela: Leela data only"
+    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" \
+        --passes 3 --max-seconds "$(secs "$LEELA_HOURS")" --ckpt "$CK/leela.pt" --out "$NETS/leela-s400.nnue" \
+        && variants leela && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, leela done"
+fi
+if [ "$SELF_N" != 0 ] && [ -f "$CK/leela.pt" ]; then
+    echo "=== mix: leela network fine-tuned on self-play data"
+    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --init "$CK/leela.pt" \
+        --passes 1 --lr 0.0002 --lr-end 0.00002 --max-seconds "$(secs "$TUNE_HOURS")" \
+        --ckpt "$CK/mix.pt" --out "$NETS/mix-s400.nnue" && variants mix
+fi
+
+cp "$NETS"/*.nnue /kaggle/working/nets/ 2>/dev/null
+{
+    echo "# Training $STAMP"
+    echo
+    echo "- hidden $HIDDEN, output buckets $BUCKETS"
+    echo "- networks written:"
+    ls -1 "$NETS" | sed 's/^/  - /'
+    echo
+    echo "Final lines of each run:"
+    grep -E "^=== |finished:" "$OUT/log.txt" 2>/dev/null | sed 's/^/    /'
+} | tee "$OUT/summary.md"

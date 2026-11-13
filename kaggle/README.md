@@ -97,3 +97,22 @@ subprocess.run(["bash", "-c", script], check=True)
 ```
 
 The first run switches the account to a bot account, which cannot be undone.
+
+## Training job (GPU)
+
+Trains three networks: `self` (self-play only), `leela` (Leela only) and `mix` (leela, then
+fine-tuned on self-play). Needs a notebook with the GPU switched on and the data notebooks
+attached as inputs. Uses about 6.5 hours of the weekly GPU allowance with the default settings.
+
+1. New notebook. Settings: Accelerator = GPU T4 x2, Internet on.
+2. Add Input, choose Notebooks, Your Work, and add the Leela notebook and each self-play notebook.
+3. Add-ons, Secrets: switch on `GITHUB_TOKEN`.
+4. Usual cell with `"JOB"` set to `"train"`, then Save Version, Save & Run All.
+
+The job first checks the trainer against the engine on real records and refuses to train if
+they disagree. Networks are pushed to the `results` branch under `train-<stamp>/nets`.
+
+## Network test job (CPU)
+
+`"JOB"` = `"net_test"` plays every network from the latest training run against the current
+one (160 games each) and writes a table. No GPU needed.
