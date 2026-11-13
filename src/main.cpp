@@ -63,10 +63,18 @@ static void go(std::istringstream& ss) {
     if (movetime >= 0) {
         lim.softMs = lim.hardMs = std::max(1LL, movetime - 20);
     } else if (time >= 0) {
+#ifdef TM_NEW
+        // Candidate (not yet proven): aim lower per move and stop starting iterations at
+        // 60% of the aim, because a new iteration usually costs two to three times the last.
+        long long slice = time / (movestogo > 0 ? movestogo + 2 : 40) + inc * 3 / 4;
+        lim.hardMs = std::max(1LL, std::min(slice * 3, time / 5) - 20);
+        lim.softMs = std::max(1LL, std::min(slice * 3 / 5, lim.hardMs));
+#else
         long long slice = time / (movestogo > 0 ? movestogo + 2 : 25) + inc * 3 / 4;
         lim.softMs = std::max(1LL, std::min(slice, time - 30));
         lim.hardMs = std::max(1LL, std::min(slice * 4, time * 2 / 5) - 20);
         lim.softMs = std::min(lim.softMs, lim.hardMs);
+#endif
     }
     stopSearch();
     Position root = pos;
