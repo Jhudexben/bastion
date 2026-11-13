@@ -47,7 +47,14 @@ push fails.
 |---|---|---|---|
 | `baseline` | CPU | Records the machine, builds Bastion, plays 200 games each against four anchor engines | 2 hours |
 | `leela_probe` | CPU | Downloads a small sample of Leela data, converts it, checks the conversion against Bastion, reports speed | 15 minutes |
+| `leela_convert` | CPU | Converts Leela data in bulk with four parallel downloads, keeps quiet legal positions, stops at 17 GB or 10.5 hours. Data files stay in the notebook output under `data/` | up to 10.5 hours |
 | `selfplay` | CPU | Self-play data on every core for 11 hours. Data files stay in the notebook output under `data/` | 11 hours |
+
+## Keep data jobs in separate notebooks
+
+Each notebook version has its own output. Run `selfplay` in one notebook and
+`leela_convert` in another, so neither replaces the other's data and a later
+training notebook can attach both outputs as inputs.
 
 ## Network lineages
 

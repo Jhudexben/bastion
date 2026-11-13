@@ -12,7 +12,7 @@ def encode(board, q, result_q, result_d, version=6, flip_ranks=False, inv=0):
     struct.pack_into("<II", rec, 0, version, 1)
     for i, (color, pt) in enumerate([(c, p) for c in (chess.WHITE, chess.BLACK) for p in range(1, 7)]):
         bb = int(b.pieces(pt, color))
-        raw = bb.to_bytes(8, "little")
+        raw = bytes(int(f"{x:08b}"[::-1], 2) for x in bb.to_bytes(8, "little"))   # a-file in the top bit, as Leela stores it
         if flip_ranks: raw = raw[::-1]
         rec[7440 + 8 * i: 7448 + 8 * i] = raw
     rec[8278] = inv
