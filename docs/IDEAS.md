@@ -1,0 +1,65 @@
+# Original ideas backlog ("Group 2")
+
+End goal: a 3750-rated engine. For scale, the top of CCRL 40/15 in late 2026 is
+about 3650, so the goal is above every engine that exists today.
+
+Rule: an idea is merged only if it passes a no-regression SPRT on normal games
+and, where it has one, its own benchmark. Anything else is shelved with its
+result recorded. Novelty is not verified: some of these may have been tried
+elsewhere.
+
+Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untested).
+
+## Draw knowledge and conversion
+
+| ID | Idea | How it could hurt | Test | Status |
+|---|---|---|---|---|
+| D1 | Sealed Regions: prove a draw when the armies can never meet | Rare; cost of the check | Property test, fortress suite | merged |
+| D2 | Textbook endgame draw scaling | Wrong in exceptions | Known positions | merged |
+| D3 | Convertibility output: separate network output for "advantage cannot be won", trained first on tablebase contradictions | Mislabels hard wins as draws | Hold rate, SPRT | todo |
+| D4 | Conversion play-outs: label big-advantage positions by whether a long play-out converts | Play-out failure is not proof | SPRT with D3 | todo |
+| D5 | Automatic freezing: exact on-the-fly solving when only two or three pieces can move | Clock time | Fortress suite, SPRT with time budget | todo |
+| D6 | Proof-aware transposition table: proven results are never overwritten | Bugs in proof status | SPRT | todo |
+| D7 | No-progress reduction: reduce lines that shuffle with unchanged evaluation | Misses slow manoeuvres | SPRT | todo |
+
+## Network and data
+
+| ID | Idea | How it could hurt | Test | Status |
+|---|---|---|---|---|
+| N1 | Comparison training: pairs of end positions from the two best lines, penalised when ranked wrongly | Score scale drifts | Equal-data SPRT | todo |
+| N2 | Disagreement mining: extra data where network and search disagree most | Skews the data | Equal-data SPRT | todo |
+| N3 | Stability weighting: down-weight positions whose score changes a lot with depth (the opposite bet to N2; one experiment settles both) | Throws away useful hard cases | Equal-data SPRT | todo |
+| N4 | Phase-dependent target mix: trust game results more in endgames, search scores more in middlegames | Small effect | SPRT | todo |
+| N5 | Criticality output: predict where deeper search changes the result | Slower network | SPRT, extend-only | todo |
+| N6 | Unequal-strength self-play: one side searches more, giving more decisive games | Results reflect the handicap, not the position | Equal-data SPRT | todo |
+| N7 | Tablebase frontier data: over-sample positions one capture away from tablebase range | Over-weights endgames | SPRT | todo |
+
+## Search
+
+| ID | Idea | How it could hurt | Test | Status |
+|---|---|---|---|---|
+| S1 | Swindle tie-break: among equal moves, pick the one a conventional engine is likeliest to misjudge | None on true value if ties are exact | Hold rate | todo |
+| S2 | Threat-keyed correction history: correction table indexed by which pieces are attacked | Table collisions | SPRT | todo |
+| S3 | Criticality-driven extensions (uses N5): search deeper where the network expects surprises | Wasted time | SPRT | todo |
+| S4 | Convertibility-aware move choice (uses D3): when ahead, prefer lines that keep winning chances alive | Wrong when D3 is wrong | SPRT, hold rate | todo |
+| S5 | Zugzwang-aware null move: skip null-move pruning when the side to move has few safe moves | Less pruning | SPRT | todo |
+| S6 | Small policy output for move ordering at important nodes | Cost per node | SPRT | todo |
+
+## Rejected on reasoning
+
+| Idea | Why |
+|---|---|
+| Full opponent-model search | Breaks alpha-beta pruning; plays bad moves on purpose if the model is wrong |
+| Fifty-move counter as a network input | Teaches the engine to push pawns to reset the counter |
+| "Door count" network inputs | Threat and pawn-pair inputs already carry most of this |
+| Second checking search with different pruning | The time is better spent searching deeper |
+| Small fast network before the big one | Stockfish tried a second small network and retired it in version 19 |
+| Risk-seeking play against weaker engines | Helps rating lists only, not games against the strongest engines |
+
+## Shelved after testing (see experiments/)
+
+| Idea | Result |
+|---|---|
+| Continuation history | +2 Elo over 202 games, inconclusive. Re-test with the stronger network |
+| Singular extensions | +16 Elo over 196 games, inconclusive. Re-test |
+| Hand-weighted evaluation knowledge bundle | +4 Elo over 182 games, inconclusive. Superseded by the network |
