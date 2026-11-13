@@ -1,0 +1,8 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -Wall -Wextra -pthread src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp -o bastion
+cp nets/bastion-n2.nnue bastion.nnue
+Traceback (most recent call last):
+  File "/tmp/bastion/tools/test_lc0_convert.py", line 4, in <module>
+    import numpy as np, chess
+ModuleNotFoundError: No module named 'chess'
+CONVERTER SELF-TEST FAILED
+job exit status: 1
