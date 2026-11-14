@@ -15,7 +15,7 @@ RUN=${RUN:-$(ls -d /tmp/res/train-*/nets 2>/dev/null | sort | tail -1)}
 echo "testing networks from $RUN"
 
 mkdir -p /tmp/nt
-cp bastion /tmp/nt/base; cp nets/bastion-n2.nnue /tmp/nt/base.nnue
+cp bastion /tmp/nt/base; cp bastion.nnue /tmp/nt/base.nnue
 for NET in "$RUN"/*.nnue; do
     NAME=$(basename "$NET" .nnue)
     cp bastion "/tmp/nt/$NAME"; cp "$NET" "/tmp/nt/$NAME.nnue"

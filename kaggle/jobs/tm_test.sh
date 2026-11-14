@@ -12,6 +12,6 @@ FLAGS="-O3 -std=c++17 -march=native -DNDEBUG -pthread"
 mkdir -p /tmp/tm
 g++ $FLAGS $SRC -o /tmp/tm/old || { echo "BUILD FAILED (old)"; exit 1; }
 g++ $FLAGS -DTM_NEW $SRC -o /tmp/tm/new || { echo "BUILD FAILED (new)"; exit 1; }
-cp nets/bastion-n2.nnue /tmp/tm/old.nnue; cp nets/bastion-n2.nnue /tmp/tm/new.nnue
+make -s; cp bastion.nnue /tmp/tm/old.nnue; cp bastion.nnue /tmp/tm/new.nnue
 python3 tools/match.py --a /tmp/tm/new --b /tmp/tm/old --games 4000 --tc "$TC" --concurrency "$(nproc)" \
     --sprt --elo0 0 --elo1 10 --state "$OUT/state.json" --max-seconds $((HOURS * 3600)) | tee "$OUT/summary.md"
