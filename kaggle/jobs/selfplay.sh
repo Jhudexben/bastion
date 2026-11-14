@@ -12,7 +12,7 @@ DATA=${DATA:-/kaggle/working/data}
 [ -d /kaggle/working ] || DATA=/tmp/bastion-data
 mkdir -p "$DATA"
 STAMP=${STAMP:-$(date -u +%Y%m%d-%H%M)}
-SEED=$(date +%s)
+SEED=$(( $(od -An -N4 -tu4 /dev/urandom) % 2000000000 ))   # random, so sessions started together never share games
 
 cd "$ROOT"
 make -j"$CORES" || { echo "BUILD FAILED"; exit 1; }
