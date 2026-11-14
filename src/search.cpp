@@ -306,7 +306,8 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
     }
     if (best == MOVE_NONE) return MOVE_NONE;
 
-    int prev = 0;
+    int prev = 0, stable = 0;
+    Move lastBest = MOVE_NONE;
     lastScore = 0;
     lastDepth = 0;
     for (int d = 1; d <= limits.depth; d++) {
@@ -336,7 +337,15 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
             std::cout << " nodes " << nodes << " nps " << nodes * 1000 / std::max(1LL, ms)
                       << " time " << ms << " pv " << pvString(root, d) << std::endl;
         }
-        if (limits.softMs >= 0 && ms >= limits.softMs) break;
+        long long soft = limits.softMs;
+        if (limits.dynamic && soft >= 0) {
+            // Settled best move: stop early. Best move just changed: think longer.
+            stable = (best == lastBest) ? stable + 1 : 0;
+            lastBest = best;
+            static const int pct[6] = {130, 110, 90, 75, 60, 50};
+            soft = soft * pct[std::min(stable, 5)] / 100;
+        }
+        if (soft >= 0 && ms >= soft) break;
     }
     return best;
 }

@@ -16,6 +16,7 @@ struct TTEntry {
 struct Limits {
     int depth = MAX_PLY - 1;
     long long softMs = -1, hardMs = -1;
+    bool dynamic = false;   // softMs may be stretched or cut according to how settled the best move is
     U64 nodes = 0;
 };
 
