@@ -116,3 +116,17 @@ they disagree. Networks are pushed to the `results` branch under `train-<stamp>/
 
 `"JOB"` = `"net_test"` plays every network from the latest training run against the current
 one (160 games each) and writes a table. No GPU needed.
+
+## Tournament mode (Lichess job)
+
+Add one line to the Lichess cell before starting it:
+
+```python
+os.environ["TOURNAMENT"] = "https://lichess.org/tournament/XXXXXXXX"   # arena
+# or
+os.environ["SWISS"] = "https://lichess.org/swiss/XXXXXXXX"             # swiss
+```
+
+Optional: `os.environ["TEAM"] = "team-id"` for team events, `os.environ["TPASSWORD"] = "code"`
+for an entry code, `os.environ["HOURS"] = "3"` to stop after the event. In this mode the bot
+sends no challenges, declines outside challenges and plays one game at a time.

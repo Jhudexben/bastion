@@ -26,9 +26,31 @@ echo "account upgrade: $(curl -s -X POST -H "Authorization: Bearer $LICHESS_TOKE
 mkdir -p "$OUT/pgn"
 ENGINE_DIR="$ROOT" PGN_DIR="$OUT/pgn" python3 kaggle/lichess_config.py "$BOT/config.yml.default" /tmp/lichess-config.yml || exit 1
 
+# Tournament mode. TOURNAMENT = arena id or link, SWISS = swiss id or link.
+# Optional: TEAM (team id, for team battles and team-only events), TPASSWORD (entry code).
+join_event() {
+    local kind=$1 id=${2##*/}; id=${id%%\?*}; id=${id%%#*}
+    local args=(-s -X POST -H "Authorization: Bearer $LICHESS_TOKEN")
+    [ -n "${TEAM:-}" ] && args+=(-d "team=$TEAM")
+    [ -n "${TPASSWORD:-}" ] && args+=(-d "password=$TPASSWORD")
+    [ "$kind" = tournament ] && args+=(-d "pairMeAsap=true")
+    echo "join $kind $id: $(curl "${args[@]}" "https://lichess.org/api/$kind/$id/join")"
+}
+if [ -n "${TOURNAMENT:-}" ] || [ -n "${SWISS:-}" ]; then
+    (
+        while true; do      # join now, and again every few minutes in case the bot was paused
+            [ -n "${TOURNAMENT:-}" ] && join_event tournament "$TOURNAMENT"
+            [ -n "${SWISS:-}" ] && join_event swiss "$SWISS"
+            sleep 300
+        done
+    ) &
+    JOINER=$!
+fi
+
 cd "$BOT"
 timeout -s INT -k 20m "${HOURS}h" python3 -u lichess-bot.py --config /tmp/lichess-config.yml 2>&1 | grep --line-buffered -v -i "bearer"
 cd "$ROOT"
+[ -n "${JOINER:-}" ] && kill "$JOINER" 2>/dev/null
 
 curl -s -H "Authorization: Bearer $LICHESS_TOKEN" https://lichess.org/api/account > /tmp/account.json
 python3 kaggle/lichess_summary.py /tmp/account.json "$OUT/pgn" | tee "$OUT/summary.md"

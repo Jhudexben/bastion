@@ -65,6 +65,15 @@ m["challenge_mode"] = "rated"
 m["opponent_rating_difference"] = 300
 m["rating_preference"] = "high"        # prefer the stronger opponents within that range
 
+if os.environ.get("TOURNAMENT") or os.environ.get("SWISS"):
+    # Tournament mode: play only the games the tournament pairs, one at a time, at full strength.
+    m["allow_matchmaking"] = False
+    c["concurrency"] = 1
+    c["max_base"] = 0                  # with both limits at zero every outside challenge is declined
+    c["max_increment"] = 0
+    c["min_increment"] = 0
+    print("tournament mode: matchmaking off, outside challenges declined, one game at a time")
+
 yaml.safe_dump(cfg, open(dst, "w"))
 os.chmod(dst, 0o600)
 print("config written (token not shown)")
