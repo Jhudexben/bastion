@@ -47,3 +47,39 @@ device cuda, torch 2.11.0+cu130, 1 data files
 saved /tmp/bastion/results/train-20261114-0253/nets/leela-s250.nnue scale 250
 device cuda, torch 2.11.0+cu130, 1 data files
 saved /tmp/bastion/results/train-20261114-0253/nets/leela-s160.nnue scale 160
+results pushed (Progress: train 20261114-0253, leela done)
+=== mix: leela network fine-tuned on self-play data
+device cuda, torch 2.11.0+cu130, 8 data files
+98,742,317 training positions
+/tmp/bastion/tools/train_gpu.py:356: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+starting from /kaggle/working/ckpt/leela.pt (hidden 512, buckets 8)
+finished: 98.7M positions seen, val 0.00782, 6 min
+saved /tmp/bastion/results/train-20261114-0253/nets/mix-s400.nnue
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261114-0253/nets/mix-s400.nnue scale 400
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261114-0253/nets/mix-s250.nnue scale 250
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261114-0253/nets/mix-s160.nnue scale 160
+# Training 20261114-0253
+
+- hidden 512, output buckets 8
+- networks written:
+  - leela-s160.nnue
+  - leela-s250.nnue
+  - leela-s400.nnue
+  - mix-s160.nnue
+  - mix-s250.nnue
+  - mix-s400.nnue
+  - self-s400.nnue
+
+Final lines of each run:
+    === self: self-play data only
+    finished: 789.9M positions seen, val 0.00765, 45 min
+    === leela: Leela data only
+    finished: 1823.0M positions seen, val 0.01552, 102 min
+    === mix: leela network fine-tuned on self-play data
+    finished: 98.7M positions seen, val 0.00782, 6 min
+job exit status: 0
