@@ -81,6 +81,25 @@ void sub(Accumulator& acc, int piece, int sq) {
     for (int i = 0; i < hidden; i++) { acc.v[0][i] -= w[i]; acc.v[1][i] -= b[i]; }
 }
 
+static const int16_t ZERO_ROW[MAX_HIDDEN] = {};
+
+void apply(Accumulator& dst, const Accumulator& src, const int adds[2], const int subs[2]) {
+    for (int view = 0; view < 2; view++) {
+        const int16_t* row[4];
+        for (int j = 0; j < 4; j++) {
+            int code = j < 2 ? adds[j] : subs[j - 2];
+            if (code < 0) { row[j] = ZERO_ROW; continue; }
+            int piece = code >> 6, sq = code & 63;
+            row[j] = W1[view == 0 ? featW(piece, sq) : featB(piece, sq)];
+        }
+        const int16_t* in = src.v[view];
+        int16_t* out = dst.v[view];
+        const int16_t *a0 = row[0], *a1 = row[1], *s0 = row[2], *s1 = row[3];
+        for (int i = 0; i < hidden; i++)
+            out[i] = int16_t(in[i] + a0[i] + a1[i] - s0[i] - s1[i]);
+    }
+}
+
 int evaluate(const Accumulator& acc, int stm, int pieceCount) {
     const int16_t* us = acc.v[stm];
     const int16_t* them = acc.v[stm ^ 1];

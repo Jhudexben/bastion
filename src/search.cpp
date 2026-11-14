@@ -103,7 +103,7 @@ int Searcher::qsearch(const Position& pos, int alpha, int beta, int ply) {
             if (stand + PieceValue[victim] + 200 < alpha) continue;   // delta pruning
             if (!see(pos, m, 0)) continue;                             // losing capture
         }
-        Position c = pos;
+        Position c(pos, Position::LazyTag{});
         if (!c.makeMove(m)) continue;
         legal++;
         int score = -qsearch(c, -beta, -alpha, ply + 1);
@@ -167,7 +167,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         if (depth <= 7 && staticEval - 75 * (depth - improving) >= beta) return staticEval;
         // Null move pruning
         if (nullOk && depth >= 3 && staticEval >= beta && pos.hasNonPawn(pos.stm)) {
-            Position c = pos;
+            Position c(pos, Position::LazyTag{});
             c.makeNull();
             keyStack[rootKeyIdx + ply + 1] = c.key;
             int R = 3 + depth / 4;
@@ -205,7 +205,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
 
         if (root && !rootSkip.empty() && std::find(rootSkip.begin(), rootSkip.end(), m) != rootSkip.end()) continue;
 
-        Position c = pos;
+        Position c(pos, Position::LazyTag{});
         if (!c.makeMove(m)) continue;
         legal++;
         keyStack[rootKeyIdx + ply + 1] = c.key;

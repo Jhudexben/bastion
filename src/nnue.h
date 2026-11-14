@@ -26,6 +26,9 @@ void reset(Accumulator& acc);
 void add(Accumulator& acc, int piece, int sq);
 void sub(Accumulator& acc, int piece, int sq);
 // Score in centipawns from the side to move's point of view.
+// dst = src with up to two pieces added and two removed, in one pass.
+// Each entry is piece * 64 + square, or -1 for "none".
+void apply(Accumulator& dst, const Accumulator& src, const int adds[2], const int subs[2]);
 // pieceCount is the number of pieces on the board, kings included.
 int evaluate(const Accumulator& acc, int stm, int pieceCount);
 

@@ -225,6 +225,7 @@ static void nnEval(const std::string& in, int n) {
         bool bad = false;
         Position p;
         p.setFen(recToFen(r, bad));
+        p.ensureAcc();
         std::cout << NN::evaluate(p.acc, p.stm, popcount(p.occ())) << "\n";
     }
     std::fclose(fi);

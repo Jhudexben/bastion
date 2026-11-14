@@ -6,13 +6,42 @@
 constexpr int WK_CASTLE = 1, WQ_CASTLE = 2, BK_CASTLE = 4, BQ_CASTLE = 8;
 extern const char* START_FEN;
 
-struct Position {
+// The board itself. Kept separate so that it can be copied without the network totals.
+struct Board {
     U64 pieces[6];
     U64 colors[2];
     uint8_t board[64];
     int stm, castling, epSq, halfmove, fullmove;
     U64 key;
-    NN::Accumulator acc;   // network inputs, kept in step with the board
+};
+
+struct Position : Board {
+    // Network totals for this position. They are either up to date (accOk), or described as
+    // "the parent's totals plus these few piece changes" and worked out only when an
+    // evaluation is actually needed. Most positions the search creates are never evaluated.
+    struct Change { uint8_t piece, sq, add; };
+    struct LazyTag {};
+    mutable NN::Accumulator acc;
+    mutable bool accOk = true;
+    const Position* accParent = nullptr;
+    int nChanges = 0;
+    Change changes[4];
+
+    Position() = default;
+    // Ordinary copy: a complete, independent position.
+    Position(const Position& o) : Board(o), accOk(true) { if (NN::loaded) { o.ensureAcc(); acc = o.acc; } }
+    Position& operator=(const Position& o) {
+        if (this != &o) {
+            if (NN::loaded) { o.ensureAcc(); acc = o.acc; }
+            Board::operator=(o);
+            accOk = true; accParent = nullptr; nChanges = 0;
+        }
+        return *this;
+    }
+    // Search copy: the parent must outlive this position (it does: the child is a local
+    // variable of the function that received the parent by reference).
+    Position(const Position& parent, LazyTag) : Board(parent), accOk(!NN::loaded), accParent(&parent) {}
+    void ensureAcc() const;
 
     U64 occ() const { return colors[WHITE] | colors[BLACK]; }
     U64 bb(int c, int pt) const { return colors[c] & pieces[pt]; }

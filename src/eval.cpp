@@ -147,6 +147,7 @@ int evaluate(const Position& pos) {
 
     if (NN::loaded) {
         // Network score, then the same draw knowledge as the hand-written evaluation
+        pos.ensureAcc();
         int s = NN::evaluate(pos.acc, pos.stm, popcount(pos.occ()));
         s = s * drawScale(pos, s >= 0 ? pos.stm : pos.stm ^ 1) / 64;
         return s * (200 - std::min(pos.halfmove, 100)) / 200;

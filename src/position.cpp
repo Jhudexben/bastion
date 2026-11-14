@@ -36,7 +36,10 @@ void Position::put(int piece, int sq) {
     pieces[pieceType(piece)] |= bit(sq);
     colors[pieceColor(piece)] |= bit(sq);
     key ^= ZPiece[piece][sq];
-    if (NN::loaded) NN::add(acc, piece, sq);
+    if (NN::loaded) {
+        if (accOk) NN::add(acc, piece, sq);
+        else changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 1};
+    }
 }
 
 void Position::remove(int sq) {
@@ -45,7 +48,23 @@ void Position::remove(int sq) {
     pieces[pieceType(piece)] &= ~bit(sq);
     colors[pieceColor(piece)] &= ~bit(sq);
     key ^= ZPiece[piece][sq];
-    if (NN::loaded) NN::sub(acc, piece, sq);
+    if (NN::loaded) {
+        if (accOk) NN::sub(acc, piece, sq);
+        else changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 0};
+    }
+}
+
+void Position::ensureAcc() const {
+    if (accOk) return;
+    accParent->ensureAcc();
+    // A move adds at most two pieces and removes at most two (castling: two of each).
+    int adds[2] = {-1, -1}, subs[2] = {-1, -1}, na = 0, ns = 0;
+    for (int i = 0; i < nChanges; i++) {
+        int code = changes[i].piece * 64 + changes[i].sq;
+        if (changes[i].add) adds[na++] = code; else subs[ns++] = code;
+    }
+    NN::apply(acc, accParent->acc, adds, subs);
+    accOk = true;
 }
 
 bool Position::attacked(int sq, int by) const {
@@ -68,6 +87,7 @@ void Position::setFen(const std::string& fen) {
     colors[0] = colors[1] = 0;
     for (auto& b : board) b = NO_PIECE;
     key = 0;
+    accOk = true; accParent = nullptr; nChanges = 0;
     if (NN::loaded) NN::reset(acc);
     std::istringstream ss(fen);
     std::string brd, side, cast, ep;
