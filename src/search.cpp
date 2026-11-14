@@ -58,15 +58,34 @@ static inline int pawnIndex(const Position& pos) {
 }
 #endif
 
-long long Searcher::elapsed() const {
+static long long nowMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::steady_clock::now() - start).count();
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+long long Searcher::elapsed() const { return nowMs() - startMs; }
+
+void Searcher::ponderHit() {
+    startMs = nowMs();      // time limits count from now
+    pondering = false;
+}
+
+Move Searcher::ponderMove(const Position& root, Move best) const {
+    Position c = root;
+    if (best == MOVE_NONE || !c.makeMove(best)) return MOVE_NONE;
+    const TTEntry& e = tt[c.key & ttMask];
+    if (e.key != c.key || e.move == MOVE_NONE) return MOVE_NONE;
+    MoveList ml;
+    genMoves(c, ml, false);
+    for (int i = 0; i < ml.n; i++)
+        if (ml.moves[i] == e.move) { Position d = c; return d.makeMove(e.move) ? e.move : MOVE_NONE; }
+    return MOVE_NONE;
 }
 
 bool Searcher::timeUp() {
     if (stop) return true;
     if ((nodes & 2047) == 0) {
-        if (limits.hardMs >= 0 && elapsed() >= limits.hardMs) stop = true;
+        if (!pondering && limits.hardMs >= 0 && elapsed() >= limits.hardMs) stop = true;
         if (limits.nodes && nodes >= limits.nodes) stop = true;
     }
     return stop;
@@ -487,7 +506,7 @@ std::string Searcher::pvString(Position pos, int maxLen) const {
 
 Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
     limits = lim;
-    start = std::chrono::steady_clock::now();
+    startMs = nowMs();
     stop = false;
     nodes = 0;
     std::memset(killers, 0, sizeof(killers));
@@ -553,7 +572,7 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
             static const int pct[6] = {130, 110, 90, 75, 60, 50};
             soft = soft * pct[std::min(stable, 5)] / 100;
         }
-        if (soft >= 0 && ms >= soft) break;
+        if (!pondering && soft >= 0 && ms >= soft) break;
     }
     return best;
 }

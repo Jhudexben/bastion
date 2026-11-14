@@ -20,6 +20,7 @@ static std::thread worker;
 static void stopSearch() {
     searcher.stop = true;
     if (worker.joinable()) worker.join();
+    searcher.pondering = false;
 }
 
 static void setPosition(std::istringstream& ss) {
@@ -46,6 +47,7 @@ static void go(std::istringstream& ss) {
     Limits lim;
     long long wtime = -1, btime = -1, winc = 0, binc = 0, movetime = -1;
     int movestogo = 0;
+    bool ponder = false;
     std::string tok;
     while (ss >> tok) {
         if (tok == "wtime") ss >> wtime;
@@ -54,6 +56,7 @@ static void go(std::istringstream& ss) {
         else if (tok == "binc") ss >> binc;
         else if (tok == "movestogo") ss >> movestogo;
         else if (tok == "movetime") ss >> movetime;
+        else if (tok == "ponder") ponder = true;
         else if (tok == "depth") ss >> lim.depth;
         else if (tok == "nodes") ss >> lim.nodes;
     }
@@ -80,9 +83,15 @@ static void go(std::istringstream& ss) {
     }
     stopSearch();
     Position root = pos;
+    searcher.pondering = ponder;
     worker = std::thread([root, lim]() {
         Move m = searcher.think(root, lim);
-        std::cout << "bestmove " << moveToStr(m) << std::endl;
+        // A ponder search that finishes early must still wait for "ponderhit" or "stop".
+        while (searcher.pondering && !searcher.stop) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        Move reply = searcher.ponderMove(root, m);
+        std::cout << "bestmove " << moveToStr(m);
+        if (reply != MOVE_NONE) std::cout << " ponder " << moveToStr(reply);
+        std::cout << std::endl;
     });
 }
 
@@ -293,6 +302,7 @@ int main(int argc, char** argv) {
             std::cout << "id name " << ENGINE_NAME << "\nid author " << ENGINE_AUTHOR
                       << "\noption name Hash type spin default 64 min 1 max 65536"
                       << "\noption name Threads type spin default 1 min 1 max 1"
+                      << "\noption name Ponder type check default false"
                       << "\noption name EvalFile type string default <none>"
                       << "\nuciok" << std::endl;
         } else if (cmd == "isready") {
@@ -332,6 +342,8 @@ int main(int argc, char** argv) {
                 ss.seekg(p);
                 go(ss);
             }
+        } else if (cmd == "ponderhit") {
+            searcher.ponderHit();
         } else if (cmd == "stop") {
             stopSearch();
         } else if (cmd == "eval") {

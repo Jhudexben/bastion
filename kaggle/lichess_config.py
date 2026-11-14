@@ -14,12 +14,19 @@ e["dir"] = os.environ["ENGINE_DIR"]
 e["name"] = "bastion"
 e["working_dir"] = os.environ["ENGINE_DIR"]
 e["protocol"] = "uci"
-e["ponder"] = False                    # Bastion does not ponder yet
-e["uci_options"] = {"Hash": 256}       # only options Bastion understands
+e["ponder"] = os.environ.get("PONDER", "1") == "1"   # think on the opponent's time (Bastion 0.5+)
+e["uci_options"] = {"Hash": 1024}      # 1 GB per game; only options Bastion understands
 e["polyglot"]["enabled"] = False       # no opening book: the rating is the engine's own
 om = e["online_moves"]
 for k in ("chessdb_book", "lichess_cloud_analysis", "lichess_opening_explorer", "online_egtb"):
     om[k]["enabled"] = False
+if os.environ.get("EGTB", "1") == "1":
+    # Endgames with seven or fewer pieces: play the proven best move from Lichess's tablebase.
+    om["online_egtb"]["enabled"] = True
+    om["online_egtb"]["source"] = "lichess"
+    om["online_egtb"]["max_pieces"] = 7
+    om["online_egtb"]["min_time"] = 10
+    om["online_egtb"]["move_quality"] = "best"
 if os.environ.get("BOOK", "1") == "1":
     # Opening moves from the public chessdb database: instant, and no clock spent on them.
     # These moves are not Bastion's own, so rating tests never use this.
@@ -30,7 +37,9 @@ if os.environ.get("BOOK", "1") == "1":
     if "max_depth" in om:
         om["max_depth"] = 12                         # book for the first 12 moves at most
 print("opening book:", "chessdb (first moves only)" if om["chessdb_book"]["enabled"] else "off")
-e["draw_or_resign"]["resign_enabled"] = False
+e["draw_or_resign"]["resign_enabled"] = True     # resign only when hopelessly lost,
+e["draw_or_resign"]["resign_score"] = -1500      # about a queen and more down on Bastion's scale,
+e["draw_or_resign"]["resign_moves"] = 6          # for six moves running
 d = e["draw_or_resign"]
 d["offer_draw_enabled"] = True         # offer (and accept) a draw in dead-level endgames,
 d["offer_draw_score"] = 10             # i.e. within 0.10 of level
@@ -54,6 +63,7 @@ m["challenge_initial_time"] = [60, 120, 180, 300, 600]   # bullet, blitz and rap
 m["challenge_increment"] = [1, 2, 3, 5]
 m["challenge_mode"] = "rated"
 m["opponent_rating_difference"] = 300
+m["rating_preference"] = "high"        # prefer the stronger opponents within that range
 
 yaml.safe_dump(cfg, open(dst, "w"))
 os.chmod(dst, 0o600)

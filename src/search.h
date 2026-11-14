@@ -32,6 +32,10 @@ public:
     int quiesce(const Position& pos);
 
     std::atomic<bool> stop{false};
+    // Pondering: searching on the opponent's time. While set, no time limit applies.
+    std::atomic<bool> pondering{false};
+    void ponderHit();                                    // the expected move was played: start the clock
+    Move ponderMove(const Position& root, Move best) const;   // expected reply to our move, or MOVE_NONE
     std::vector<U64> gameKeys;   // keys of all positions played so far, including the root
     U64 nodes = 0;
     int lastScore = 0, lastDepth = 0;   // result of the last completed iteration
@@ -70,5 +74,5 @@ private:
     int16_t threatHist[2][16384];       // S2: evaluation error by which pieces are under attack
 #endif
     Limits limits;
-    std::chrono::steady_clock::time_point start;
+    std::atomic<long long> startMs{0};   // search start (or ponder hit) on the steady clock
 };
