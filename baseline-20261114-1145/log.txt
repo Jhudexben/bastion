@@ -1,0 +1,76 @@
+date: Sat Nov 14 11:45:51 AM UTC 2026
+cores: 4
+Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz
+avx2 bmi2 
+               total        used        free      shared  buff/cache   available
+Mem:              31           1          26           0           4          30
+gpu: none
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.13.18
+/dev/loop2       20G  132K   20G   1% /kaggle/working
+g++ -O3 -std=c++17 -march=native -DNDEBUG -Wall -Wextra -pthread src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp -o bastion
+cp nets/bastion-n3.nnue bastion.nnue
+info string network loaded, hidden size 512
+bench nodes 160521 time 206 nps 779228
+info string network loaded, hidden size 512
+perft 5 nodes 4865609 time 913 nps 5329254
+done: games 224 positions 17249
+
+real	1m7.614s
+user	1m7.038s
+sys	0m0.533s
+Note: switching to '369eff437cc081eb4b8ab5f519cf3f86b79e87d0'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Note: switching to 'c3483fa9a7d7c0ffa9fcc32b467ca844cfb63790'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+A vs B (Elo 2700): +176 =17 -7  score 92.2% over 200 games
+Elo difference: +430  (95% interval +366 to +525)
+SPRT [0, 15]: LLR +35.36 (accept above +2.94, reject below -2.94)
+A vs B (Elo 2850): +178 =16 -6  score 93.0% over 200 games
+Elo difference: +449  (95% interval +383 to +550)
+SPRT [0, 15]: LLR +40.11 (accept above +2.94, reject below -2.94)
+A vs B: +71 =82 -47  score 56.0% over 200 games
+Elo difference: +42  (95% interval +5 to +80)
+SPRT [0, 15]: LLR +1.48 (accept above +2.94, reject below -2.94)
+A vs B: +40 =70 -90  score 37.5% over 200 games
+Elo difference: -89  (95% interval -129 to -50)
+SPRT [0, 15]: LLR -3.99 (accept above +2.94, reject below -2.94)
+| Opponent | Result | Score | Implied rating | Scale |
+|---|---|---|---|---|
+| Stockfish 11 limited to 2700 | +176 =17 -7 of 200 | 92.2% | 3129 | SF11 scale |
+| Stockfish 11 limited to 2850 | +178 =16 -6 of 200 | 93.0% | 3299 | SF11 scale |
+| Stockfish 8, full strength | +71 =82 -47 of 200 | 56.0% | 3401 | CCRL 40/15 |
+| Stockfish 11, full strength | +40 =70 -90 of 200 | 37.5% | 3405 | CCRL 40/15 |
+
+Implied ratings from scores under 10% or over 90% are unreliable.
+job exit status: 0
