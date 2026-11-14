@@ -7,6 +7,7 @@ cfg = yaml.safe_load(open(src))
 cfg["token"] = os.environ["LICHESS_TOKEN"]
 cfg["pgn_directory"] = os.environ["PGN_DIR"]
 cfg["pgn_file_grouping"] = "all"
+cfg["move_overhead"] = 700             # ms kept back per move for network delay (the default 2000 is too much for bullet)
 
 e = cfg["engine"]
 e["dir"] = os.environ["ENGINE_DIR"]
@@ -22,10 +23,10 @@ e["draw_or_resign"]["resign_enabled"] = False
 e["draw_or_resign"]["offer_draw_enabled"] = False
 
 c = cfg["challenge"]
-c["concurrency"] = 2                   # two games at once on four cores
+c["concurrency"] = 3                   # three games at once; the fourth core is left for the bot software
 c["accept_bot"] = True
 c["variants"] = ["standard"]
-c["time_controls"] = ["blitz", "rapid"]
+c["time_controls"] = ["bullet", "blitz", "rapid", "classical"]
 c["min_increment"] = 1                 # network delay from Kaggle makes no-increment games unsafe
 c["modes"] = ["casual", "rated"]
 
@@ -33,8 +34,9 @@ m = cfg["matchmaking"]
 m["allow_matchmaking"] = True          # challenge other bots when idle
 m["challenge_variant"] = "standard"
 m["challenge_timeout"] = 1
-m["challenge_initial_time"] = [180, 300]
-m["challenge_increment"] = [2, 3]
+m["allow_during_games"] = True         # keep looking for opponents while games are running
+m["challenge_initial_time"] = [60, 120, 180, 300, 600]   # bullet, blitz and rapid
+m["challenge_increment"] = [1, 2, 3, 5]
 m["challenge_mode"] = "rated"
 m["opponent_rating_difference"] = 300
 
