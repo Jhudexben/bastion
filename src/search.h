@@ -31,6 +31,9 @@ public:
     // Quiescence score of a position (captures resolved), for data filtering.
     int quiesce(const Position& pos);
 
+    // Contempt: a drawn outcome counts as this many points bad for the side Bastion plays,
+    // so it avoids repetitions and dead-level lines while it is not worse. 0 = off.
+    int contempt = 0;
     std::atomic<bool> stop{false};
     // Pondering: searching on the opponent's time. While set, no time limit applies.
     std::atomic<bool> pondering{false};

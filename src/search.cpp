@@ -230,7 +230,8 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     bool root = ply == 0;
 
     if (!root) {
-        if (pos.halfmove >= 100 || pos.insufficientMaterial() || isRepetition(pos, ply)) return 0;
+        if (pos.halfmove >= 100 || pos.insufficientMaterial() || isRepetition(pos, ply))
+            return (ply & 1) ? contempt : -contempt;   // even ply = the side Bastion plays is to move
         if (ply >= MAX_PLY) return evaluate(pos);
         // Mate distance pruning
         alpha = std::max(alpha, -MATE + ply);

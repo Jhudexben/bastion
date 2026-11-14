@@ -15,12 +15,12 @@ e["name"] = "bastion"
 e["working_dir"] = os.environ["ENGINE_DIR"]
 e["protocol"] = "uci"
 e["ponder"] = os.environ.get("PONDER", "1") == "1"   # think on the opponent's time (Bastion 0.5+)
-e["uci_options"] = {"Hash": 1024}      # 1 GB per game; only options Bastion understands
+e["uci_options"] = {"Hash": 1024, "Contempt": int(os.environ.get("CONTEMPT", "15"))}   # 1 GB per game; avoid draws while not worse
 e["polyglot"]["enabled"] = False       # no opening book: the rating is the engine's own
 om = e["online_moves"]
 for k in ("chessdb_book", "lichess_cloud_analysis", "lichess_opening_explorer", "online_egtb"):
     om[k]["enabled"] = False
-if os.environ.get("EGTB", "1") == "1":
+if os.environ.get("EGTB", "0") == "1":   # off by default: Bastion plays its own endgames
     # Endgames with seven or fewer pieces: play the proven best move from Lichess's tablebase.
     om["online_egtb"]["enabled"] = True
     om["online_egtb"]["source"] = "lichess"
@@ -33,9 +33,9 @@ if os.environ.get("BOOK", "1") == "1":
     om["chessdb_book"]["enabled"] = True
     om["chessdb_book"]["move_quality"] = "good"     # picks among the sound moves, for variety
     om["chessdb_book"]["min_time"] = 10
-    om["max_out_of_book_moves"] = 6                  # stop asking once the game has left the book
+    om["max_out_of_book_moves"] = 3                  # stop asking soon after the game leaves the book
     if "max_depth" in om:
-        om["max_depth"] = 12                         # book for the first 12 moves at most
+        om["max_depth"] = int(os.environ.get("BOOK_MOVES", "8"))   # book for the first 8 moves only
 print("opening book:", "chessdb (first moves only)" if om["chessdb_book"]["enabled"] else "off")
 e["draw_or_resign"]["resign_enabled"] = True     # resign only when hopelessly lost,
 e["draw_or_resign"]["resign_score"] = -1500      # about a queen and more down on Bastion's scale,
