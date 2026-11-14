@@ -65,6 +65,10 @@ private:
     int rootDepth = 0;
     int contScore(int ply, int piece, int to) const;
 #endif
+#ifdef IDEA_S2
+    // Bastion's own ideas (docs/IDEAS.md), each behind its own switch: -DIDEA_S2, -DIDEA_S5, -DIDEA_D6, -DIDEA_D7. Unproven until tested.
+    int16_t threatHist[2][16384];       // S2: evaluation error by which pieces are under attack
+#endif
     Limits limits;
     std::chrono::steady_clock::time_point start;
 };

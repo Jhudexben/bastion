@@ -71,3 +71,8 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   capture history, pawn-structure correction history, singular extensions with multi-cut and
   negative extension, hash table use in quiescence, hash move preservation. Tested as one
   bundle, so the share of each part is unknown; constants are untuned.
+- 2026-11-14: S2, S5, D6 and D7 implemented, each behind its own build switch (-DIDEA_S2 etc.).
+  First look at all four together against 0.5: +2 =15 -7 over 24 games (about -73 Elo, range
+  -164 to +8). Not merged. kaggle/jobs/idea_test.sh tests each one alone to find which hurts.
+  D3, D4, D5, S1, S3, S4, S6 and all N ideas need a new network output or new training data
+  and cannot be built into the engine by themselves.

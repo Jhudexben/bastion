@@ -30,6 +30,9 @@ void Searcher::clear() {
     std::memset(contHist, 0, sizeof(contHist));
     std::memset(capHist, 0, sizeof(capHist));
     std::memset(corrHist, 0, sizeof(corrHist));
+#ifdef IDEA_S2
+    std::memset(threatHist, 0, sizeof(threatHist));
+#endif
     for (int i = 0; i < MAX_PLY + 4; i++) { stPiece[i] = -1; stTo[i] = 0; excluded[i] = MOVE_NONE; }
 #endif
 }
@@ -68,6 +71,31 @@ bool Searcher::timeUp() {
     }
     return stop;
 }
+
+#ifdef IDEA_S2
+// S2: a fingerprint of the tactical situation: every piece attacked by a cheaper enemy piece.
+// Positions sharing it tend to be misjudged by the network in the same direction.
+static inline int threatIndex(const Position& pos) {
+    const U64 occ = pos.occ();
+    U64 hit = 0;
+    for (int c = 0; c < 2; c++) {            // c attacks, c ^ 1 is attacked
+        const U64 them = pos.colors[c ^ 1];
+        const U64 p = pos.bb(c, PAWN);
+        const U64 pawnAtt = c == WHITE ? (((p & ~FILE_A) << 7) | ((p & ~FILE_H) << 9))
+                                       : (((p & ~FILE_A) >> 9) | ((p & ~FILE_H) >> 7));
+        hit |= pawnAtt & them & ~pos.pieces[PAWN] & ~pos.pieces[KING];
+        const U64 majors = them & (pos.pieces[ROOK] | pos.pieces[QUEEN]);
+        U64 minorAtt = 0;
+        for (U64 b = pos.bb(c, KNIGHT); b; b &= b - 1) minorAtt |= KnightAttacks[lsb(b)];
+        for (U64 b = pos.bb(c, BISHOP); b; b &= b - 1) minorAtt |= bishopAttacks(lsb(b), occ);
+        hit |= minorAtt & majors;
+        U64 rookAtt = 0;
+        for (U64 b = pos.bb(c, ROOK); b; b &= b - 1) rookAtt |= rookAttacks(lsb(b), occ);
+        hit |= rookAtt & them & pos.pieces[QUEEN];
+    }
+    return int((hit * 0xD6E8FEB86659FD93ULL) >> 50);
+}
+#endif
 
 bool Searcher::isRepetition(const Position& pos, int ply) const {
     int idx = rootKeyIdx + ply;
@@ -229,6 +257,10 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     const int pIdx = pawnIndex(pos);
     if (!inCheck) staticEval += corrHist[pos.stm][pIdx] / 256;
 #endif
+#ifdef IDEA_S2
+    const int tIdx = inCheck ? 0 : threatIndex(pos);
+    if (!inCheck) staticEval += threatHist[pos.stm][tIdx] / 256;
+#endif
     evalStack[ply] = staticEval;
     // Is our position getting better compared with two plies ago?
     bool improving = !inCheck && ply >= 2 && staticEval > evalStack[ply - 2];
@@ -250,6 +282,16 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
             int R = 3 + depth / 4;
             int score = -search(c, -beta, -beta + 1, depth - 1 - R, ply + 1, false);
             if (stop) return 0;
+#ifdef IDEA_S5
+            // S5: with at most one piece besides king and pawns, "passing" may be the only
+            // good move (zugzwang), so a null-move cutoff is confirmed by a real search.
+            if (score >= beta && depth >= 6
+                && popcount(pos.colors[pos.stm] & ~(pos.pieces[PAWN] | pos.pieces[KING])) <= 1) {
+                int v = search(pos, beta - 1, beta, depth - 1 - R, ply, false);
+                if (stop) return 0;
+                if (v < beta) score = v;
+            }
+#endif
             if (score >= beta) return score >= MATE_BOUND ? beta : score;
         }
     }
@@ -325,6 +367,12 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
                 if (m == killers[ply][0] || m == killers[ply][1]) r--;
                 if (c.inCheck()) r--;
                 if (!improving) r++;
+#ifdef IDEA_D7
+                // D7: nothing has been captured or pushed for a while and the evaluation has
+                // not moved over the last four plies: the line is shuffling, so look less deep.
+                if (pos.halfmove >= 10 && ply >= 4 && std::abs(staticEval - evalStack[ply - 2]) <= 8
+                    && std::abs(staticEval - evalStack[ply - 4]) <= 8) r++;
+#endif
 #ifdef EXP
                 r -= (history[pos.stm][moveFrom(m)][moveTo(m)] + contScore(ply, movedPiece, moveTo(m))) / 9000;
                 if (ttMove != MOVE_NONE && isCapture(ttMove)) r++;   // a capture is expected to be best here
@@ -398,11 +446,20 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         int diff = std::clamp(best - rawEval, -512, 512);
         int v = (corrHist[pos.stm][pIdx] * (256 - w) + diff * 256 * w) / 256;
         corrHist[pos.stm][pIdx] = int16_t(std::clamp(v, -12000, 12000));
+#ifdef IDEA_S2
+        int t = (threatHist[pos.stm][tIdx] * (256 - w) + diff * 256 * w) / 256;
+        threatHist[pos.stm][tIdx] = int16_t(std::clamp(t, -12000, 12000));
+#endif
     }
 #endif
 
     int store = best;
     if (store >= MATE_BOUND) store += ply; else if (store <= -MATE_BOUND) store -= ply;
+#ifdef IDEA_D6
+    // D6: an exact forced-mate result for this position is a proof; never replace it with a guess.
+    if (e.key == pos.key && e.flag == 1 && std::abs(e.score) >= MATE_BOUND && std::abs(store) < MATE_BOUND)
+        return best;
+#endif
 #ifdef EXP
     if (bestMove != MOVE_NONE || e.key != pos.key) e.move = bestMove;   // keep a known good move
 #else
