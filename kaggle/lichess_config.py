@@ -47,7 +47,7 @@ d["offer_draw_moves"] = 15             # for 15 moves running
 d["offer_draw_pieces"] = 6             # with six or fewer pieces on the board
 
 c = cfg["challenge"]
-c["concurrency"] = 3                   # three games at once; the fourth core is left for the bot software
+c["concurrency"] = int(os.environ.get("GAMES", "2"))   # two games at once: one physical processor each on Kaggle
 c["accept_bot"] = True
 c["variants"] = ["standard"]
 c["time_controls"] = ["bullet", "blitz", "rapid", "classical"]
