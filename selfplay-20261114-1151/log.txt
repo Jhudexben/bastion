@@ -1,59 +1,66 @@
 g++ -O3 -std=c++17 -march=native -DNDEBUG -Wall -Wextra -pthread src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp -o bastion
 cp nets/bastion-n3.nnue bastion.nnue
-bench nodes 160521 time 214 nps 750098
+bench nodes 160521 time 183 nps 877163
 self-play: 4 processes, 11 hours, 3000 nodes per move, network bastion-n3-self.nnue
-progress: 10 min, 400004 positions
-progress: 20 min, 799520 positions
-progress: 30 min, 1192984 positions
-progress: 40 min, 1590856 positions
-progress: 50 min, 1992204 positions
-progress: 60 min, 2388774 positions
-results pushed (Progress: selfplay 20261114-1151, 2388774 positions)
-progress: 70 min, 2793955 positions
-progress: 80 min, 3194083 positions
-progress: 90 min, 3597391 positions
-progress: 100 min, 3993215 positions
-progress: 110 min, 4398401 positions
-progress: 120 min, 4800990 positions
-results pushed (Progress: selfplay 20261114-1151, 4800990 positions)
-progress: 130 min, 5205743 positions
-progress: 140 min, 5603991 positions
-progress: 150 min, 5990528 positions
-progress: 160 min, 6387348 positions
-progress: 170 min, 6781977 positions
-progress: 180 min, 7175236 positions
-results pushed (Progress: selfplay 20261114-1151, 7175236 positions)
-progress: 190 min, 7576881 positions
-progress: 200 min, 7972837 positions
-progress: 210 min, 8363635 positions
-progress: 220 min, 8757644 positions
-progress: 230 min, 9149718 positions
-progress: 240 min, 9544991 positions
-results pushed (Progress: selfplay 20261114-1151, 9544991 positions)
-progress: 250 min, 9941794 positions
-progress: 260 min, 10331658 positions
-progress: 270 min, 10730985 positions
-progress: 280 min, 11132726 positions
-progress: 290 min, 11534240 positions
-progress: 300 min, 11937097 positions
-results pushed (Progress: selfplay 20261114-1151, 11937097 positions)
-progress: 310 min, 12340578 positions
-progress: 320 min, 12740888 positions
-progress: 330 min, 13142569 positions
-progress: 340 min, 13542430 positions
-progress: 350 min, 13944333 positions
-progress: 360 min, 14341397 positions
-results pushed (Progress: selfplay 20261114-1151, 14341397 positions)
-progress: 370 min, 14745512 positions
-progress: 380 min, 15149368 positions
-progress: 390 min, 15555285 positions
-progress: 400 min, 15957131 positions
-progress: 410 min, 16362402 positions
-progress: 420 min, 16767363 positions
-results pushed (Progress: selfplay 20261114-1151, 16767363 positions)
-progress: 430 min, 17164385 positions
-progress: 440 min, 17549737 positions
-progress: 450 min, 17940844 positions
-progress: 460 min, 18345835 positions
-progress: 470 min, 18739802 positions
-progress: 481 min, 19137790 positions
+progress: 10 min, 423198 positions
+progress: 20 min, 837459 positions
+progress: 30 min, 1255230 positions
+progress: 40 min, 1677048 positions
+progress: 50 min, 2102495 positions
+progress: 60 min, 2508680 positions
+results pushed (Progress: selfplay 20261114-1151, 2508680 positions)
+progress: 70 min, 2937289 positions
+progress: 80 min, 3355568 positions
+progress: 90 min, 3777233 positions
+progress: 100 min, 4198640 positions
+progress: 110 min, 4604362 positions
+progress: 120 min, 5012199 positions
+results pushed (Progress: selfplay 20261114-1151, 5012199 positions)
+progress: 130 min, 5433913 positions
+progress: 140 min, 5838480 positions
+progress: 150 min, 6258359 positions
+progress: 160 min, 6677395 positions
+progress: 170 min, 7099932 positions
+progress: 180 min, 7522235 positions
+results pushed (Progress: selfplay 20261114-1151, 7522235 positions)
+progress: 190 min, 7945755 positions
+progress: 200 min, 8361289 positions
+progress: 210 min, 8765215 positions
+progress: 220 min, 9189080 positions
+progress: 230 min, 9612387 positions
+progress: 240 min, 10035194 positions
+results pushed (Progress: selfplay 20261114-1151, 10035194 positions)
+progress: 250 min, 10462036 positions
+progress: 260 min, 10877395 positions
+progress: 270 min, 11292831 positions
+progress: 280 min, 11701369 positions
+progress: 290 min, 12115701 positions
+progress: 300 min, 12531531 positions
+results pushed (Progress: selfplay 20261114-1151, 12531531 positions)
+progress: 310 min, 12949259 positions
+progress: 320 min, 13366156 positions
+progress: 330 min, 13785387 positions
+progress: 340 min, 14202013 positions
+progress: 350 min, 14618776 positions
+progress: 360 min, 15037135 positions
+results pushed (Progress: selfplay 20261114-1151, 15037135 positions)
+progress: 370 min, 15458136 positions
+progress: 380 min, 15876831 positions
+progress: 390 min, 16297691 positions
+progress: 400 min, 16711383 positions
+progress: 410 min, 17128935 positions
+progress: 420 min, 17544621 positions
+results pushed (Progress: selfplay 20261114-1151, 17544621 positions)
+progress: 430 min, 17965685 positions
+progress: 440 min, 18385670 positions
+progress: 450 min, 18807109 positions
+progress: 460 min, 19228113 positions
+progress: 470 min, 19641261 positions
+progress: 480 min, 20054492 positions
+results pushed (Progress: selfplay 20261114-1151, 20054492 positions)
+progress: 491 min, 20478323 positions
+progress: 501 min, 20898540 positions
+progress: 511 min, 21316313 positions
+progress: 521 min, 21736452 positions
+progress: 531 min, 22137417 positions
+progress: 541 min, 22556755 positions
