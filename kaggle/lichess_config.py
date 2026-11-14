@@ -17,8 +17,19 @@ e["protocol"] = "uci"
 e["ponder"] = False                    # Bastion does not ponder yet
 e["uci_options"] = {"Hash": 256}       # only options Bastion understands
 e["polyglot"]["enabled"] = False       # no opening book: the rating is the engine's own
+om = e["online_moves"]
 for k in ("chessdb_book", "lichess_cloud_analysis", "lichess_opening_explorer", "online_egtb"):
-    e["online_moves"][k]["enabled"] = False
+    om[k]["enabled"] = False
+if os.environ.get("BOOK", "1") == "1":
+    # Opening moves from the public chessdb database: instant, and no clock spent on them.
+    # These moves are not Bastion's own, so rating tests never use this.
+    om["chessdb_book"]["enabled"] = True
+    om["chessdb_book"]["move_quality"] = "good"     # picks among the sound moves, for variety
+    om["chessdb_book"]["min_time"] = 10
+    om["max_out_of_book_moves"] = 6                  # stop asking once the game has left the book
+    if "max_depth" in om:
+        om["max_depth"] = 12                         # book for the first 12 moves at most
+print("opening book:", "chessdb (first moves only)" if om["chessdb_book"]["enabled"] else "off")
 e["draw_or_resign"]["resign_enabled"] = False
 d = e["draw_or_resign"]
 d["offer_draw_enabled"] = True         # offer (and accept) a draw in dead-level endgames,
