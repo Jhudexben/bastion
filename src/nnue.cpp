@@ -4,6 +4,9 @@
 #include <cstdio>
 #include <cstring>
 #include <vector>
+#ifdef __AVX2__
+#include <immintrin.h>
+#endif
 
 namespace NN {
 
@@ -85,7 +88,26 @@ int evaluate(const Accumulator& acc, int stm, int pieceCount) {
     int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
     const int16_t* w = W2[k];
     int64_t sum = 0;
-    for (int i = 0; i < hidden; i++) {
+    int i = 0;
+#ifdef __AVX2__
+    // 16 neurons at a time. v is clamped to 0..255 and |w| <= 127, so v*w fits in 16 bits;
+    // madd then forms (v*w)*v and adds neighbours into 32-bit lanes. With at most 512
+    // neurons per side each lane stays below 2^31. The result is identical to the plain loop.
+    const __m256i zero = _mm256_setzero_si256(), qa = _mm256_set1_epi16(QA);
+    __m256i acc32 = _mm256_setzero_si256();
+    for (; i + 16 <= hidden; i += 16) {
+        __m256i a = _mm256_min_epi16(_mm256_max_epi16(_mm256_loadu_si256((const __m256i*)(us + i)), zero), qa);
+        __m256i b = _mm256_min_epi16(_mm256_max_epi16(_mm256_loadu_si256((const __m256i*)(them + i)), zero), qa);
+        __m256i wa = _mm256_loadu_si256((const __m256i*)(w + i));
+        __m256i wb = _mm256_loadu_si256((const __m256i*)(w + hidden + i));
+        acc32 = _mm256_add_epi32(acc32, _mm256_madd_epi16(_mm256_mullo_epi16(a, wa), a));
+        acc32 = _mm256_add_epi32(acc32, _mm256_madd_epi16(_mm256_mullo_epi16(b, wb), b));
+    }
+    alignas(32) int32_t lanes[8];
+    _mm256_store_si256((__m256i*)lanes, acc32);
+    for (int k2 = 0; k2 < 8; k2++) sum += lanes[k2];
+#endif
+    for (; i < hidden; i++) {
         int32_t a = std::clamp<int32_t>(us[i], 0, QA);
         int32_t b = std::clamp<int32_t>(them[i], 0, QA);
         sum += a * w[i] * a + b * w[hidden + i] * b;
