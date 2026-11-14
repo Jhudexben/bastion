@@ -22,3 +22,28 @@ Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/cs
    709.2M seen   89.8%  train 0.00758  val 0.00767  lr 0.000055  295k/s  40 min
 finished: 789.9M positions seen, val 0.00765, 45 min
 saved /tmp/bastion/results/train-20261114-0253/nets/self-s400.nnue
+results pushed (Progress: train 20261114-0253, self done)
+=== leela: Leela data only
+device cuda, torch 2.11.0+cu130, 4 data files
+607,655,376 training positions
+/tmp/bastion/tools/train_gpu.py:356: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+   176.6M seen    9.7%  train 0.01855  val 0.01754  lr 0.000978  294k/s  10 min
+   355.1M seen   19.5%  train 0.01636  val 0.01698  lr 0.000912  296k/s  20 min
+   533.8M seen   29.3%  train 0.01590  val 0.01656  lr 0.000809  296k/s  30 min
+   712.6M seen   39.1%  train 0.01569  val 0.01635  lr 0.000678  297k/s  40 min
+   891.3M seen   48.9%  train 0.01556  val 0.01611  lr 0.000532  297k/s  50 min
+  1070.3M seen   58.7%  train 0.01546  val 0.01597  lr 0.000384  297k/s  60 min
+  1249.1M seen   68.5%  train 0.01542  val 0.01579  lr 0.000248  297k/s  70 min
+  1428.0M seen   78.3%  train 0.01536  val 0.01567  lr 0.000138  297k/s  80 min
+  1606.9M seen   88.1%  train 0.01537  val 0.01559  lr 0.000063  298k/s  90 min
+  1785.7M seen   98.0%  train 0.01539  val 0.01552  lr 0.000031  298k/s  100 min
+finished: 1823.0M positions seen, val 0.01552, 102 min
+saved /tmp/bastion/results/train-20261114-0253/nets/leela-s400.nnue
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261114-0253/nets/leela-s400.nnue scale 400
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261114-0253/nets/leela-s250.nnue scale 250
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261114-0253/nets/leela-s160.nnue scale 160
