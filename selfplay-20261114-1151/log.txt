@@ -1,0 +1,10 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -Wall -Wextra -pthread src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp -o bastion
+cp nets/bastion-n3.nnue bastion.nnue
+bench nodes 160521 time 183 nps 877163
+self-play: 4 processes, 11 hours, 3000 nodes per move, network bastion-n3-self.nnue
+progress: 10 min, 423198 positions
+progress: 20 min, 837459 positions
+progress: 30 min, 1255230 positions
+progress: 40 min, 1677048 positions
+progress: 50 min, 2102495 positions
+progress: 60 min, 2508680 positions
