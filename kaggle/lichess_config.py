@@ -20,7 +20,11 @@ e["polyglot"]["enabled"] = False       # no opening book: the rating is the engi
 for k in ("chessdb_book", "lichess_cloud_analysis", "lichess_opening_explorer", "online_egtb"):
     e["online_moves"][k]["enabled"] = False
 e["draw_or_resign"]["resign_enabled"] = False
-e["draw_or_resign"]["offer_draw_enabled"] = False
+d = e["draw_or_resign"]
+d["offer_draw_enabled"] = True         # offer (and accept) a draw in dead-level endgames,
+d["offer_draw_score"] = 10             # i.e. within 0.10 of level
+d["offer_draw_moves"] = 15             # for 15 moves running
+d["offer_draw_pieces"] = 6             # with six or fewer pieces on the board
 
 c = cfg["challenge"]
 c["concurrency"] = 3                   # three games at once; the fourth core is left for the bot software
