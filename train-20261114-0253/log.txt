@@ -1,0 +1,24 @@
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+g++ -O3 -std=c++17 -march=native -DNDEBUG -Wall -Wextra -pthread src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp -o bastion
+cp nets/bastion-n2.nnue bastion.nnue
+self-play files: 8 (99.5 million positions)
+leela files: 4 (608.1 million positions)
+device cuda, torch 2.11.0+cu130, 1 data files
+selftest decode: ok
+selftest engine vs integer reference: ok
+selftest float model vs engine: median difference 6.87 centipawns ok
+selftest mirror: ok
+=== self: self-play data only
+device cuda, torch 2.11.0+cu130, 8 data files
+98,742,317 training positions
+/tmp/bastion/tools/train_gpu.py:356: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+   176.5M seen   22.3%  train 0.00884  val 0.00803  lr 0.000885  294k/s  10 min
+   354.1M seen   44.8%  train 0.00778  val 0.00783  lr 0.000594  295k/s  20 min
+   531.6M seen   67.3%  train 0.00765  val 0.00775  lr 0.000264  295k/s  30 min
+   709.2M seen   89.8%  train 0.00758  val 0.00767  lr 0.000055  295k/s  40 min
+finished: 789.9M positions seen, val 0.00765, 45 min
+saved /tmp/bastion/results/train-20261114-0253/nets/self-s400.nnue
