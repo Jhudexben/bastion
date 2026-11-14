@@ -63,3 +63,11 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
 | Continuation history | +2 Elo over 202 games, inconclusive. Re-test with the stronger network |
 | Singular extensions | +16 Elo over 196 games, inconclusive. Re-test |
 | Hand-weighted evaluation knowledge bundle | +4 Elo over 182 games, inconclusive. Superseded by the network |
+
+## Log
+
+- 2026-11-14, Bastion 0.5: search bundle merged after SPRT [0, 15] accepted at +97 Elo
+  (+21 =47 -2 over 70 games, 10+0.1, against 0.4): continuation history (1 and 2 plies),
+  capture history, pawn-structure correction history, singular extensions with multi-cut and
+  negative extension, hash table use in quiescence, hash move preservation. Tested as one
+  bundle, so the share of each part is unknown; constants are untuned.

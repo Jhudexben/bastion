@@ -9,7 +9,10 @@ BOT=/tmp/lichess-bot
 : "${LICHESS_TOKEN:?LICHESS_TOKEN is not set (add it to Kaggle Secrets and to the cell)}"
 
 cd "$ROOT"
-make -j"$(nproc)" || { echo "BUILD FAILED"; exit 1; }
+# TM=1 (default) plays with the new, not yet proven time management; TM=0 uses the old one.
+if [ "${TM:-1}" = "1" ]; then EXTRA="-DTM_NEW"; else EXTRA=""; fi
+make -j"$(nproc)" EXTRA="$EXTRA" || { echo "BUILD FAILED"; exit 1; }
+echo "time management: $([ -n "$EXTRA" ] && echo new || echo old)"
 ./bastion bench | tail -2
 
 rm -rf "$BOT"
