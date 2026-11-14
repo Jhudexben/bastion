@@ -15,6 +15,7 @@ make -j"$(nproc)" || { echo "BUILD FAILED"; exit 1; }
 rm -rf "$BOT"
 git clone -q --depth 1 https://github.com/lichess-bot-devs/lichess-bot "$BOT" || { echo "could not fetch lichess-bot"; exit 1; }
 python3 -m pip -q install -r "$BOT/requirements.txt" 2>&1 | tail -1
+[ "${COLOR_FIX:-1}" = "1" ] && python3 kaggle/lichess_color_patch.py "$BOT"
 
 # A new account must be switched to a bot account once. Harmless if already done.
 echo "account upgrade: $(curl -s -X POST -H "Authorization: Bearer $LICHESS_TOKEN" https://lichess.org/api/bot/account/upgrade)"
