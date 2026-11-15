@@ -130,3 +130,12 @@ os.environ["SWISS"] = "https://lichess.org/swiss/XXXXXXXX"             # swiss
 Optional: `os.environ["TEAM"] = "team-id"` for team events, `os.environ["TPASSWORD"] = "code"`
 for an entry code, `os.environ["HOURS"] = "3"` to stop after the event. In this mode the bot
 sends no challenges, declines outside challenges and plays one game at a time.
+
+## Automatic runs
+
+A new file in `kaggle/queue/` starts a Kaggle run through the GitHub workflow in
+`.github/workflows/kaggle.yml`. One-time setup, in the repository's Settings, Secrets and
+variables, Actions: `KAGGLE_USERNAME`, `KAGGLE_KEY` (or `KAGGLE_API_TOKEN`), `RUN_GH_TOKEN`
+(the same fine-grained GitHub token the notebooks use) and, for the bot, `LICHESS_TOKEN`.
+The workflow copies the two run tokens into a private Kaggle dataset called `bastion-keys`,
+because runs started through the API cannot read per-notebook Kaggle Secrets.
