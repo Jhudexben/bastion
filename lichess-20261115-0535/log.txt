@@ -1,0 +1,1276 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -Wall -Wextra -pthread -DTM_NEW src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n3.nnue bastion.nnue
+time management: new
+info string network loaded, hidden size 512
+bench nodes 180609 time 228 nps 792144
+bigframes 2.51.0 requires rich<14,>=12.4.4, but you have rich 15.0.0 which is incompatible.
+colour patch: applied (challenges now ask for a random colour)
+account upgrade: {"error":"You already have games played. Make a new account."}
+opening book: chessdb (first moves only)
+config written (token not shown)
+[11/15/26 05:36:05] INFO                                     lichess_bot.py:1306
+                                 .   _/|                                        
+                                 .  // o\                                       
+                                 .  || ._)  lichess-bot                         
+                             2026.11.12.1 on Linux 6.18.55+                     
+                                 .  //__\                                       
+                                 .  )___(   Play on Lichess                     
+                             with a bot                                         
+                                                                                
+                    WARNING  A bot is only allowed to play 100      config.py:76
+                             games per day against other bots.                  
+                             Please check your config file to make              
+                             sure your bot won't use up all its                 
+                             allotted games quickly.                            
+                    INFO     Checking engine configuration   lichess_bot.py:1312
+                             ...                                                
+[11/15/26 05:36:06] INFO     Engine configuration OK         lichess_bot.py:1315
+[11/15/26 05:36:07] INFO     Welcome BastionEngine!          lichess_bot.py:1325
+                    INFO     You're now connected to          lichess_bot.py:258
+                             https://lichess.org/ and                           
+                             awaiting challenges.                               
+[11/15/26 05:36:08] INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 05:37:08 2026                     
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/15/26 05:37:12] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking kingOfTheHill game with  matchmaking.py:211
+                             opponent rating in [600, 4000]                     
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 401 online bots            matchmaking.py:222
+                    INFO     Choosing from 24 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge chess_set_manager matchmaking.py:290
+                             for a kingOfTheHill game.                          
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 60 seconds until                  
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=60)}                    
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 05:38:12 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 05:37:43] INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Accept Chess960 rated challenge  lichess_bot.py:532
+                             from Jhudex (1480?) (LVTD7g7H)                     
+                    INFO     --- Process Queued. Count: 1.    lichess_bot.py:319
+                             IDs: {'LVTD7g7H'}                                  
+                    INFO     --- Process Used. Count: 1. IDs: lichess_bot.py:319
+                             {'LVTD7g7H'}                                       
+[11/15/26 05:37:44] INFO     +++                              lichess_bot.py:717
+                             https://lichess.org/LVTD7g7H/bla                   
+                             ck Chess960 vs Jhudex (1480?)                      
+                             (LVTD7g7H)                                         
+[11/15/26 05:37:49] INFO     ***                             conversation.py:100
+                             https://lichess.org/LVTD7g7H/bl                    
+                             ack [player] BastionEngine: Hi!                    
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/LVTD7g7H/bl                    
+                             ack [spectator] BastionEngine:                     
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+                    INFO                                      lichess_bot.py:947
+                    INFO     move: 1                          lichess_bot.py:948
+[11/15/26 05:37:51] INFO     Got move b7b5 from chessdb.cn engine_wrapper.py:872
+                             for game LVTD7g7H                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/LVTD7g7H/bla                   
+                             ck [player] BastionEngine: Hi!                     
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/LVTD7g7H/bla                   
+                             ck [spectator] BastionEngine:                      
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+[11/15/26 05:38:14] INFO                                      lichess_bot.py:947
+                    INFO     move: 2                          lichess_bot.py:948
+[11/15/26 05:38:15] INFO     Got move f7f6 from chessdb.cn engine_wrapper.py:872
+                             for game LVTD7g7H                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking chess960 game with       matchmaking.py:211
+                             opponent rating in [600, 4000]                     
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 400 online bots            matchmaking.py:222
+                    INFO     Choosing from 83 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge caiporaBot for a  matchmaking.py:290
+                             chess960 game.                                     
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 120 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=120)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 05:40:15 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 05:38:24] INFO                                      lichess_bot.py:947
+                    INFO     move: 3                          lichess_bot.py:948
+                    INFO     Searching for wtime 269860    engine_wrapper.py:728
+                             btime 299489 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:38:32] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.02             engine_wrapper.py:335
+                    INFO     Depth: 23                     engine_wrapper.py:335
+                    INFO     Nodes: 8.6M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 3...b4 4. Na4 Nb6 5. b3   engine_wrapper.py:335
+                             e5 6. d4 exd4 7. Bxd4 d5                           
+[11/15/26 05:38:58] INFO                                      lichess_bot.py:947
+                    INFO     move: 4                          lichess_bot.py:948
+                    INFO     Searching for wtime 245050    engine_wrapper.py:728
+                             btime 292030 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:39:07] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 2.34              engine_wrapper.py:335
+                    INFO     Depth: 21                     engine_wrapper.py:335
+                    INFO     Nodes: 8.9M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 4...Bxd5 5. exd5 Qxd5 6.  engine_wrapper.py:335
+                             d4 e6 7. Nb3 a5 8. Qf2 a4 9.                       
+                             Nc1 Nb6 10. b3 Bd6 11. Bd3                         
+                             Qa8 12. bxa4 Qxa4 13. O-O O-O                      
+                             14. Nb3 Qc6                                        
+[11/15/26 05:39:09] INFO                                      lichess_bot.py:947
+                    INFO     move: 5                          lichess_bot.py:948
+[11/15/26 05:39:10] INFO     Will stop using online        engine_wrapper.py:835
+                             opening books for game                             
+                             LVTD7g7H.                                          
+                    INFO     Searching for wtime 244320    engine_wrapper.py:728
+                             btime 283899 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:39:21] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 2.17              engine_wrapper.py:335
+                    INFO     Depth: 24                     engine_wrapper.py:335
+                    INFO     Nodes: 14.7M                  engine_wrapper.py:335
+                    INFO     Speed: 1.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 5...Qxd5 6. b3 Qc6 7. h4  engine_wrapper.py:335
+                             e6 8. h5 Qxc2 9. Bd3 Qc5 10.                       
+                             Qxc5 Bxc5 11. h6 Kf7 12. hxg7                      
+                             Kxg7 13. Ne2 Ne7 14. g4 Nf7                        
+                             15. Rh5 Nd5 16. f4 Bd6 17. g5                      
+[11/15/26 05:39:26] INFO                                      lichess_bot.py:947
+                    INFO     move: 6                          lichess_bot.py:948
+                    INFO     Searching for wtime 240570    engine_wrapper.py:728
+                             btime 273419 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:39:32] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 2.25              engine_wrapper.py:335
+                    INFO     Depth: 25                     engine_wrapper.py:335
+                    INFO     Nodes: 12.3M                  engine_wrapper.py:335
+                    INFO     Speed: 1.9Mnps                engine_wrapper.py:335
+                    INFO     Pv: 6...Qc6 7. h4 e5 8. d4    engine_wrapper.py:335
+                             exd4 9. Bd3 Ne6 10. Ne2 Qb6                        
+                             11. Bxd4 Nxd4 12. Qxd4 Qxd4                        
+                             13. Nxd4 Bc5 14. Ne2 Kf7 15.                       
+                             h5 d5 16. Kf1 Nd6 17. g4 Rbe8                      
+                             18. Kg2 c6                                         
+[11/15/26 05:39:37] INFO                                      lichess_bot.py:947
+                    INFO     move: 7                          lichess_bot.py:948
+                    INFO     Searching for wtime 237250    engine_wrapper.py:728
+                             btime 267959 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:39:46] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 2.56              engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 9.8M                   engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 7...Nb6 8. Bd3 e5 9. Qf2  engine_wrapper.py:335
+                             Bc5 10. Qh4 Nd5 11. Ne2 Ne7                        
+                             12. O-O-O Ne6 13. Kb1 O-O-O                        
+                             14. c4 h5 15. f4 e4 16. Bc2                        
+                             f5 17. Bb2 a5 18. d4                               
+[11/15/26 05:39:56] INFO                                      lichess_bot.py:947
+                    INFO     move: 8                          lichess_bot.py:948
+                    INFO     Searching for wtime 229140    engine_wrapper.py:728
+                             btime 259329 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:40:03] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 3.87              engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 7.2M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 8...e5 9. Qg4 Nxc4 10.    engine_wrapper.py:335
+                             bxc4 Ne6 11. Nd3 a5 12. Qh5+                       
+                             g6 13. Qh4 Bg7 14. O-O O-O                         
+                             15. c3 Qb6+ 16. Kh1 c5 17.                         
+                             Qe4 Qc6 18. Qd5 Rf7 19. cxb4                       
+[11/15/26 05:40:16] INFO                                      lichess_bot.py:947
+                    INFO     move: 9                          lichess_bot.py:948
+                    INFO     Searching for wtime 217750    engine_wrapper.py:728
+                             btime 253319 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:40:21] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking kingOfTheHill game with  matchmaking.py:211
+                             opponent rating in [600, 4000]                     
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/15/26 05:40:22] INFO     Found 399 online bots            matchmaking.py:222
+                    INFO     Choosing from 24 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge MDBOT for a       matchmaking.py:290
+                             kingOfTheHill game.                                
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 240 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=240)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 05:44:22 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 3.9               engine_wrapper.py:335
+                    INFO     Depth: 24                     engine_wrapper.py:335
+                    INFO     Nodes: 7.5M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+[11/15/26 05:40:23] INFO     Pv: 9...Nxc4 10. bxc4 Ne6 11. engine_wrapper.py:335
+                             Nd3 a5 12. Qh5+ g6 13. Qh4                         
+[11/15/26 05:40:27] INFO                                      lichess_bot.py:947
+                    INFO     move: 10                         lichess_bot.py:948
+                    INFO     Searching for wtime 214790    engine_wrapper.py:728
+                             btime 247319 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:40:33] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 3.83              engine_wrapper.py:335
+                    INFO     Depth: 24                     engine_wrapper.py:335
+                    INFO     Nodes: 11.7M                  engine_wrapper.py:335
+                    INFO     Speed: 1.8Mnps                engine_wrapper.py:335
+                    INFO     Pv: 10...Ne6 11. Nd3 Bd6 12.  engine_wrapper.py:335
+                             a3 a5 13. axb4 axb4 14. O-O                        
+                             O-O 15. Kh1 Rb6 16. Nf2 Qa4                        
+                             17. Rbc1 Rf7 18. Qe4 Ra6 19.                       
+                             Qd5 Qc6 20. g3 Qa8 21. Bb2 c5                      
+                             22. Qxa8+                                          
+[11/15/26 05:40:37] INFO                                      lichess_bot.py:947
+                    INFO     move: 11                         lichess_bot.py:948
+                    INFO     Searching for wtime 212280    engine_wrapper.py:728
+                             btime 241559 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:40:45] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 4.08              engine_wrapper.py:335
+                    INFO     Depth: 20                     engine_wrapper.py:335
+                    INFO     Nodes: 7.9M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 11...Bc5+ 12. Kh1 O-O 13. engine_wrapper.py:335
+                             Ne2 Qa6 14. Qe4 Bd6 15. Nc1                        
+                             Rfe8 16. d3 Bf8 17. g3 Qa4                         
+                             18. Rb2 Rb6 19. Nb3 Qc6 20.                        
+                             Qxc6 Rxc6 21. f4                                   
+[11/15/26 05:40:47] INFO                                      lichess_bot.py:947
+                    INFO     move: 12                         lichess_bot.py:948
+                    INFO     Searching for wtime 211170    engine_wrapper.py:728
+                             btime 234959 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:40:53] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 4.13              engine_wrapper.py:335
+                    INFO     Depth: 24                     engine_wrapper.py:335
+                    INFO     Nodes: 8.3M                   engine_wrapper.py:335
+                    INFO     Speed: 1.6Mnps                engine_wrapper.py:335
+                    INFO     Pv: 12...O-O 13. Ne2 Qa6 14.  engine_wrapper.py:335
+                             Qe4 Bd6 15. Nc1 Qb7 16. Qh4                        
+                             Qc6 17. Nb3 Qa6 18. Rb2 c5                         
+                             19. d3 Bc7 20. Qe4 Qd6 21.                         
+                             Qd5 Rfe8 22. Nd2 Qxd5 23.                          
+                             cxd5 Nf4 24. Ne4                                   
+[11/15/26 05:40:56] INFO                                      lichess_bot.py:947
+                    INFO     move: 13                         lichess_bot.py:948
+                    INFO     Searching for wtime 209480    engine_wrapper.py:728
+                             btime 230519 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:41:03] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 4.03              engine_wrapper.py:335
+                    INFO     Depth: 21                     engine_wrapper.py:335
+                    INFO     Nodes: 7.6M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 13...Bd6 14. Rfe1 a5 15.  engine_wrapper.py:335
+                             Rbc1 Rf7 16. Rb1 Qb7 17. Qh5                       
+                             c5 18. Nf2 Bc7 19. Ng4 a4 20.                      
+                             d3 Nf4 21. Qf5 d5 22. cxd5                         
+                             Qxd5 23. a3 b3                                     
+[11/15/26 05:41:28] INFO                                      lichess_bot.py:947
+                    INFO     move: 14                         lichess_bot.py:948
+                    INFO     Searching for wtime 186120    engine_wrapper.py:728
+                             btime 224219 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:41:35] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 6.69              engine_wrapper.py:335
+                    INFO     Depth: 20                     engine_wrapper.py:335
+                    INFO     Nodes: 7.6M                   engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 14...Qxc4 15. Qh3 exf4    engine_wrapper.py:335
+                             16. Nb2 Qd5 17. d3 a5 18. Nc4                      
+                             Be5 19. Rbc1 Bxa1 20. Rxa1                         
+                             Rb5 21. a3 Rc5 22. Qg4 Rb8                         
+                             23. h4 bxa3                                        
+[11/15/26 05:41:39] INFO                                      lichess_bot.py:947
+                    INFO     move: 15                         lichess_bot.py:948
+                    INFO     Searching for wtime 183190    engine_wrapper.py:728
+                             btime 217529 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:41:45] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 16.94             engine_wrapper.py:335
+                    INFO     Depth: 21                     engine_wrapper.py:335
+                    INFO     Nodes: 6.2M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 15...Qxh4 16. exd6 cxd6   engine_wrapper.py:335
+                             17. Rb2 Qc4 18. Rg1 Nc5 19.                        
+                             Nxc5 dxc5 20. d3 Qe6 21. c4                        
+                             Rfe8 22. Rc2 d5 23. cxd5 Qxd5                      
+                             24. Rcc1 Rbd8 25. Rgd1                             
+[11/15/26 05:41:47] INFO                                      lichess_bot.py:947
+                    INFO     move: 16                         lichess_bot.py:948
+                    INFO     Searching for wtime 182280    engine_wrapper.py:728
+                             btime 212919 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:41:52] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 17.36             engine_wrapper.py:335
+                    INFO     Depth: 23                     engine_wrapper.py:335
+                    INFO     Nodes: 7.7M                   engine_wrapper.py:335
+                    INFO     Speed: 1.7Mnps                engine_wrapper.py:335
+                    INFO     Pv: 16...cxd6 17. Rfc1 Qc4    engine_wrapper.py:335
+                             18. Rb3 Nc5 19. Nxc5 dxc5 20.                      
+                             d3 Qe6 21. Rg1 Kf7 22. d4                          
+                             cxd4 23. Bxd4 a5 24. Rc1 Rfc8                      
+                             25. Ba7 Rb5 26. Bg1 a4 27.                         
+                             Rb2 Rc4                                            
+[11/15/26 05:42:01] INFO                                      lichess_bot.py:947
+                    INFO     move: 17                         lichess_bot.py:948
+                    INFO     Searching for wtime 173780    engine_wrapper.py:728
+                             btime 209369 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:42:07] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 19.63             engine_wrapper.py:335
+                    INFO     Depth: 20                     engine_wrapper.py:335
+                    INFO     Nodes: 5.9M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 17...Qc4 18. Nf4 Qxc2 19. engine_wrapper.py:335
+                             Rb2 Qc6+ 20. Ng2 Kf7 21. Kg1                       
+                             Rb5 22. Rb3 Qc2 23. Rb2 Qc5+                       
+                             24. Ne3 Rc8 25. h4 Rc6 26.                         
+                             Kh2 d5 27. a3                                      
+[11/15/26 05:42:12] INFO                                      lichess_bot.py:947
+                    INFO     move: 18                         lichess_bot.py:948
+                    INFO     Searching for wtime 169590    engine_wrapper.py:728
+                             btime 204929 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:42:17] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 20.6              engine_wrapper.py:335
+                    INFO     Depth: 20                     engine_wrapper.py:335
+                    INFO     Nodes: 5.8M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 18...Qxa2 19. Kg1 Rfc8    engine_wrapper.py:335
+                             20. Bb2 a5 21. Rf2 Rb5 22. h3                      
+                             Rc6 23. Kh2 Kf7 24. h4 Qd5                         
+                             25. Nf4 Nxf4 26. gxf4 b3 27.                       
+                             c3 Rc4 28. Ba3                                     
+[11/15/26 05:43:01] INFO                                      lichess_bot.py:947
+                    INFO     move: 19                         lichess_bot.py:948
+                    INFO     Searching for wtime 127220    engine_wrapper.py:728
+                             btime 200609 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:43:05] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 24.34             engine_wrapper.py:335
+                    INFO     Depth: 19                     engine_wrapper.py:335
+                    INFO     Nodes: 4.5M                   engine_wrapper.py:335
+                    INFO     Speed: 1.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 19...Rfc8 20. h4 Rxc2 21. engine_wrapper.py:335
+                             Rxc2 Qxc2 22. h5 Nxf4 23.                          
+                             gxf4 Qd3 24. Kg2 Qe2+ 25. Kg1                      
+                             Qg4+ 26. Kh1 Qxh5+ 27. Kg1                         
+                             Qg4+ 28. Kh2 Kf7                                   
+[11/15/26 05:43:09] INFO                                      lichess_bot.py:947
+                    INFO     move: 20                         lichess_bot.py:948
+                    INFO     Searching for wtime 124600    engine_wrapper.py:728
+                             btime 197689 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:43:14] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 25.95             engine_wrapper.py:335
+                    INFO     Depth: 19                     engine_wrapper.py:335
+                    INFO     Nodes: 5.6M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 20...Nxf4 21. gxf4 Qd5+   engine_wrapper.py:335
+                             22. Kg1 Qxd2 23. Kh1 bxc3 24.                      
+                             h3 Qd3 25. Kh2 d5 26. Rcd1                         
+                             Qe4 27. Rde1 Qc4 28. h4 d4                         
+                             29. h5 h6                                          
+[11/15/26 05:43:21] INFO                                      lichess_bot.py:947
+                    INFO     move: 21                         lichess_bot.py:948
+                    INFO     Searching for wtime 118960    engine_wrapper.py:728
+                             btime 193649 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:43:31] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 27.7              engine_wrapper.py:335
+                    INFO     Depth: 20                     engine_wrapper.py:335
+                    INFO     Nodes: 11.9M                  engine_wrapper.py:335
+                    INFO     Speed: 1.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 21...Qd5+ 22. Kg1 Qxd2    engine_wrapper.py:335
+                             23. Rff1 bxc3 24. Rfd1 Qe3+                        
+                             25. Kg2 Kf7 26. Rf1 d5 27.                         
+                             Rce1 Qc5 28. Re5 Qc6 29. Kg1                       
+                             d4 30. Rh5 Qe4 31. h3                              
+[11/15/26 05:43:40] INFO                                      lichess_bot.py:947
+                    INFO     move: 22                         lichess_bot.py:948
+                    INFO     Searching for wtime 111020    engine_wrapper.py:728
+                             btime 184219 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:43:46] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 29.53             engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 16.9M                  engine_wrapper.py:335
+                    INFO     Speed: 3.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 22...Qxd2 23. Rff1 bxc3   engine_wrapper.py:335
+                             24. Kh1 Qd5+ 25. Kg1 Rb3 26.                       
+                             Rf2 Qc5 27. Kg2 d5 28. Rf5                         
+                             Kf7 29. h4 Qe3 30. Rcf1 d4                         
+                             31. R5f3 Qe2+ 32. Kg1 d3 33.                       
+                             R3f2                                               
+[11/15/26 05:43:53] INFO                                      lichess_bot.py:947
+                    INFO     move: 23                         lichess_bot.py:948
+                    INFO     Searching for wtime 105200    engine_wrapper.py:728
+                             btime 179909 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:44:07] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 33.92             engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 24.8M                  engine_wrapper.py:335
+                    INFO     Speed: 1.8Mnps                engine_wrapper.py:335
+                    INFO     Pv: 23...bxc3 24. Rfe1 c2 25. engine_wrapper.py:335
+                             Bxf6 Qxe1+ 26. Rxe1 Rb1 27.                        
+                             Bg5 Rxe1+ 28. Kg2 c1=Q 29.                         
+                             Bxc1 Rcxc1 30. g4 Kf7 31. g5                       
+                             Ke6 32. Kf3 Re5 33. h4 a5 34.                      
+                             Kf2                                                
+[11/15/26 05:44:20] INFO                                      lichess_bot.py:947
+                    INFO     move: 24                         lichess_bot.py:948
+                    INFO     Searching for wtime 93760     engine_wrapper.py:728
+                             btime 166729 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:44:26] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 43.94             engine_wrapper.py:335
+                    INFO     Depth: 19                     engine_wrapper.py:335
+                    INFO     Nodes: 8.1M                   engine_wrapper.py:335
+                    INFO     Speed: 1.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 24...Qe3+ 25. Kg2 Qe2+    engine_wrapper.py:335
+                             26. Kh3 Rc5 27. Rd4 Rh5+ 28.                       
+                             Rh4 Rxh4+ 29. Kxh4 g5+ 30.                         
+                             Kh3 g4+ 31. Kh4 Qe5 32. Kxg4                       
+                             Qg5+ 33. Kf3 Qxc1                                  
+[11/15/26 05:44:27] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking threeCheck game with     matchmaking.py:211
+                             opponent rating in [600, 4000]                     
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 400 online bots            matchmaking.py:222
+                    INFO     Choosing from 24 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge MinOpponentMoves  matchmaking.py:290
+                             for a threeCheck game.                             
+[11/15/26 05:44:28] WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 480 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=480)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 05:52:28 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 05:44:29] INFO                                      lichess_bot.py:947
+                    INFO     move: 25                         lichess_bot.py:948
+                    INFO     Searching for wtime 92580     engine_wrapper.py:728
+                             btime 161019 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:44:34] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 46.79             engine_wrapper.py:335
+                    INFO     Depth: 19                     engine_wrapper.py:335
+                    INFO     Nodes: 6.9M                   engine_wrapper.py:335
+                    INFO     Speed: 1.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 25...Rb1 26. Kg2 Rxc1 27. engine_wrapper.py:335
+                             Rxc1 Qxc1 28. g4 Qxa1 29. g5                       
+                             Qa2+ 30. Kf3 Qd5+ 31. Kf2                          
+                             Qf5+ 32. Kg2 Qxg5+ 33. Kf3                         
+                             Qf5+ 34. Kg3 a5                                    
+[11/15/26 05:45:29] INFO                                      lichess_bot.py:947
+                    INFO     move: 26                         lichess_bot.py:948
+                    INFO     Searching for wtime 39320     engine_wrapper.py:728
+                             btime 156159 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:45:34] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: #7                engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 5.2M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 26...c2 27. Rdc1 cxb1=Q   engine_wrapper.py:335
+                             28. Rxb1 Qe4+ 29. Kg1 Rc2 30.                      
+                             Rb8+ Kf7 31. Rf8+ Kxf8 32.                         
+                             Kf1 Qh1#                                           
+[11/15/26 05:45:49] INFO                                      lichess_bot.py:947
+                    INFO     move: 27                         lichess_bot.py:948
+                    INFO     Searching for wtime 25000     engine_wrapper.py:728
+                             btime 152419 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:45:53] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: #6                engine_wrapper.py:335
+                    INFO     Depth: 33                     engine_wrapper.py:335
+                    INFO     Nodes: 22.5M                  engine_wrapper.py:335
+                    INFO     Speed: 7.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 27...Qf3+ 28. Kg1 cxb1=Q  engine_wrapper.py:335
+                             29. Rxb1 Rc2 30. Rb8+ Kf7 31.                      
+                             Rf8+ Kxf8 32. g4 Qg2#                              
+[11/15/26 05:45:55] INFO                                      lichess_bot.py:947
+                    INFO     move: 28                         lichess_bot.py:948
+                    INFO     Searching for wtime 23390     engine_wrapper.py:728
+                             btime 150199 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:45:59] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: #5                engine_wrapper.py:335
+                    INFO     Depth: 46                     engine_wrapper.py:335
+                    INFO     Nodes: 7.9M                   engine_wrapper.py:335
+                    INFO     Speed: 2.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 28...cxb1=Q 29. Rxb1 Rc2  engine_wrapper.py:335
+                             30. Rb8+ Kf7 31. Rf8+ Kxf8                         
+                             32. g4 Qg2#                                        
+[11/15/26 05:46:02] INFO                                      lichess_bot.py:947
+                    INFO     move: 29                         lichess_bot.py:948
+                    INFO     Searching for wtime 21940     engine_wrapper.py:728
+                             btime 147879 for game                              
+                             LVTD7g7H                                           
+[11/15/26 05:46:05] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: #4                engine_wrapper.py:335
+                    INFO     Depth: 62                     engine_wrapper.py:335
+                    INFO     Nodes: 8.3M                   engine_wrapper.py:335
+                    INFO     Speed: 2.6Mnps                engine_wrapper.py:335
+                    INFO     Pv: 29...Rc2 30. Rb8+ Kf7 31. engine_wrapper.py:335
+                             Rf8+ Kxf8 32. g4 Qg2#                              
+[11/15/26 05:46:10] INFO                                      lichess_bot.py:947
+                    INFO     move: 30                         lichess_bot.py:948
+                    INFO     Searching for wtime 18260     engine_wrapper.py:728
+                             btime 145609 for game                              
+                             LVTD7g7H                                           
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: #1                engine_wrapper.py:335
+                    INFO     Depth: 127                    engine_wrapper.py:335
+                    INFO     Nodes: 254                    engine_wrapper.py:335
+                    INFO     Speed: 254.0Knps              engine_wrapper.py:335
+                    INFO     Pv: 30...Qg2#                 engine_wrapper.py:335
+                    INFO     BastionEngine won!              lichess_bot.py:1060
+                    INFO     Game won by checkmate.          lichess_bot.py:1071
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/LVTD7g7H/bl                    
+                             ack [player] BastionEngine:                        
+                             Good game!                                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/LVTD7g7H/bl                    
+                             ack [spectator] BastionEngine:                     
+                             Thanks for watching!                               
+                    INFO     ---                             lichess_bot.py:1033
+                             https://lichess.org/LVTD7g7H/bl                    
+                             ack Game over                                      
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 05:52:28 2026                     
+                    INFO     +++ Process Freed. Count: 0.     lichess_bot.py:319
+                             IDs: None                                          
+[11/15/26 05:47:20] INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Accept King of the Hill rated    lichess_bot.py:532
+                             challenge from Jhudex (1466?)                      
+                             (wTaxOkTG)                                         
+                    INFO     --- Process Queued. Count: 1.    lichess_bot.py:319
+                             IDs: {'wTaxOkTG'}                                  
+                    INFO     --- Process Used. Count: 1. IDs: lichess_bot.py:319
+                             {'wTaxOkTG'}                                       
+[11/15/26 05:47:21] INFO     +++                              lichess_bot.py:717
+                             https://lichess.org/wTaxOkTG/bla                   
+                             ck King of the Hill vs Jhudex                      
+                             (1466?) (wTaxOkTG)                                 
+[11/15/26 05:47:22] INFO     ***                             conversation.py:100
+                             https://lichess.org/wTaxOkTG/bl                    
+                             ack [player] BastionEngine: Hi!                    
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/wTaxOkTG/bl                    
+                             ack [spectator] BastionEngine:                     
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+                    INFO                                      lichess_bot.py:947
+                    INFO     move: 1                          lichess_bot.py:948
+                    INFO     Searching for time 10 seconds engine_wrapper.py:706
+                             for game wTaxOkTG                                  
+[11/15/26 05:47:33] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.24             engine_wrapper.py:335
+                    INFO     Depth: 23                     engine_wrapper.py:335
+                    INFO     Nodes: 7.3M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 1...e5 2. Nf3 Nc6 3. Nc3  engine_wrapper.py:335
+                             Nf6 4. Bb5 Bd6 5. O-O O-O 6.                       
+                             d3 h6 7. Ne2 a6 8. Ba4 b5 9.                       
+                             Bb3 Re8 10. a4 Na5 11. Ba2                         
+                             bxa4 12. Bxh6 gxh6                                 
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/wTaxOkTG/bla                   
+                             ck [player] BastionEngine: Hi!                     
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/wTaxOkTG/bla                   
+                             ck [spectator] BastionEngine:                      
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+[11/15/26 05:47:38] INFO                                      lichess_bot.py:947
+                    INFO     move: 2                          lichess_bot.py:948
+                    INFO     Searching for wtime 295960    engine_wrapper.py:728
+                             btime 299299 for game                              
+                             wTaxOkTG                                           
+[11/15/26 05:47:44] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 1.74              engine_wrapper.py:335
+                    INFO     Depth: 21                     engine_wrapper.py:335
+                    INFO     Nodes: 6.5M                   engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 2...Nf6 3. Nc3 Nc6 4. Ke1 engine_wrapper.py:335
+                             d5 5. d3 Bb4 6. exd5 Nxd5 7.                       
+                             Bd2 Nxc3 8. bxc3 Ba5 9. Nf3                        
+                             O-O 10. Be2 Qd6 11. Ng5 f5                         
+                             12. d4 exd4                                        
+[11/15/26 05:47:47] INFO                                      lichess_bot.py:947
+                    INFO     move: 3                          lichess_bot.py:948
+                    INFO     Will stop using online        engine_wrapper.py:835
+                             opening books for game                             
+                             wTaxOkTG.                                          
+                    INFO     Searching for wtime 294970    engine_wrapper.py:728
+                             btime 293989 for game                              
+                             wTaxOkTG                                           
+[11/15/26 05:47:52] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 2.71              engine_wrapper.py:335
+                    INFO     Depth: 21                     engine_wrapper.py:335
+                    INFO     Nodes: 6.1M                   engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 3...d5 4. d4 exd4 5. e5   engine_wrapper.py:335
+                             Qe7 6. f4 c5 7. c3 Ne4 8. Nf3                      
+                             Nc6 9. Ke1 f6 10. cxd4 cxd4                        
+                             11. Nbd2 fxe5 12. fxe5 Bg4                         
+                             13. Nxe4 dxe4                                      
+[11/15/26 05:47:56] INFO                                      lichess_bot.py:947
+                    INFO     move: 4                          lichess_bot.py:948
+                    INFO     Searching for wtime 292680    engine_wrapper.py:728
+                             btime 289199 for game                              
+                             wTaxOkTG                                           
+[11/15/26 05:48:10] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 5.86              engine_wrapper.py:335
+                    INFO     Depth: 21                     engine_wrapper.py:335
+                    INFO     Nodes: 15.1M                  engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 4...Bc5+ 5. Ke2 dxe4 6.   engine_wrapper.py:335
+                             d3 Qd4 7. Kd2 exd3 8. Bxd3                         
+                             Be6 9. c3 Qd7 10. Ke1 Nc6 11.                      
+                             Bb5 Nd5 12. Ne2 O-O 13. b4                         
+                             Bb6 14. a4 a6                                      
+[11/15/26 05:48:19] INFO                                      lichess_bot.py:947
+                    INFO     move: 5                          lichess_bot.py:948
+                    INFO     Searching for wtime 285330    engine_wrapper.py:728
+                             btime 275539 for game                              
+                             wTaxOkTG                                           
+[11/15/26 05:48:36] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 5.93              engine_wrapper.py:335
+                    INFO     Depth: 24                     engine_wrapper.py:335
+                    INFO     Nodes: 26.0M                  engine_wrapper.py:335
+                    INFO     Speed: 1.6Mnps                engine_wrapper.py:335
+                    INFO     Pv: 5...dxe4 6. d3 Qd4 7. Kd2 engine_wrapper.py:335
+                             exd3 8. Bxd3 Be6 9. c3 Qd7                         
+                             10. Nh3 h6 11. Kc2 Nc6 12.                         
+                             Be4 Nd5 13. b4 Be7 14. b5 Na5                      
+                             15. Qe2 O-O 16. Rd1 Rfd8 17.                       
+                             Bxd5                                               
+[11/15/26 05:48:38] INFO                                      lichess_bot.py:947
+                    INFO     move: 6                          lichess_bot.py:948
+                    INFO     Searching for wtime 284660    engine_wrapper.py:728
+                             btime 259979 for game                              
+                             wTaxOkTG                                           
+[11/15/26 05:48:48] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 8.61              engine_wrapper.py:335
+                    INFO     Depth: 21                     engine_wrapper.py:335
+                    INFO     Nodes: 10.7M                  engine_wrapper.py:335
+                    INFO     Speed: 995.1Knps              engine_wrapper.py:335
+                    INFO     Pv: 6...Nxe4 7. Nf3 Nf2 8.    engine_wrapper.py:335
+                             Qe1 Nxh1 9. d4 Bxd4 10. Nc3                        
+                             Nc6 11. Bg5 f6 12. Be3 Bg4                         
+                             13. Nb5 O-O 14. c3 Bxe3 15.                        
+                             Kxe3 f5 16. Bc4+ Kh8                               
+[11/15/26 05:48:51] INFO                                      lichess_bot.py:947
+                    INFO     move: 7                          lichess_bot.py:948
+                    INFO     Searching for wtime 283950    engine_wrapper.py:728
+                             btime 249939 for game                              
+                             wTaxOkTG                                           
+[11/15/26 05:48:58] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 9.04              engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 10.0M                  engine_wrapper.py:335
+                    INFO     Speed: 1.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 7...Nf2 8. Qe1 Nxh1 9. d4 engine_wrapper.py:335
+                             Bxd4 10. Nc3 Nc6 11. Bg5 f6                        
+                             12. Be3 Bg4 13. Rd1 O-O 14.                        
+                             Kd2 f5 15. Bc4+ Kh8 16. Qxh1                       
+                             Bxe3+ 17. Kxe3 Qe7 18. Bd5                         
+[11/15/26 05:49:03] INFO                                      lichess_bot.py:947
+                    INFO     move: 8                          lichess_bot.py:948
+                    INFO     Searching for wtime 280870    engine_wrapper.py:728
+                             btime 243099 for game                              
+                             wTaxOkTG                                           
+[11/15/26 05:49:11] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 9.41              engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 13.1M                  engine_wrapper.py:335
+                    INFO     Speed: 1.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 8...Nxh1 9. d3 Bf2 10.    engine_wrapper.py:335
+                             Qc3 Nc6 11. Be3 Nd4+ 12. Kd2                       
+                             Bf5 13. Nxe5 O-O 14. Na3 Re8                       
+                             15. Qxd4 Qxd4 16. Bxd4 Bxd4                        
+                             17. Nec4 c6 18. c3 Bc5 19.                         
+                             Na5                                                
+[11/15/26 05:49:17] INFO                                      lichess_bot.py:947
+                    INFO     move: 9                          lichess_bot.py:948
+                    INFO     Searching for wtime 276010    engine_wrapper.py:728
+                             btime 235509 for game                              
+                             wTaxOkTG                                           
+[11/15/26 05:49:24] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 14.38             engine_wrapper.py:335
+                    INFO     Depth: 19                     engine_wrapper.py:335
+                    INFO     Nodes: 6.8M                   engine_wrapper.py:335
+                    INFO     Speed: 979.8Knps              engine_wrapper.py:335
+                    INFO     Pv: 9...Nc6 10. Nc3 Nxe5 11.  engine_wrapper.py:335
+                             h3 O-O 12. Ne4 Re8 13. d3                          
+                             Bxh3 14. gxh3 Nf2 15. Qc3                          
+                             Nxe4 16. dxe4 Qe7 17. Bg2 Ng6                      
+                             18. Qg3 Rad8                                       
+[11/15/26 05:49:28] INFO                                      lichess_bot.py:947
+                    INFO     move: 10                         lichess_bot.py:948
+                    INFO     Searching for wtime 273970    engine_wrapper.py:728
+                             btime 229279 for game                              
+                             wTaxOkTG                                           
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: #1                engine_wrapper.py:335
+                    INFO     Depth: 127                    engine_wrapper.py:335
+                    INFO     Nodes: 254                    engine_wrapper.py:335
+                    INFO     Speed: 254.0Knps              engine_wrapper.py:335
+                    INFO     Pv: 10...Bg4#                 engine_wrapper.py:335
+                    INFO     BastionEngine won!              lichess_bot.py:1060
+                    INFO     Game won by checkmate.          lichess_bot.py:1071
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/wTaxOkTG/bl                    
+                             ack [player] BastionEngine:                        
+                             Good game!                                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/wTaxOkTG/bl                    
+                             ack [spectator] BastionEngine:                     
+                             Thanks for watching!                               
+[11/15/26 05:49:29] INFO     ---                             lichess_bot.py:1033
+                             https://lichess.org/wTaxOkTG/bl                    
+                             ack Game over                                      
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 05:52:28 2026                     
+                    INFO     +++ Process Freed. Count: 0.     lichess_bot.py:319
+                             IDs: None                                          
+[11/15/26 05:52:31] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking chess960 game with       matchmaking.py:211
+                             opponent rating in [2700, 3300]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 399 online bots            matchmaking.py:222
+                    INFO     Choosing from 2 suitable         matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge TonyEngine for a  matchmaking.py:290
+                             chess960 game.                                     
+[11/15/26 05:52:32] WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 06:02:32 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 06:02:34] INFO     Challenging a random bot         matchmaking.py:281
+[11/15/26 06:02:35] INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking threeCheck game with     matchmaking.py:211
+                             opponent rating in [600, 4000]                     
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 400 online bots            matchmaking.py:222
+                    INFO     Choosing from 23 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge MEGA-NOOB-BOT for matchmaking.py:290
+                             a threeCheck game.                                 
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 06:12:35 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 06:12:38] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking rapid game with opponent matchmaking.py:211
+                             rating in [2587, 3187] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 406 online bots            matchmaking.py:222
+                    INFO     Choosing from 106 suitable       matchmaking.py:224
+                             opponents                                          
+[11/15/26 06:12:39] INFO     Will challenge OnechessBot for a matchmaking.py:290
+                             standard game.                                     
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 06:22:39 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 06:22:41] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking kingOfTheHill game with  matchmaking.py:211
+                             opponent rating in [1431, 2031]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/15/26 06:22:42] INFO     Found 403 online bots            matchmaking.py:222
+                    INFO     Choosing from 9 suitable         matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge clrsrc_lc0 for a  matchmaking.py:290
+                             kingOfTheHill game.                                
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 06:32:42 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 06:32:45] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking threeCheck game with     matchmaking.py:211
+                             opponent rating in [600, 4000]                     
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 403 online bots            matchmaking.py:222
+                    INFO     Choosing from 23 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge c-t-r-l for a     matchmaking.py:290
+                             threeCheck game.                                   
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 06:42:45 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 06:42:48] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking chess960 game with       matchmaking.py:211
+                             opponent rating in [2700, 3300]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 402 online bots            matchmaking.py:222
+                    INFO     Choosing from 2 suitable         matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge TonyEngine for a  matchmaking.py:290
+                             chess960 game.                                     
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 06:52:48 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 06:52:51] INFO     Challenging a random bot         matchmaking.py:281
+[11/15/26 06:52:52] INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking kingOfTheHill game with  matchmaking.py:211
+                             opponent rating in [1431, 2031]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 402 online bots            matchmaking.py:222
+                    INFO     Choosing from 10 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge                   matchmaking.py:290
+                             ThEvArIaNtSnOrMaLbOt for a                         
+                             kingOfTheHill game.                                
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 07:02:52 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 07:02:55] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking chess960 game with       matchmaking.py:211
+                             opponent rating in [2700, 3300]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 402 online bots            matchmaking.py:222
+                    INFO     Choosing from 2 suitable         matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge michaAmateurBot   matchmaking.py:290
+                             for a chess960 game.                               
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 07:12:55 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 07:12:58] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking threeCheck game with     matchmaking.py:211
+                             opponent rating in [600, 4000]                     
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 404 online bots            matchmaking.py:222
+                    INFO     Choosing from 24 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge StockfishLowDepth matchmaking.py:290
+                             for a threeCheck game.                             
+[11/15/26 07:12:59] WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 07:22:59 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 07:23:01] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking chess960 game with       matchmaking.py:211
+                             opponent rating in [2700, 3300]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/15/26 07:23:02] INFO     Found 402 online bots            matchmaking.py:222
+                    INFO     Choosing from 2 suitable         matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge michaAmateurBot   matchmaking.py:290
+                             for a chess960 game.                               
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 07:33:02 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 07:33:04] INFO     Challenging a random bot         matchmaking.py:281
+[11/15/26 07:33:05] INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking threeCheck game with     matchmaking.py:211
+                             opponent rating in [600, 4000]                     
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 403 online bots            matchmaking.py:222
+                    INFO     Choosing from 21 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge Alehkine_cat for  matchmaking.py:290
+                             a threeCheck game.                                 
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 07:43:05 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 07:43:08] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking rapid game with opponent matchmaking.py:211
+                             rating in [2587, 3187] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 403 online bots            matchmaking.py:222
+                    INFO     Choosing from 106 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge yow-experimental  matchmaking.py:290
+                             for a standard game.                               
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 07:53:08 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 07:53:11] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking rapid game with opponent matchmaking.py:211
+                             rating in [2587, 3187] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/15/26 07:53:12] INFO     Found 401 online bots            matchmaking.py:222
+                    INFO     Choosing from 104 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge pangubot for a    matchmaking.py:290
+                             standard game.                                     
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 08:03:12 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 08:03:14] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2233, 2833] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/15/26 08:03:15] INFO     Found 401 online bots            matchmaking.py:222
+                    INFO     Choosing from 99 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge AconcaguaBot for  matchmaking.py:290
+                             a standard game.                                   
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 08:13:15 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 08:13:18] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking chess960 game with       matchmaking.py:211
+                             opponent rating in [2700, 3300]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 401 online bots            matchmaking.py:222
+                    INFO     Choosing from 2 suitable         matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge TonyEngine for a  matchmaking.py:290
+                             chess960 game.                                     
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 08:23:18 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 08:23:21] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking chess960 game with       matchmaking.py:211
+                             opponent rating in [2700, 3300]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 402 online bots            matchmaking.py:222
+                    INFO     Choosing from 2 suitable         matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge michaAmateurBot   matchmaking.py:290
+                             for a chess960 game.                               
+[11/15/26 08:23:22] WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 08:33:22 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 08:33:24] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking kingOfTheHill game with  matchmaking.py:211
+                             opponent rating in [1431, 2031]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/15/26 08:33:25] INFO     Found 402 online bots            matchmaking.py:222
+                    INFO     Choosing from 10 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge StockfishLowDepth matchmaking.py:290
+                             for a kingOfTheHill game.                          
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 08:43:25 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 08:43:27] INFO     Challenging a random bot         matchmaking.py:281
+[11/15/26 08:43:28] INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking kingOfTheHill game with  matchmaking.py:211
+                             opponent rating in [1431, 2031]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 407 online bots            matchmaking.py:222
+                    INFO     Choosing from 10 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge Martuni for a     matchmaking.py:290
+                             kingOfTheHill game.                                
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 08:53:28 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/15/26 08:53:31] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking kingOfTheHill game with  matchmaking.py:211
+                             opponent rating in [1431, 2031]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 409 online bots            matchmaking.py:222
+                    INFO     Choosing from 10 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge Alehkine_cat for  matchmaking.py:290
+                             a kingOfTheHill game.                              
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 09:03:31 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+a newer bot run was requested: stopping this one
+[11/15/26 08:54:28] INFO     Termination requested -         lichess_bot.py:1383
+                             stopping restart cycle                             
+# Lichess session: BastionEngine
+
+Profile: https://lichess.org/@/BastionEngine
+
+| Speed | Rating | Games | Provisional |
+|---|---|---|---|
+| bullet | 2527 | 9 | yes |
+| blitz | 2533 | 87 | no |
+| rapid | 2887 | 14 | no |
+| classical | 3000 | 0 | yes |
+
+This session: 2 wins, 0 draws, 0 losses (2 games)
+job exit status: 0
