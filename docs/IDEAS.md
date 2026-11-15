@@ -76,3 +76,11 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   -164 to +8). Not merged. kaggle/jobs/idea_test.sh tests each one alone to find which hurts.
   D3, D4, D5, S1, S3, S4, S6 and all N ideas need a new network output or new training data
   and cannot be built into the engine by themselves.
+- 2026-11-15, Bastion 0.5.1: stability-based time management merged. SPRT [0, 10] accepted at
+  +50 (+55 =164 -21, 240 games, 10+0.1); with the earlier inconclusive 532 games (+16) the
+  pooled estimate is about +26.
+- 2026-11-15: own ideas S2 (-1), S5 (-10), D6 (-4), D7 (+4), each over about 520 games, all
+  inconclusive; all four together rejected by SPRT at -6 over 816 games. None merged.
+- 2026-11-15: SPSA, 2,872 rounds on 13 constants: tuned values scored exactly 50.0% over 828
+  games against the defaults. Defaults kept; retune after the next network.
+- 2026-11-15: network scale 160 against 250: -12 over 532 games. 250 kept.
