@@ -1,17 +1,17 @@
-rounds so far: 2160 (4320 games)
+rounds so far: 2528 (5056 games)
 | Constant | Start | Now | Change in steps |
 |---|---|---|---|
-| EvalScale | 100 | 105.7 | +0.7 |
-| RfpMargin | 75 | 99.5 | +2.4 |
-| FutBase | 90 | 121.6 | +2.6 |
-| FutMul | 80 | 79.6 | -0.0 |
-| SeeQuiet | 60 | 78.5 | +2.3 |
-| SeeCap | 30 | 24.0 | -1.2 |
-| LmrBase | 75 | 74.7 | -0.0 |
-| LmrDiv | 225 | 178.8 | -3.1 |
-| HistDiv | 9000 | 7202.4 | -2.2 |
-| SeMul | 32 | 31.5 | -0.1 |
-| AspDelta | 25 | 19.7 | -1.3 |
-| QsDelta | 200 | 218.0 | +0.7 |
-| CorrDiv | 256 | 319.0 | +2.1 |
-options: EvalScale=106,RfpMargin=99,FutBase=122,FutMul=80,SeeQuiet=78,SeeCap=24,LmrBase=75,LmrDiv=179,HistDiv=7202,SeMul=31,AspDelta=20,QsDelta=218,CorrDiv=319
+| EvalScale | 100 | 94.6 | -0.7 |
+| RfpMargin | 75 | 100.5 | +2.5 |
+| FutBase | 90 | 120.3 | +2.5 |
+| FutMul | 80 | 66.8 | -1.3 |
+| SeeQuiet | 60 | 79.4 | +2.4 |
+| SeeCap | 30 | 22.9 | -1.4 |
+| LmrBase | 75 | 73.9 | -0.1 |
+| LmrDiv | 225 | 204.3 | -1.4 |
+| HistDiv | 9000 | 6700.7 | -2.9 |
+| SeMul | 32 | 32.6 | +0.1 |
+| AspDelta | 25 | 16.8 | -2.1 |
+| QsDelta | 200 | 226.4 | +1.1 |
+| CorrDiv | 256 | 309.6 | +1.8 |
+options: EvalScale=95,RfpMargin=100,FutBase=120,FutMul=67,SeeQuiet=79,SeeCap=23,LmrBase=74,LmrDiv=204,HistDiv=6701,SeMul=33,AspDelta=17,QsDelta=226,CorrDiv=310
