@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-11-15 16:05 UTC
+# Kaggle inventory 2026-11-15 19:28 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -55,7 +55,7 @@ anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,
 ## Status of recent Bastion runs
 anietieben/bastion-20261115-1610-leela-convert: RUNNING
 anietieben/bastion-20261115-1555-train-leela2: ERROR
-anietieben/bastion-20261115-1545-idea-tm-all: RUNNING
+anietieben/bastion-20261115-1545-idea-tm-all: COMPLETE
 anietieben/bastion-20261115-1308-train-leela2: ERROR
 anietieben/bastion-20261115-1203-lichess: RUNNING
 anietieben/bastion-20261115-1145-train-leela2: CANCEL_ACKNOWLEDGED
@@ -65,6 +65,6 @@ anietieben/bastion-20261115-0850-selfplay-pure: RUNNING
 anietieben/bastion-20261115-0538-lichess: COMPLETE
 anietieben/bastion-20261115-0530-lichess: COMPLETE
 anietieben/bastion-20261115-0510-tune: COMPLETE
-anietieben/bastion-20261115-0510-leela-convert: RUNNING
+anietieben/bastion-20261115-0510-leela-convert: CANCEL_ACKNOWLEDGED
 anietieben/bastion-20261115-0452-lichess: CANCEL_ACKNOWLEDGED
 anietieben/bastion-20261115-0452-idea-test: COMPLETE
