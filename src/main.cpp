@@ -238,7 +238,10 @@ static void nnEval(const std::string& in, int n) {
         Position p;
         p.setFen(recToFen(r, bad));
         p.ensureAcc();
-        std::cout << NN::evaluate(p.acc, p.stm, popcount(p.occ())) << "\n";
+        int pc = popcount(p.occ());
+        std::cout << NN::evaluate(p.acc, p.stm, pc);
+        for (int h = 0; h < NN::heads; h++) std::cout << " " << NN::evaluateHead(p.acc, p.stm, pc, h);
+        std::cout << "\n";
     }
     std::fclose(fi);
 }

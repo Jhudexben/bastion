@@ -50,13 +50,13 @@ variants() {   # name: write the net at three output scales
 
 if [ "$SELF_N" != 0 ] && [ "$SKIP_SELF" != 1 ]; then
     echo "=== self: self-play data only"
-    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" \
+    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" \
         --passes 8 --max-seconds "$(secs "$SELF_HOURS")" --ckpt "$CK/self$TAG.pt" --out "$NETS/self$TAG-s400.nnue" \
         && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, self done"
 fi
 if [ "$LEELA_N" != 0 ]; then
     echo "=== leela: Leela data only"
-    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" \
+    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" \
         --passes 3 --max-seconds "$(secs "$LEELA_HOURS")" --ckpt "$CK/leela$TAG.pt" --out "$NETS/leela$TAG-s400.nnue" \
         && variants leela$TAG && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, leela done"
 fi

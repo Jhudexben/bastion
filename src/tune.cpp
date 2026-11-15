@@ -16,6 +16,8 @@ Tunable TUNE[T_COUNT] = {
     {"AspDelta",   25,  25,    8,    80,  4},
     {"QsDelta",   200, 200,   80,   500, 25},
     {"CorrDiv",   256, 256,  100,   800, 30},
+    {"DrawAversion", 0, 0,    0,   100,  6},
+    {"UncertK",    0,   0,    0,   300, 20},
 };
 
 bool setTunable(const char* name, int value) {

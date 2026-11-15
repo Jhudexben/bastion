@@ -96,14 +96,20 @@ def quantise(w1, b1, w2, b2):
             np.round(w2 * QB).astype("<i2"), np.round(b2 * QA * QB).astype("<i4"))
 
 
-def export_net(path, w1, b1, w2, b2, scale=400):
+def export_net(path, w1, b1, w2, b2, scale=400, heads=()):
+    """heads: extra outputs as (w, b) pairs shaped like (w2, b2); written as a BST4 file."""
     q1, qb1, q2, qb2 = quantise(w1, b1, w2, b2)
     with open(path, "wb") as f:
-        if IB == 1:
+        if heads:
+            f.write(b"BST4" + struct.pack("<iiiii", q1.shape[1], q2.shape[0], int(scale), IB, len(heads)))
+        elif IB == 1:
             f.write(b"BST2" + struct.pack("<iii", q1.shape[1], q2.shape[0], int(scale)))
         else:
             f.write(b"BST3" + struct.pack("<iiii", q1.shape[1], q2.shape[0], int(scale), IB))
         f.write(q1.tobytes()); f.write(qb1.tobytes()); f.write(q2.tobytes()); f.write(qb2.tobytes())
+        for hw, hb in heads:
+            _, _, qh, qhb = quantise(w1, b1, hw, hb)
+            f.write(qh.tobytes()); f.write(qhb.tobytes())
 
 
 def np_engine_eval(recs, w1, b1, w2, b2, scale=400):
@@ -171,7 +177,7 @@ def expand_files(patterns):
 
 
 # ---------------------------------------------------------------- torch code
-def build(torch, hidden, buckets, device, seed=1):
+def build(torch, hidden, buckets, device, seed=1, heads=0):
     g = torch.Generator().manual_seed(seed)
     w1 = (torch.randn(PAD + 1, hidden, generator=g) * 0.1)
     w1[PAD] = 0
@@ -181,6 +187,13 @@ def build(torch, hidden, buckets, device, seed=1):
         "w2": torch.randn(buckets, 2 * hidden, generator=g) * 0.1,
         "b2": torch.zeros(buckets),
     }
+    # Extra outputs: draw chance (logit) and the expected error of the main output.
+    if heads >= 1:
+        params["wd"] = torch.randn(buckets, 2 * hidden, generator=g) * 0.01
+        params["bd"] = torch.zeros(buckets)
+    if heads >= 2:
+        params["wu"] = torch.randn(buckets, 2 * hidden, generator=g) * 0.01
+        params["bu"] = torch.zeros(buckets)
     return {k: v.to(device).requires_grad_(True) for k, v in params.items()}
 
 
@@ -234,14 +247,21 @@ def mirror(torch, idx):
     return torch.where(idx == PAD, idx, flipped)
 
 
-def forward(torch, P, xs, xn, bucket):
+def forward(torch, P, xs, xn, bucket, all_heads=False):
     F = torch.nn.functional
     a = F.embedding_bag(xs, P["w1"], mode="sum", padding_idx=PAD) + P["b1"]
     b = F.embedding_bag(xn, P["w1"], mode="sum", padding_idx=PAD) + P["b1"]
     a = a.clamp(0, 1); b = b.clamp(0, 1)
     hcat = torch.cat([a * a, b * b], dim=1)
-    out = hcat @ P["w2"].t() + P["b2"]
-    return out.gather(1, bucket[:, None]).squeeze(1)
+    pick = lambda w, bias: (hcat @ P[w].t() + P[bias]).gather(1, bucket[:, None]).squeeze(1)
+    out = pick("w2", "b2")
+    if not all_heads:
+        return out
+    return out, (pick("wd", "bd") if "wd" in P else None), (pick("wu", "bu") if "wu" in P else None)
+
+
+def head_pairs(W):
+    return [(W[w], W[b]) for w, b in (("wd", "bd"), ("wu", "bu")) if w in W]
 
 
 def target_of(torch, score, result, wdl):
@@ -269,17 +289,26 @@ def selftest(torch, engine, files, device, hidden=64):
     print("selftest decode:", "ok" if same else "MISMATCH"); ok &= same
 
     # 2. exported network in the engine against the bit-exact reference, and against the float model
-    P = build(torch, hidden, 8, device, seed=7)
+    P = build(torch, hidden, 8, device, seed=7, heads=2)
     with torch.no_grad():
         P["b1"] += 0.3; P["b2"] += torch.linspace(-0.2, 0.2, 8, device=device)
     W = to_numpy(P)
-    export_net("/tmp/selftest.nnue", W["w1"], W["b1"], W["w2"], W["b2"], 400)
+    with torch.no_grad():
+        P["bd"] += 0.2; P["wu"] += 0.02
+    W = to_numpy(P)
+    export_net("/tmp/selftest.nnue", W["w1"], W["b1"], W["w2"], W["b2"], 400, head_pairs(W))
     n = 2000
     out = subprocess.run([engine, "nneval", "/tmp/selftest.nnue", files[0], str(n)],
                          capture_output=True, text=True).stdout.split()
-    eng = np.array([int(x) for x in out if x.lstrip("-").isdigit()][-n:], dtype=np.int64)
+    rows = np.array([[int(v) for v in line.split()] for line in
+                     subprocess.run([engine, "nneval", "/tmp/selftest.nnue", files[0], str(n)],
+                                    capture_output=True, text=True).stdout.splitlines()
+                     if line.strip() and all(v.lstrip("-").isdigit() for v in line.split())][-n:], dtype=np.int64)
+    eng = rows[:, 0] if rows.ndim == 2 and rows.shape[1] == 3 else np.zeros(0)
     ref = np_engine_eval(recs[:n], W["w1"], W["b1"], W["w2"], W["b2"], 400)
     exact = len(eng) == n and np.array_equal(eng, ref)
+    for col, (hw, hb) in enumerate(head_pairs(W), start=1):
+        exact = exact and np.array_equal(rows[:, col], np_engine_eval(recs[:n], W["w1"], W["b1"], hw, hb, 400))
     print("selftest engine vs integer reference:", "ok" if exact else "MISMATCH"); ok &= exact
     with torch.no_grad():
         flt = (forward(torch, P, xs[:n], xn[:n], bucket[:n]) * 400).cpu().numpy()
@@ -309,6 +338,7 @@ def main():
     ap.add_argument("--hidden", type=int, default=512)
     ap.add_argument("--buckets", type=int, default=8)
     ap.add_argument("--in-buckets", type=int, default=1, help="king buckets: 1 (none) or 8")
+    ap.add_argument("--heads", type=int, default=0, help="extra outputs: 0, 1 (draw chance) or 2 (and uncertainty)")
     ap.add_argument("--passes", type=float, default=3.0, help="how many times to go through the data")
     ap.add_argument("--batch", type=int, default=16384)
     ap.add_argument("--lr", type=float, default=0.001)
@@ -340,7 +370,7 @@ def main():
     if args.export_only:
         ck = torch.load(args.init, map_location="cpu")
         W = {k: v.numpy().astype(np.float32) for k, v in ck["params"].items()}
-        export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale)
+        export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale, head_pairs(W))
         print("saved", args.out, "scale", args.scale)
         return
 
@@ -356,7 +386,7 @@ def main():
         print(f"starting from {args.init} (hidden {hidden}, buckets {buckets})")
     else:
         hidden, buckets = args.hidden, args.buckets
-        P = build(torch, hidden, buckets, device)
+        P = build(torch, hidden, buckets, device, heads=args.heads)
     opt = torch.optim.Adam(list(P.values()), lr=args.lr)
 
     total_steps = max(1, int(data.total * args.passes / args.batch))
@@ -380,7 +410,7 @@ def main():
 
     def save():
         W = to_numpy(P)
-        export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale)
+        export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale, head_pairs(W))
         if args.ckpt:
             torch.save({"params": {k: v.detach().cpu() for k, v in P.items()}}, args.ckpt)
 
@@ -400,13 +430,20 @@ def main():
                 xs, xn, bucket, score, result = decode(torch, raw[perm[i:i + args.batch]], buckets)
                 if step & 1 and IB == 1:
                     xs, xn = mirror(torch, xs), mirror(torch, xn)
-                out = forward(torch, P, xs, xn, bucket)
-                loss = ((torch.sigmoid(out) - target_of(torch, score, result, args.wdl)) ** 2).mean()
+                out, dl, ul = forward(torch, P, xs, xn, bucket, all_heads=True)
+                pr, tg = torch.sigmoid(out), target_of(torch, score, result, args.wdl)
+                loss = ((pr - tg) ** 2).mean()
+                if dl is not None:      # draw chance: was this game drawn?
+                    loss = loss + 0.1 * torch.nn.functional.binary_cross_entropy_with_logits(dl, (result == 1).float())
+                if ul is not None:      # expected error of the main output, learnt without moving it
+                    loss = loss + ((ul - (pr - tg).abs().detach()) ** 2).mean()
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
                 opt.step()
                 with torch.no_grad():
-                    P["w1"].clamp_(-CLIP, CLIP); P["w2"].clamp_(-CLIP, CLIP)
+                    for k in ("w1", "w2", "wd", "wu"):
+                        if k in P:
+                            P[k].clamp_(-CLIP, CLIP)
                     P["w1"][PAD] = 0
                 step += 1; seen += args.batch
                 if step % 50 == 0:

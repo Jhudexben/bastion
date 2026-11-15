@@ -25,6 +25,10 @@ extern bool loaded;
 extern int hidden;
 extern int buckets;
 extern int inBuckets;
+// Extra outputs (BST4 files). Each uses the same hidden layer as the main score.
+//   head 0: draw chance, as a logit in the same units as the main score
+//   head 1: expected size of the main score's error (uncertainty)
+extern int heads;
 
 bool load(const std::string& path);
 bool loadMemory(const unsigned char* data, size_t size);
@@ -41,5 +45,8 @@ void apply(Accumulator& dst, const Accumulator& src, int view, int kingSq,
 // Score in centipawns from the side to move's point of view.
 // pieceCount is the number of pieces on the board, kings included.
 int evaluate(const Accumulator& acc, int stm, int pieceCount);
+// The same calculation with an extra output's weights (0 <= head < heads).
+int evaluateHead(const Accumulator& acc, int stm, int pieceCount, int head);
+int outputScale();
 
 }

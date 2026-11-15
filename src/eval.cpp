@@ -1,6 +1,7 @@
 // Bastion chess engine - simple tapered evaluation and the Sealed Regions test.
 // The hand-written evaluation is a placeholder until the NNUE network replaces it.
 #include "eval.h"
+#include <cmath>
 #include "tune.h"
 #include <algorithm>
 
@@ -158,7 +159,11 @@ static int variantBonus(const Position& pos) {
     return v;
 }
 
+int RootSide = WHITE;
+int LastUncert = 0;
+
 int evaluate(const Position& pos) {
+    LastUncert = 0;
     if (Variant) {
         if (!NN::loaded) return variantBonus(pos);
         pos.ensureAcc();
@@ -177,6 +182,17 @@ int evaluate(const Position& pos) {
         int s = NN::evaluate(pos.acc, pos.stm, popcount(pos.occ()));
         if (TV(T_EVAL_SCALE) != 100) s = s * TV(T_EVAL_SCALE) / 100;
         s = s * drawScale(pos, s >= 0 ? pos.stm : pos.stm ^ 1) / 64;
+        if (NN::heads) {
+            const int pc = popcount(pos.occ());
+            if (TV(T_DRAW_AV) && std::abs(s) < 300) {
+                // Steer away from lines the network expects to be drawn, from Bastion's side only.
+                double logit = NN::evaluateHead(pos.acc, pos.stm, pc, 0) / double(NN::outputScale());
+                int pen = int(TV(T_DRAW_AV) / (1.0 + std::exp(-logit)));
+                s += pos.stm == RootSide ? -pen : pen;
+            }
+            if (NN::heads > 1 && TV(T_UNC_K))
+                LastUncert = std::max(0, NN::evaluateHead(pos.acc, pos.stm, pc, 1));
+        }
         return s * (200 - std::min(pos.halfmove, 100)) / 200;
     }
 

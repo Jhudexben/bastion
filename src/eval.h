@@ -14,3 +14,8 @@ int evaluate(const Position& pos);
 // can ever reach a square where a capture or a check becomes possible.
 // The test over-estimates where pieces can go, so a "true" answer is sound.
 bool isSealed(const Position& pos);
+
+// Set by the search: the side Bastion is playing (for draw aversion).
+extern int RootSide;
+// Uncertainty predicted for the last position evaluated (0 without a BST4 network).
+extern int LastUncert;

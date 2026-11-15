@@ -277,6 +277,8 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     }
 
     int staticEval = inCheck ? -INF : evaluate(pos);
+    // Margin added to pruning when the network says its own score is unsure (UncertK, default off).
+    const int unc = inCheck ? 0 : LastUncert * TV(T_UNC_K) / 100;
 #ifdef EXP
     // Correction history: positions with this pawn structure have been misjudged by about
     // this much before, so adjust the evaluation the pruning decisions rely on.
@@ -297,7 +299,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
 
     if (!pvNode && !inCheck && std::abs(beta) < MATE_BOUND) {
         // Reverse futility pruning
-        if (depth <= 7 && staticEval - TV(T_RFP) * (depth - improving) >= beta) return staticEval;
+        if (depth <= 7 && staticEval - TV(T_RFP) * (depth - improving) - unc >= beta) return staticEval;
         // Null move pruning
         if (nullOk && depth >= 3 && staticEval >= beta && pos.hasNonPawn(pos.stm)) {
             Position c(pos, Position::LazyTag{});
@@ -345,7 +347,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
                 // Late move pruning: skip late quiet moves at shallow depth
                 if (!pvNode && depth <= 5 && legal > (3 + depth * depth) / (2 - improving)) continue;
                 // Futility pruning: a quiet move is unlikely to lift a hopeless eval
-                if (!pvNode && depth <= 6 && staticEval + TV(T_FUT_BASE) + TV(T_FUT_MUL) * depth <= alpha) continue;
+                if (!pvNode && depth <= 6 && staticEval + TV(T_FUT_BASE) + TV(T_FUT_MUL) * depth + unc <= alpha) continue;
                 // SEE pruning: the moved piece would simply be lost
                 if (depth <= 7 && !see(pos, m, -TV(T_SEE_QUIET) * depth)) continue;
             } else if (depth <= 6 && ml.scores[i] < 0 && !see(pos, m, -TV(T_SEE_CAP) * depth * depth)) {
@@ -514,6 +516,7 @@ std::string Searcher::pvString(Position pos, int maxLen) const {
 
 Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
     limits = lim;
+    RootSide = root.stm;
     startMs = nowMs();
     stop = false;
     nodes = 0;

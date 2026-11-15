@@ -15,6 +15,8 @@ enum {
     T_ASP,                       // aspiration window
     T_QS_DELTA,                  // quiescence delta margin
     T_CORR_DIV,                  // correction history divisor
+    T_DRAW_AV,                   // draw aversion: centipawns per unit of predicted draw chance (needs a BST4 net)
+    T_UNC_K,                     // pruning margins widened by this percent of predicted uncertainty
     T_COUNT
 };
 
