@@ -64,7 +64,15 @@ GEN0=$(cat kaggle/control/lichess_generation 2>/dev/null)
 WATCHER=$!
 
 cd "$BOT"
-timeout -s INT -k 20m "${HOURS}h" python3 -u lichess-bot.py --config /tmp/lichess-config.yml 2>&1 | grep --line-buffered -v -i "bearer"
+# Lichess sometimes refuses a connection made straight after another one ended. If the bot
+# stops within three minutes, wait and try again, up to six times.
+for TRY in 1 2 3 4 5 6; do
+    T0=$(date +%s)
+    timeout -s INT -k 20m "${HOURS}h" python3 -u lichess-bot.py --config /tmp/lichess-config.yml 2>&1 | grep --line-buffered -v -i "bearer"
+    [ $(( $(date +%s) - T0 )) -gt 180 ] && break
+    echo "bot stopped after $(( $(date +%s) - T0 )) seconds (try $TRY); waiting two minutes before trying again"
+    sleep 120
+done
 cd "$ROOT"
 [ -n "${JOINER:-}" ] && kill "$JOINER" 2>/dev/null
 kill "$WATCHER" 2>/dev/null
