@@ -1,0 +1,8 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp -o bastion
+cp nets/bastion-n3.nnue bastion.nnue
+tests: SCALE160 TM S2 S5 D6 D7 ALL; 5400 seconds each at 10+0.1
+=== SCALE160
+A vs B: +74 =365 -93  score 48.2% over 532 games
+Elo difference: -12  (95% interval -29 to +4)
+SPRT [0.0, 10.0]: LLR -2.45 (accept above +2.94, reject below -2.94)
+SPRT verdict: inconclusive
