@@ -3,6 +3,9 @@
 #include "bitboard.h"
 #include "nnue.h"
 
+// Rule variants. The moves are those of chess; only the way a game is won differs.
+enum { VAR_CHESS = 0, VAR_KOTH = 1, VAR_3CHECK = 2 };
+extern int Variant;
 extern bool Chess960;   // Chess960 notation for castling (UCI_Chess960)
 constexpr int WK_CASTLE = 1, WQ_CASTLE = 2, BK_CASTLE = 4, BQ_CASTLE = 8;
 extern const char* START_FEN;
@@ -14,6 +17,7 @@ struct Board {
     uint8_t board[64];
     int stm, castling, epSq, halfmove, fullmove;
     U64 key;
+    uint8_t checks[2];   // three-check only: checks given so far by White and by Black
 };
 
 struct Position : Board {
@@ -51,6 +55,12 @@ struct Position : Board {
     bool inCheck() const { return attacked(kingSq(stm), stm ^ 1); }
     bool hasNonPawn(int c) const { return colors[c] & ~(pieces[PAWN] | pieces[KING]); }
     bool insufficientMaterial() const;
+    // True if the side that has just moved has already won under the variant's rule.
+    bool variantLost() const {
+        if (Variant == VAR_KOTH) return (bb(stm ^ 1, KING) & 0x0000001818000000ULL) != 0;   // king on d4, e4, d5 or e5
+        if (Variant == VAR_3CHECK) return checks[stm ^ 1] >= 3;
+        return false;
+    }
 
     void put(int piece, int sq);
     void remove(int sq);

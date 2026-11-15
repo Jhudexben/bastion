@@ -47,10 +47,27 @@ if [ -n "${TOURNAMENT:-}" ] || [ -n "${SWISS:-}" ]; then
     JOINER=$!
 fi
 
+# Remote stop: when kaggle/control/lichess_generation changes in the repository, this bot
+# finishes its games and exits, so a newer run can take over the account.
+GEN0=$(cat kaggle/control/lichess_generation 2>/dev/null)
+(
+    while sleep 180; do
+        git -C "$ROOT" fetch -q origin main 2>/dev/null || continue
+        GEN=$(git -C "$ROOT" show origin/main:kaggle/control/lichess_generation 2>/dev/null)
+        if [ -n "$GEN" ] && [ "$GEN" != "$GEN0" ]; then
+            echo "a newer bot run was requested: stopping this one"
+            pkill -INT -f lichess-bot.py; sleep 240; pkill -KILL -f lichess-bot.py
+            break
+        fi
+    done
+) &
+WATCHER=$!
+
 cd "$BOT"
 timeout -s INT -k 20m "${HOURS}h" python3 -u lichess-bot.py --config /tmp/lichess-config.yml 2>&1 | grep --line-buffered -v -i "bearer"
 cd "$ROOT"
 [ -n "${JOINER:-}" ] && kill "$JOINER" 2>/dev/null
+kill "$WATCHER" 2>/dev/null
 
 curl -s -H "Authorization: Bearer $LICHESS_TOKEN" https://lichess.org/api/account > /tmp/account.json
 python3 kaggle/lichess_summary.py /tmp/account.json "$OUT/pgn" | tee "$OUT/summary.md"

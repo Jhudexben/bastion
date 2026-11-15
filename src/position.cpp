@@ -1,5 +1,7 @@
 // Bastion chess engine - position, make move, move generation, perft
 #include "position.h"
+#include <cstdlib>
+#include <algorithm>
 #include <sstream>
 
 const char* START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -9,6 +11,8 @@ static int CastleMask[64];
 
 // Chess960 support. The castling rooks and kings may start on any file; the squares are the
 // same for a whole game, so they are kept here and set when a position is loaded.
+int Variant = VAR_CHESS;
+static U64 ZCheck[2][4];
 bool Chess960 = false;                       // true: castling is written as "king takes rook"
 static int CRook[4] = {7, 0, 63, 56};        // rook start squares: white king side, white queen side, black king side, black queen side
 static int CKing[2] = {4, 60};               // king start squares
@@ -32,6 +36,7 @@ void initZobrist() {
     for (auto& k : ZCastle) k = next();
     for (auto& k : ZEp) k = next();
     ZSide = next();
+    for (auto& c : ZCheck) for (auto& k : c) k = next();   // last, so the standard keys stay as they were
     setCastleMasks();
 }
 
@@ -108,7 +113,21 @@ void Position::setFen(const std::string& fen) {
     std::istringstream ss(fen);
     std::string brd, side, cast, ep;
     halfmove = 0; fullmove = 1;
-    ss >> brd >> side >> cast >> ep >> halfmove >> fullmove;
+    checks[0] = checks[1] = 0;
+    ss >> brd >> side >> cast >> ep;
+    std::string rest;
+    if (ss >> rest) {
+        // Three-check positions carry "3+3" here: the checks White and Black still need.
+        size_t plus = rest.find('+');
+        if (plus != std::string::npos && plus > 0) {
+            checks[WHITE] = uint8_t(std::clamp(3 - std::atoi(rest.substr(0, plus).c_str()), 0, 3));
+            checks[BLACK] = uint8_t(std::clamp(3 - std::atoi(rest.substr(plus + 1).c_str()), 0, 3));
+            ss >> halfmove >> fullmove;
+        } else {
+            halfmove = std::atoi(rest.c_str());
+            ss >> fullmove;
+        }
+    }
     int f = 0, r = 7;
     for (char c : brd) {
         if (c == '/') { f = 0; r--; }
@@ -150,6 +169,7 @@ void Position::setFen(const std::string& fen) {
     key ^= ZCastle[castling];
     if (epSq != NO_SQ) key ^= ZEp[fileOf(epSq)];
     if (stm == BLACK) key ^= ZSide;
+    if (Variant == VAR_3CHECK) key ^= ZCheck[0][checks[0]] ^ ZCheck[1][checks[1]];
 }
 
 std::string Position::fen() const {
@@ -224,7 +244,13 @@ bool Position::makeMove(Move m) {
     stm = them;
     key ^= ZSide;
     if (us == BLACK) fullmove++;
-    return !attacked(kingSq(us), them);
+    if (attacked(kingSq(us), them)) return false;
+    if (Variant == VAR_3CHECK && checks[us] < 3 && attacked(kingSq(them), us)) {
+        key ^= ZCheck[us][checks[us]];
+        checks[us]++;
+        key ^= ZCheck[us][checks[us]];
+    }
+    return true;
 }
 
 void Position::makeNull() {

@@ -140,7 +140,32 @@ static int drawScale(const Position& pos, int strong) {
     return 64;
 }
 
+// Variants: the network judges the chess position; this adds what the different winning rule is worth.
+static int variantBonus(const Position& pos) {
+    int v = 0;
+    if (Variant == VAR_KOTH) {
+        // Each king is worth more the nearer it stands to the four centre squares.
+        for (int c = 0; c < 2; c++) {
+            int k = pos.kingSq(c), f = fileOf(k), r = rankOf(k);
+            int d = std::max(std::max(3 - f, f - 4), std::max(3 - r, r - 4));   // king steps to the centre
+            int b = d <= 0 ? 0 : (d == 1 ? 150 : (d == 2 ? 50 : 0));
+            v += c == pos.stm ? b : -b;
+        }
+    } else if (Variant == VAR_3CHECK) {
+        static const int given[4] = {0, 120, 420, 0};
+        v += given[pos.checks[pos.stm]] - given[pos.checks[pos.stm ^ 1]];
+    }
+    return v;
+}
+
 int evaluate(const Position& pos) {
+    if (Variant) {
+        if (!NN::loaded) return variantBonus(pos);
+        pos.ensureAcc();
+        int s = NN::evaluate(pos.acc, pos.stm, popcount(pos.occ()));
+        if (TV(T_EVAL_SCALE) != 100) s = s * TV(T_EVAL_SCALE) / 100;
+        return s + variantBonus(pos);
+    }
     U64 wp = pos.bb(WHITE, PAWN), bp = pos.bb(BLACK, PAWN), pawns = wp | bp;
     // Cheap pre-check before the full sealed test: all pawns blocked by pawns.
     if (wp && bp && !((wp << 8) & ~pawns) && !((bp >> 8) & ~pawns) && isSealed(pos))

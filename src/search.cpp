@@ -170,6 +170,7 @@ static Move pickMove(MoveList& ml, int i) {
 int Searcher::qsearch(const Position& pos, int alpha, int beta, int ply) {
     nodes++;
     if (timeUp()) return 0;
+    if (Variant && pos.variantLost()) return -MATE + ply;   // the opponent has already won
     if (ply >= MAX_PLY) return evaluate(pos);
 
 #ifdef EXP
@@ -235,7 +236,8 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     bool root = ply == 0;
 
     if (!root) {
-        if (pos.halfmove >= 100 || pos.insufficientMaterial() || isRepetition(pos, ply))
+        if (Variant && pos.variantLost()) return -MATE + ply;
+        if (pos.halfmove >= 100 || (!Variant && pos.insufficientMaterial()) || isRepetition(pos, ply))
             return (ply & 1) ? contempt : -contempt;   // even ply = the side Bastion plays is to move
         if (ply >= MAX_PLY) return evaluate(pos);
         // Mate distance pruning
