@@ -25749,3 +25749,1173 @@ quiet phase over: matchmaking on for the remaining 7 hours
                              after Sun Nov 15 22:06:44 2026                     
                     INFO     +++ Process Freed. Count: 0.     lichess_bot.py:319
                              IDs: None                                          
+[11/15/26 22:06:46] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking rapid game with opponent matchmaking.py:211
+                             rating in [2556, 3156] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 416 online bots            matchmaking.py:222
+                    INFO     Choosing from 109 suitable       matchmaking.py:224
+                             opponents                                          
+[11/15/26 22:06:47] INFO     Will challenge SleepMindEngine   matchmaking.py:290
+                             for a standard game.                               
+                    INFO     Challenge id is 9ESfr94m.        matchmaking.py:292
+                    INFO     --- Process Used. Count: 1. IDs: lichess_bot.py:319
+                             {'9ESfr94m'}                                       
+[11/15/26 22:06:48] INFO     +++                              lichess_bot.py:717
+                             https://lichess.org/9ESfr94m/bla                   
+                             ck Rapid vs BOT SleepMindEngine                    
+                             (2829) (9ESfr94m)                                  
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/9ESfr94m/bla                   
+                             ck [player] SleepMindEngine: Hi!                   
+                             I'm SleepMindEngine. Good luck!                    
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/9ESfr94m/bla                   
+                             ck [spectator] SleepMindEngine:                    
+                             Hi! I'm SleepMindEngine. Type                      
+                             !help for a list of commands I                     
+                             can respond to.                                    
+[11/15/26 22:06:55] INFO     ***                             conversation.py:100
+                             https://lichess.org/9ESfr94m/bl                    
+                             ack [player] BastionEngine: Hi!                    
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/9ESfr94m/bl                    
+                             ack [spectator] BastionEngine:                     
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+[11/15/26 22:06:56] INFO                                      lichess_bot.py:947
+                    INFO     move: 1                          lichess_bot.py:948
+[11/15/26 22:06:57] INFO     Got move c7c6 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/9ESfr94m/bla                   
+                             ck [player] BastionEngine: Hi!                     
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/9ESfr94m/bla                   
+                             ck [spectator] BastionEngine:                      
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+[11/15/26 22:07:14] INFO                                      lichess_bot.py:947
+                    INFO     move: 2                          lichess_bot.py:948
+                    INFO     Got move d7d5 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:07:33] INFO                                      lichess_bot.py:947
+                    INFO     move: 3                          lichess_bot.py:948
+                    INFO     Got move d5e4 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:07:53] INFO                                      lichess_bot.py:947
+                    INFO     move: 4                          lichess_bot.py:948
+                    INFO     Got move g8f6 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:08:21] INFO                                      lichess_bot.py:947
+                    INFO     move: 5                          lichess_bot.py:948
+                    INFO     Got move e7f6 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:08:47] INFO                                      lichess_bot.py:947
+                    INFO     move: 6                          lichess_bot.py:948
+                    INFO     Got move f8d6 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:09:02] INFO                                      lichess_bot.py:947
+                    INFO     move: 7                          lichess_bot.py:948
+[11/15/26 22:09:03] INFO     Got move e8g8 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:09:19] INFO                                      lichess_bot.py:947
+                    INFO     move: 8                          lichess_bot.py:948
+[11/15/26 22:09:20] INFO     Got move g7g6 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:09:44] INFO                                      lichess_bot.py:947
+                    INFO     move: 9                          lichess_bot.py:948
+                    INFO     Got move c6c5 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:10:04] INFO                                      lichess_bot.py:947
+                    INFO     move: 10                         lichess_bot.py:948
+[11/15/26 22:10:05] INFO     Got move d6c5 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:10:18] INFO                                      lichess_bot.py:947
+                    INFO     move: 11                         lichess_bot.py:948
+[11/15/26 22:10:19] INFO     Got move f8e8 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:10:32] INFO                                      lichess_bot.py:947
+                    INFO     move: 12                         lichess_bot.py:948
+[11/15/26 22:10:33] INFO     Got move d8c7 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:10:47] INFO                                      lichess_bot.py:947
+                    INFO     move: 13                         lichess_bot.py:948
+[11/15/26 22:10:48] INFO     Got move b8c6 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:11:00] INFO                                      lichess_bot.py:947
+                    INFO     move: 14                         lichess_bot.py:948
+                    INFO     Got move c8e6 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:11:13] INFO                                      lichess_bot.py:947
+                    INFO     move: 15                         lichess_bot.py:948
+                    INFO     Got move c5f8 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:11:38] INFO                                      lichess_bot.py:947
+                    INFO     move: 16                         lichess_bot.py:948
+[11/15/26 22:11:39] INFO     Got move e8e6 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:12:14] INFO                                      lichess_bot.py:947
+                    INFO     move: 17                         lichess_bot.py:948
+[11/15/26 22:12:15] INFO     Got move a8d8 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:12:29] INFO                                      lichess_bot.py:947
+                    INFO     move: 18                         lichess_bot.py:948
+                    INFO     Got move e6e8 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:12:45] INFO                                      lichess_bot.py:947
+                    INFO     move: 19                         lichess_bot.py:948
+[11/15/26 22:12:46] INFO     Got move e8d8 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:12:58] INFO                                      lichess_bot.py:947
+                    INFO     move: 20                         lichess_bot.py:948
+                    INFO     Got move f8d6 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:13:10] INFO                                      lichess_bot.py:947
+                    INFO     move: 21                         lichess_bot.py:948
+                    INFO     Got move d6c5 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:13:32] INFO                                      lichess_bot.py:947
+                    INFO     move: 22                         lichess_bot.py:948
+[11/15/26 22:13:33] INFO     Got move g8g7 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:13:48] INFO                                      lichess_bot.py:947
+                    INFO     move: 23                         lichess_bot.py:948
+[11/15/26 22:13:49] INFO     Searching for wtime 266540    engine_wrapper.py:728
+                             btime 650275 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:14:02] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.42             engine_wrapper.py:335
+                    INFO     Depth: 24                     engine_wrapper.py:335
+                    INFO     Nodes: 11.9M                  engine_wrapper.py:335
+                    INFO     Speed: 926.1Knps              engine_wrapper.py:335
+                    INFO     Pv: 23...Ne5 24. Rd1 Rxd1+    engine_wrapper.py:335
+                             25. Bxd1 Qd8 26. Be2 Qb6 27.                       
+                             Bg3 Bd6 28. b4 Nc4 29. Bxd6                        
+                             Nxd6 30. Qd5 Nc8 31. Bf1 Qc7                       
+                             32. c4 Ne7 33. Qd2 b6 34. c5                       
+                             bxc5 35. Qc3                                       
+                    INFO                                      lichess_bot.py:947
+                    INFO     move: 24                         lichess_bot.py:948
+                    INFO     Got move d8d1 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:14:13] INFO                                      lichess_bot.py:947
+                    INFO     move: 25                         lichess_bot.py:948
+                    INFO     Got move c7d8 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:14:22] INFO                                      lichess_bot.py:947
+                    INFO     move: 26                         lichess_bot.py:948
+                    INFO     Searching for wtime 256500    engine_wrapper.py:728
+                             btime 644621 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:14:46] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.72             engine_wrapper.py:335
+                    INFO     Depth: 29                     engine_wrapper.py:335
+                    INFO     Nodes: 25.1M                  engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 26...Qb6 27. Bg3 a5 28.   engine_wrapper.py:335
+                             b3 h5 29. Kf1 Qc7 30. Qd5 Bb6                      
+                             31. Qd2 Qc6 32. Qc2 Qc5 33.                        
+                             a4 Qa3 34. Bf4 Qc5 35. Be3                         
+                             Qc7 36. Bc1 Ba7 37. Bd2 Nd7                        
+                             38. Bf3 Ne5 39. Bf4 Qd7 40.                        
+                             Be2 Bb6                                            
+[11/15/26 22:14:55] INFO                                      lichess_bot.py:947
+                    INFO     move: 27                         lichess_bot.py:948
+                    INFO     Got move a7a5 from chessdb.cn engine_wrapper.py:872
+                             for game 9ESfr94m                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:15:05] INFO                                      lichess_bot.py:947
+                    INFO     move: 28                         lichess_bot.py:948
+                    INFO     Will stop using online        engine_wrapper.py:835
+                             opening books for game                             
+                             9ESfr94m.                                          
+                    INFO     Searching for wtime 244460    engine_wrapper.py:728
+                             btime 625551 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:15:18] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.46             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 13.2M                  engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 28...Qd6 29. Qc2 b6 30.   engine_wrapper.py:335
+                             Kf1 h5 31. a4 Qe6 32. Bd1 Qd5                      
+                             33. Qe2 Ba3 34. Bc2 Qc6 35.                        
+                             Bxe5 fxe5 36. Qxe5+ Kg8 37.                        
+                             Be4 Bd6 38. Qd5 Qxd5 39. Bxd5                      
+                             Be5 40. c4 Bd4 41. Ke2 Bc5                         
+[11/15/26 22:15:20] INFO                                      lichess_bot.py:947
+                    INFO     move: 29                         lichess_bot.py:948
+                    INFO     Searching for wtime 246280    engine_wrapper.py:728
+                             btime 615239 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:15:35] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.37             engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 17.1M                  engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 29...b6 30. Kf1 h5 31. a4 engine_wrapper.py:335
+                             Qd7 32. Bd1 Qd5 33. Qe2 Ba3                        
+                             34. Bc2 Qc6 35. Bxe5 fxe5 36.                      
+                             Qxe5+ Qf6 37. Qxf6+ Kxf6 38.                       
+                             Ke2 Ke5 39. Bd3 f5 40. Bc4 h4                      
+                             41. Bb5 Bc5 42. Ke1                                
+[11/15/26 22:15:49] INFO                                      lichess_bot.py:947
+                    INFO     move: 30                         lichess_bot.py:948
+                    INFO     Searching for wtime 235500    engine_wrapper.py:728
+                             btime 602589 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:16:15] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.31             engine_wrapper.py:335
+                    INFO     Depth: 30                     engine_wrapper.py:335
+                    INFO     Nodes: 40.6M                  engine_wrapper.py:335
+                    INFO     Speed: 1.6Mnps                engine_wrapper.py:335
+                    INFO     Pv: 30...h5 31. f4 Nc6 32.    engine_wrapper.py:335
+                             Qd3 Qe6 33. f5 gxf5 34. Bxh5                       
+                             Ne5 35. Qd2 Ng6 36. Bf3 f4                         
+                             37. Bxf4 Nxf4 38. Qxf4 Qe5                         
+                             39. Qxe5 fxe5 40. Be4 Kh6 41.                      
+                             g3 Kg5                                             
+[11/15/26 22:16:28] INFO                                      lichess_bot.py:947
+                    INFO     move: 31                         lichess_bot.py:948
+                    INFO     Searching for wtime 225320    engine_wrapper.py:728
+                             btime 579689 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:16:48] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.36             engine_wrapper.py:335
+                    INFO     Depth: 33                     engine_wrapper.py:335
+                    INFO     Nodes: 34.3M                  engine_wrapper.py:335
+                    INFO     Speed: 1.8Mnps                engine_wrapper.py:335
+                    INFO     Pv: 31...Nc6 32. Qd3 Qe6 33.  engine_wrapper.py:335
+                             f5 gxf5 34. Bxh5 Ne5 35. Qd2                       
+                             Ng6 36. Bf3 f4 37. Bxf4 Nxf4                       
+                             38. Qxf4 Qe5 39. Qxe5 fxe5                         
+                             40. Ke2 Kg6 41. Bc6 f5 42.                         
+                             Kf3 Kg5 43. g3 Bd6                                 
+[11/15/26 22:16:56] INFO                                      lichess_bot.py:947
+                    INFO     move: 32                         lichess_bot.py:948
+                    INFO     Searching for wtime 220150    engine_wrapper.py:728
+                             btime 563189 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:17:15] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.27             engine_wrapper.py:335
+                    INFO     Depth: 32                     engine_wrapper.py:335
+                    INFO     Nodes: 28.3M                  engine_wrapper.py:335
+                    INFO     Speed: 1.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 32...Qe6 33. f5 gxf5 34.  engine_wrapper.py:335
+                             Bxh5 Ne5 35. Qd2 Ng6 36. Bf3                       
+                             f4 37. Bxf4 Nxf4 38. Qxf4 Qe5                      
+                             39. Qxe5 fxe5 40. Be4 Kh6 41.                      
+                             g3 Kg5 42. h4+ Kg4 43. Kg2 f6                      
+                             44. Bc2 Ba3 45. b4 axb4 46.                        
+                             c4 Kh5 47. Be4 Kh6 48. Kf3                         
+[11/15/26 22:17:26] INFO                                      lichess_bot.py:947
+                    INFO     move: 33                         lichess_bot.py:948
+                    INFO     Searching for wtime 211730    engine_wrapper.py:728
+                             btime 547429 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:17:47] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.31             engine_wrapper.py:335
+                    INFO     Depth: 33                     engine_wrapper.py:335
+                    INFO     Nodes: 33.8M                  engine_wrapper.py:335
+                    INFO     Speed: 1.6Mnps                engine_wrapper.py:335
+                    INFO     Pv: 33...gxf5 34. Bxh5 Ne5    engine_wrapper.py:335
+                             35. Qd2 Ng6 36. Bf3 f4 37.                         
+                             Bxf4 Nxf4 38. Qxf4 Qe5                             
+[11/15/26 22:17:48] INFO                                      lichess_bot.py:947
+                    INFO     move: 34                         lichess_bot.py:948
+                    INFO     Searching for wtime 214140    engine_wrapper.py:728
+                             btime 529159 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:18:00] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.34             engine_wrapper.py:335
+                    INFO     Depth: 31                     engine_wrapper.py:335
+                    INFO     Nodes: 13.7M                  engine_wrapper.py:335
+                    INFO     Speed: 1.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 34...Ne5 35. Qd2 Ng6 36.  engine_wrapper.py:335
+                             Bf3 f4 37. Bxf4 Nxf4 38. Qxf4                      
+                             Qe5 39. Qxe5 fxe5 40. Be4 Kh6                      
+                             41. h4 Kh5 42. g3 Kg4 43. Kg2                      
+                             f6 44. Bc2 Bf8 45. c4 Ba3 46.                      
+                             Be4 Bb2 47. Bd3 Bd4 48. Bc2                        
+                             Bb2 49. Be4 a4                                     
+[11/15/26 22:18:17] INFO                                      lichess_bot.py:947
+                    INFO     move: 35                         lichess_bot.py:948
+                    INFO     Searching for wtime 200220    engine_wrapper.py:728
+                             btime 520349 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:18:30] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.28             engine_wrapper.py:335
+                    INFO     Depth: 33                     engine_wrapper.py:335
+                    INFO     Nodes: 34.6M                  engine_wrapper.py:335
+                    INFO     Speed: 2.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 35...Ng6 36. Bf3 f4 37.   engine_wrapper.py:335
+                             Bxf4 Nxf4 38. Qxf4 Qe5 39.                         
+                             Qxe5 fxe5 40. Be4 Kh6                              
+[11/15/26 22:18:44] INFO                                      lichess_bot.py:947
+                    INFO     move: 36                         lichess_bot.py:948
+                    INFO     Searching for wtime 189670    engine_wrapper.py:728
+                             btime 509579 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:18:56] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 30                     engine_wrapper.py:335
+                    INFO     Nodes: 12.3M                  engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 36...Qd7 37. Bf3 f4 38.   engine_wrapper.py:335
+                             Be1 Be3 39. Be4 Qe7 40. Qc2                        
+                             Qc5 41. a4 Qa3 42. g3 fxg3                         
+                             43. Bxg3 Nf4 44. Bf5 Qc5 45.                       
+                             Be1 Qa3 46. Qe4 Qc1 47. Qc2                        
+                             Qa1 48. b4 Kh6 49. Qe4 Qc1                         
+                             50. Qc2 Qa1 51. Qe4                                
+[11/15/26 22:19:06] INFO                                      lichess_bot.py:947
+                    INFO     move: 37                         lichess_bot.py:948
+                    INFO     Searching for wtime 182520    engine_wrapper.py:728
+                             btime 500379 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:19:44] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 33                     engine_wrapper.py:335
+                    INFO     Nodes: 47.9M                  engine_wrapper.py:335
+                    INFO     Speed: 1.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 37...f4 38. Be1 Be3 39.   engine_wrapper.py:335
+                             Be4 Qe7 40. Bc2 Qa3 41. Bf5                        
+                             Ne7 42. Be4 Ng6 43. g3 Qc1                         
+                             44. gxf4 Nxf4 45. Qg4+ Kf8                         
+                             46. Qc8+ Kg7 47. Qg4+ Kf8 48.                      
+                             Qc8+ Kg7 49. Qg4+ Kf8 50.                          
+                             Qc8+ Kg7 51. Qg4+ Kf8 52.                          
+                             Qc8+ Kg7 53. Qg4+ Kf8                              
+                    INFO                                      lichess_bot.py:947
+                    INFO     move: 38                         lichess_bot.py:948
+                    INFO     Searching for wtime 185480    engine_wrapper.py:728
+                             btime 465689 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:19:56] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 31                     engine_wrapper.py:335
+                    INFO     Nodes: 12.1M                  engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 38...Be3 39. Be4 Qd6 40.  engine_wrapper.py:335
+                             Qc2 Ne5 41. a4 Qa3 42. Ke2                         
+                             Ng6 43. Bd2 Bxd2 44. Kxd2 Ne5                      
+                             45. Ke2 Ng6 46. Kd2 Ne5 47.                        
+                             Ke2 Ng6 48. Kd2 Ne5 49. Ke2                        
+                             Ng6 50. Kd2 Ne5 51. Ke2 Ng6                        
+                             52. Kd2 Ne5 53. Ke2 Ng6                            
+[11/15/26 22:19:57] INFO                                      lichess_bot.py:947
+                    INFO     move: 39                         lichess_bot.py:948
+                    INFO     Searching for wtime 186820    engine_wrapper.py:728
+                             btime 457079 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:20:08] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 28                     engine_wrapper.py:335
+                    INFO     Nodes: 10.8M                  engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 39...Qe7 40. Qc2 Qd6 41.  engine_wrapper.py:335
+                             Qd1 Qe7 42. Qd5 Qa3 43. Be4                        
+                             Qc1 44. Qd3 Qa3 45. Qc2 Ne5                        
+                             46. Qd1 Qb2 47. Qc2 Qa3 48.                        
+                             Qd1 Qb2 49. Qc2 Qa3 50. Qd1                        
+                             Qb2 51. Qc2 Qa3 52. Qd1 Qb2                        
+                             53. Qc2                                            
+[11/15/26 22:20:15] INFO                                      lichess_bot.py:947
+                    INFO     move: 40                         lichess_bot.py:948
+                    INFO     Searching for wtime 183050    engine_wrapper.py:728
+                             btime 449629 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:20:24] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 29                     engine_wrapper.py:335
+                    INFO     Nodes: 9.8M                   engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 40...Qc5 41. Qd7 Qa3 42.  engine_wrapper.py:335
+                             Qd5 Qa2 43. Qd1 Ne5 44. Be4                        
+                             Qb2 45. Bc2 Qa3 46. Qd5 Qc1                        
+                             47. g3 Qxc2 48. Qxe5 fxe5 49.                      
+                             gxf4                                               
+[11/15/26 22:20:33] INFO                                      lichess_bot.py:947
+                    INFO     move: 41                         lichess_bot.py:948
+                    INFO     Searching for wtime 177210    engine_wrapper.py:728
+                             btime 443019 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:20:52] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.21             engine_wrapper.py:335
+                    INFO     Depth: 30                     engine_wrapper.py:335
+                    INFO     Nodes: 19.3M                  engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 41...Qa3 42. Bc2 Ne5 43.  engine_wrapper.py:335
+                             Ke2 Ng6 44. h4 Ne5 45. Qd5                         
+                             Qc1 46. Qe4 f3+ 47. gxf3 Ng6                       
+                             48. Qg4 Qxc2+ 49. Kxe3 f5 50.                      
+                             Qd4+ Kg8 51. Bd2 Qxb3 52. h5                       
+                             Nf8 53. Qd8 f4+ 54. Kf2 Qxa4                       
+[11/15/26 22:20:58] INFO                                      lichess_bot.py:947
+                    INFO     move: 42                         lichess_bot.py:948
+                    INFO     Searching for wtime 173980    engine_wrapper.py:728
+                             btime 426989 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:21:14] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 30                     engine_wrapper.py:335
+                    INFO     Nodes: 15.2M                  engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 42...Ne5 43. g3 fxg3 44.  engine_wrapper.py:335
+                             Bxg3 Qc5 45. Ke2 Qxc3 46. Be1                      
+                             Qc5 47. Qc2 Qd4 48. Bc3 Qc5                        
+                             49. Be1 Qd4 50. Bc3 Qc5 51.                        
+                             Be1 Qd4 52. Bc3 Qc5 53. Be1                        
+                             Qd4 54. Bc3 Qc5 55. Be1 Qd4                        
+                             56. Bc3 Qc5 57. Be1                                
+[11/15/26 22:21:23] INFO                                      lichess_bot.py:947
+                    INFO     move: 43                         lichess_bot.py:948
+                    INFO     Searching for wtime 167630    engine_wrapper.py:728
+                             btime 414679 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:21:39] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.81             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 16.4M                  engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 43...Qb2 44. Bb1 Kf8 45.  engine_wrapper.py:335
+                             Qc2 Qa1 46. Qa2 Qxa2 47. Bxa2                      
+                             Nd3 48. Bb1 Nxe1 49. Kxe1 f3                       
+                             50. g3 Kg7 51. Bc2 Kg8 52.                         
+                             Be4 Bc1 53. Bd3 Bb2 54. Kd2                        
+                             f2                                                 
+[11/15/26 22:21:42] INFO                                      lichess_bot.py:947
+                    INFO     move: 44                         lichess_bot.py:948
+                    INFO     Searching for wtime 168020    engine_wrapper.py:728
+                             btime 401169 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:21:51] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.84             engine_wrapper.py:335
+                    INFO     Depth: 28                     engine_wrapper.py:335
+                    INFO     Nodes: 12.5M                  engine_wrapper.py:335
+                    INFO     Speed: 1.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 44...Kf8 45. Qc2 Qa1 46.  engine_wrapper.py:335
+                             Qa2 Qxa2 47. Bxa2 Nd3 48. Bb1                      
+                             Nxe1 49. Kxe1 f5 50. Ke2 Kg7                       
+                             51. Bxf5                                           
+[11/15/26 22:21:52] INFO                                      lichess_bot.py:947
+                    INFO     move: 45                         lichess_bot.py:948
+                    INFO     Searching for wtime 170430    engine_wrapper.py:728
+                             btime 394889 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:22:03] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.66             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 10.9M                  engine_wrapper.py:335
+                    INFO     Speed: 991.5Knps              engine_wrapper.py:335
+                    INFO     Pv: 45...Kg7 46. Bc2 Qa3 47.  engine_wrapper.py:335
+                             Bb1 Qe7 48. Qc2 Qe6 49. h5                         
+                             Kf8 50. c4 Ng4 51. Qf5 Bc5                         
+                             52. Qxe6 fxe6 53. Ke2 f5 54.                       
+                             Kf3 Be3 55. g3 Nh2+ 56. Kg2                        
+                             Ng4 57. gxf4 Bxf4 58. c5 Bc7                       
+[11/15/26 22:22:04] INFO                                      lichess_bot.py:947
+                    INFO     move: 46                         lichess_bot.py:948
+                    INFO     Searching for wtime 172960    engine_wrapper.py:728
+                             btime 386719 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:22:19] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 15.6M                  engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 46...Qa3 47. Bb1 Qe7 48.  engine_wrapper.py:335
+                             c4 Qe6 49. Qh5 Qd6 50. Bc2                         
+                             Qd4 51. Qh7+ Kf8 52. h5 f3                         
+                             53. gxf3 Nxf3 54. Qd3 Qxd3+                        
+[11/15/26 22:22:21] INFO                                      lichess_bot.py:947
+                    INFO     move: 47                         lichess_bot.py:948
+                    INFO     Searching for wtime 174320    engine_wrapper.py:728
+                             btime 374369 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:22:30] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 30                     engine_wrapper.py:335
+                    INFO     Nodes: 11.0M                  engine_wrapper.py:335
+                    INFO     Speed: 1.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 47...Qe7 48. Bc2 Qa3 49.  engine_wrapper.py:335
+                             Bb1 Qe7 50. Bc2 Qa3 51. Bb1                        
+                             Qe7 52. Bc2 Qa3 53. Bb1 Qe7                        
+                             54. Bc2 Qa3 55. Bb1 Qe7 56.                        
+                             Bc2 Qa3 57. Bb1 Qe7 58. Bc2                        
+                             Qa3 59. Bb1 Qe7 60. Bc2 Qa3                        
+                             61. Bb1 Qe7 62. Bc2                                
+[11/15/26 22:22:36] INFO                                      lichess_bot.py:947
+                    INFO     move: 48                         lichess_bot.py:948
+                    INFO     Searching for wtime 170870    engine_wrapper.py:728
+                             btime 367999 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:22:45] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 8.2M                   engine_wrapper.py:335
+                    INFO     Speed: 965.8Knps              engine_wrapper.py:335
+                    INFO     Pv: 48...Qe6 49. h5 Kf8 50.   engine_wrapper.py:335
+                             Qe4 f5 51. Qxf5 Qxb3 52. Qc8+                      
+                             Ke7 53. Bh4+ f6 54. Qb7+ Ke6                       
+                             55. Qc8+ Ke7 56. Qb7+ Ke6 57.                      
+                             Qc8+ Ke7 58. Qb7+ Ke6 59.                          
+                             Qc8+ Ke7 60. Qb7+ Ke6 61.                          
+                             Qc8+ Ke7                                           
+                    INFO                                      lichess_bot.py:947
+                    INFO     move: 49                         lichess_bot.py:948
+                    INFO     Searching for wtime 173590    engine_wrapper.py:728
+                             btime 362329 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:22:56] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 10.7M                  engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 49...Kf8 50. Qe4 f5 51.   engine_wrapper.py:335
+                             Qxf5 Qxb3 52. Qc8+ Ke7 53.                         
+                             Bh4+ f6 54. Qb7+ Ke6 55. Qc8+                      
+                             Ke7 56. Qb7+ Ke6 57. Qc8+ Ke7                      
+                             58. Qb7+ Ke6 59. Qc8+ Ke7 60.                      
+                             Qb7+ Ke6 61. Qc8+ Ke7 62.                          
+                             Qb7+ Ke6                                           
+[11/15/26 22:22:57] INFO                                      lichess_bot.py:947
+                    INFO     move: 50                         lichess_bot.py:948
+                    INFO     Searching for wtime 175430    engine_wrapper.py:728
+                             btime 354559 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:23:09] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 12.9M                  engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 50...f5 51. Qxf5 Qxb3 52. engine_wrapper.py:335
+                             Qc8+ Ke7 53. Bh4+ f6 54. Qb7+                      
+                             Ke6 55. Qc8+ Ke7 56. Qb7+ Ke6                      
+                             57. Qc8+ Ke7 58. Qb7+ Ke6 59.                      
+                             Qc8+ Ke7 60. Qb7+ Ke6 61.                          
+                             Qc8+ Ke7 62. Qb7+ Ke6 63.                          
+                             Qc8+ Ke7                                           
+[11/15/26 22:23:10] INFO                                      lichess_bot.py:947
+                    INFO     move: 51                         lichess_bot.py:948
+                    INFO     Searching for wtime 177860    engine_wrapper.py:728
+                             btime 345229 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:23:20] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 10.8M                  engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 51...Qxb3 52. Qc8+ Ke7    engine_wrapper.py:335
+                             53. Bh4+ f6 54. Qb7+ Ke6 55.                       
+                             Qc8+ Ke7 56. Qb7+ Ke6 57.                          
+                             Qc8+ Ke7 58. Qb7+ Ke6 59.                          
+                             Qc8+ Ke7 60. Qb7+ Ke6 61.                          
+                             Qc8+ Ke7 62. Qb7+ Ke6 63.                          
+                             Qc8+ Ke7 64. Qb7+                                  
+[11/15/26 22:23:28] INFO                                      lichess_bot.py:947
+                    INFO     move: 52                         lichess_bot.py:948
+                    INFO     Searching for wtime 173010    engine_wrapper.py:728
+                             btime 338089 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:23:47] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 26.3M                  engine_wrapper.py:335
+                    INFO     Speed: 1.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 52...Ke7 53. Bh4+ f6 54.  engine_wrapper.py:335
+                             Qb7+ Ke6 55. Qc8+ Ke7 56.                          
+                             Qb7+ Ke6 57. Qc8+ Ke7 58.                          
+                             Qb7+ Ke6 59. Qc8+ Ke7 60.                          
+                             Qb7+ Ke6 61. Qc8+ Ke7 62.                          
+                             Qb7+ Ke6 63. Qc8+ Ke7 64.                          
+                             Qb7+ Ke6 65. Qc8+ Ke7                              
+[11/15/26 22:23:51] INFO                                      lichess_bot.py:947
+                    INFO     move: 53                         lichess_bot.py:948
+                    INFO     Searching for wtime 172450    engine_wrapper.py:728
+                             btime 322069 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:23:58] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 6.7M                   engine_wrapper.py:335
+                    INFO     Speed: 967.0Knps              engine_wrapper.py:335
+                    INFO     Pv: 53...Kd6 54. Qb8+ Ke6 55. engine_wrapper.py:335
+                             Qe8+ Kd6 56. Qd8+ Nd7 57. Bd3                      
+                             Qxa4 58. Qe8 Qa2 59. h6 Qd5                        
+                             60. Qe4 Qh5 61. h7 Qh1+ 62.                        
+                             Ke2 Ne5 63. Bb5 Qh5+ 64. Kf1                       
+[11/15/26 22:24:06] INFO                                      lichess_bot.py:947
+                    INFO     move: 54                         lichess_bot.py:948
+                    INFO     Searching for wtime 167040    engine_wrapper.py:728
+                             btime 317929 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:24:23] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.97             engine_wrapper.py:335
+                    INFO     Depth: 24                     engine_wrapper.py:335
+                    INFO     Nodes: 23.9M                  engine_wrapper.py:335
+                    INFO     Speed: 1.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 54...Ke6 55. Qe8+ Kd6 56. engine_wrapper.py:335
+                             Bd3 Nxd3 57. Qd8+ Ke6 58.                          
+                             Qxd3 f5 59. Bh4 Kf7 60. Qxf5+                      
+                             Ke8 61. Ke2 Qxc3 62. Kf3 Qd2                       
+                             63. Qe4+ Kd7 64. Kg4 Qe2+ 65.                      
+                             Qf3 Qd3 66. Kg5                                    
+[11/15/26 22:24:30] INFO                                      lichess_bot.py:947
+                    INFO     move: 55                         lichess_bot.py:948
+                    INFO     Searching for wtime 162630    engine_wrapper.py:728
+                             btime 304329 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:24:52] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -1.92             engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 28.8M                  engine_wrapper.py:335
+                    INFO     Speed: 1.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 55...Kd6 56. Bd3 Nxd3 57. engine_wrapper.py:335
+                             Qd8+ Ke5 58. Qxd3 Qe6 59. c4                       
+                             Bd4 60. Bf2 Bxf2 61. Kxf2 Kf6                      
+                             62. Qd4+ Ke7 63. Qxf4 Kf8 64.                      
+                             h6 Qg6 65. g4 Kg8 66. Ke3                          
+                    INFO                                      lichess_bot.py:947
+                    INFO     move: 56                         lichess_bot.py:948
+                    INFO     Searching for wtime 165060    engine_wrapper.py:728
+                             btime 285969 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:24:59] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -1.93             engine_wrapper.py:335
+                    INFO     Depth: 21                     engine_wrapper.py:335
+                    INFO     Nodes: 7.8M                   engine_wrapper.py:335
+                    INFO     Speed: 1.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 56...Nxd3 57. Qd8+ Ke6    engine_wrapper.py:335
+                             58. Qxd3 f5 59. Bh4 Qb2 60.                        
+                             c4 Qe5 61. Ke2 f3+ 62. Kxf3                        
+                             Qf4+ 63. Ke2 Qxh4 64. Qd5+                         
+                             Ke7 65. Qe5+ Kd8 66. Qd6+ Ke8                      
+[11/15/26 22:25:16] INFO                                      lichess_bot.py:947
+                    INFO     move: 57                         lichess_bot.py:948
+                    INFO     Searching for wtime 150980    engine_wrapper.py:728
+                             btime 282239 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:25:36] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -2.25             engine_wrapper.py:335
+                    INFO     Depth: 23                     engine_wrapper.py:335
+                    INFO     Nodes: 40.0M                  engine_wrapper.py:335
+                    INFO     Speed: 2.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 57...Kc6 58. Qxd3 Qe6 59. engine_wrapper.py:335
+                             c4 Bc1 60. Bf2 Kc7 61. Qd5                         
+                             Qxd5 62. cxd5 b5 63. axb5 a4                       
+                             64. Ke2 Kd6 65. Kd3 f3 66.                         
+                             gxf3 Kxd5 67. b6 Kc6 68. Bd4                       
+                             Kb7                                                
+[11/15/26 22:25:42] INFO                                      lichess_bot.py:947
+                    INFO     move: 58                         lichess_bot.py:948
+                    INFO     Searching for wtime 148170    engine_wrapper.py:728
+                             btime 265439 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:25:52] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -1.96             engine_wrapper.py:335
+                    INFO     Depth: 25                     engine_wrapper.py:335
+                    INFO     Nodes: 17.2M                  engine_wrapper.py:335
+                    INFO     Speed: 1.7Mnps                engine_wrapper.py:335
+                    INFO     Pv: 58...Qe6 59. c4 Bc1 60.   engine_wrapper.py:335
+                             Bf2 Kc7 61. Qd5 Qxd5 62. cxd5                      
+                             b5 63. Bd4 f3 64. axb5 fxg2+                       
+                             65. Kxg2 a4 66. b6+ Kc8 67.                        
+                             Be5 a3 68. d6 a2 69. Kg3 a1=Q                      
+                             70. Bxa1                                           
+[11/15/26 22:25:53] INFO                                      lichess_bot.py:947
+                    INFO     move: 59                         lichess_bot.py:948
+                    INFO     Searching for wtime 149860    engine_wrapper.py:728
+                             btime 258019 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:26:29] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -2.49             engine_wrapper.py:335
+                    INFO     Depth: 23                     engine_wrapper.py:335
+                    INFO     Nodes: 39.1M                  engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 59...f5 60. Bc3 f3 61.    engine_wrapper.py:335
+                             gxf3 Bh6 62. Be1 Kc5 63. Bf2+                      
+                             Kb4 64. c5 bxc5 65. Qb5+ Ka3                       
+                             66. Bxc5+ Ka2 67. Qxa5 Qb3                         
+                             68. Kg2 Qg8+ 69. Kf2 Qg5 70.                       
+                             Bd6 Qh4+                                           
+[11/15/26 22:26:36] INFO                                      lichess_bot.py:947
+                    INFO     move: 60                         lichess_bot.py:948
+                    INFO     Searching for wtime 146620    engine_wrapper.py:728
+                             btime 225079 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:26:44] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -2.99             engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 15.7M                  engine_wrapper.py:335
+                    INFO     Speed: 1.8Mnps                engine_wrapper.py:335
+                    INFO     Pv: 60...f3 61. gxf3 Bh6 62.  engine_wrapper.py:335
+                             Be1 Kc5 63. Qa3+ Kc6 64. Qc3                       
+                             Be3 65. Qd3 f4 66. Qg6 Kd7                         
+                             67. Qxe6+ Kxe6 68. Ke2 Kf5                         
+                             69. Bd2 Bxd2 70. Kxd2 Kg5 71.                      
+                             Kd3                                                
+[11/15/26 22:26:45] INFO                                      lichess_bot.py:947
+                    INFO     move: 61                         lichess_bot.py:948
+                    INFO     Searching for wtime 149110    engine_wrapper.py:728
+                             btime 219219 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:26:55] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -3.01             engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 11.6M                  engine_wrapper.py:335
+                    INFO     Speed: 1.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 61...Bh6 62. Be1 Be3 63.  engine_wrapper.py:335
+                             Bf2 Bxf2 64. Kxf2 Qf6 65.                          
+                             Qd5+ Kc7 66. c5 bxc5 67.                           
+                             Qxc5+ Kd7 68. Qxa5 Qh4+ 69.                        
+                             Ke3 Qg5+ 70. Kd3 Qxh5 71.                          
+                             Qd5+ Kc7 72. a5                                    
+[11/15/26 22:27:02] INFO                                      lichess_bot.py:947
+                    INFO     move: 62                         lichess_bot.py:948
+                    INFO     Searching for wtime 145810    engine_wrapper.py:728
+                             btime 211529 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:27:09] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -2.88             engine_wrapper.py:335
+                    INFO     Depth: 21                     engine_wrapper.py:335
+                    INFO     Nodes: 7.2M                   engine_wrapper.py:335
+                    INFO     Speed: 1.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 62...bxc5 63. Bxa5 c4 64. engine_wrapper.py:335
+                             Qb1 Kd7 65. Qb7+ Ke8 66. Bc3                       
+                             Qd7 67. Qxd7+ Kxd7 68. Ke2                         
+                             Kc6 69. Kd1 Kb6 70. Kc2 Kc5                        
+                             71. Bd2 f4 72. Bc3 Bf8                             
+[11/15/26 22:27:12] INFO                                      lichess_bot.py:947
+                    INFO     move: 63                         lichess_bot.py:948
+                    INFO     Searching for wtime 145940    engine_wrapper.py:728
+                             btime 207399 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:27:17] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -4.17             engine_wrapper.py:335
+                    INFO     Depth: 22                     engine_wrapper.py:335
+                    INFO     Nodes: 6.7M                   engine_wrapper.py:335
+                    INFO     Speed: 1.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 63...Kd5 64. Qxe6+ Kxe6   engine_wrapper.py:335
+                             65. Bxa5 c4 66. Ke2 Kd5 67.                        
+                             Bd2 f4 68. Bc3 Bf8 69. Kf1                         
+                             Kc5 70. Kf2 Kd5 71. Kg2 Ke6                        
+                             72. a5 Kf5 73. Bd4 c3 74.                          
+                             Bxc3                                               
+[11/15/26 22:27:20] INFO                                      lichess_bot.py:947
+                    INFO     move: 64                         lichess_bot.py:948
+                    INFO     Searching for wtime 146600    engine_wrapper.py:728
+                             btime 204799 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:27:26] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -4.16             engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 12.3M                  engine_wrapper.py:335
+                    INFO     Speed: 2.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 64...Kxe6 65. Ke2 f4 66.  engine_wrapper.py:335
+                             Bxa5 Kd5 67. Bc3 c4 68. Kd2                        
+                             Kc5 69. Ke1 Bf8 70. Kf2 Kd5                        
+                             71. Kf1 Ke6 72. a5 Kf5 73.                         
+                             Bd4 Bd6 74. a6 Bb8 75. a7                          
+                             Bxa7 76. Bxa7 Kg5 77. Bb8                          
+[11/15/26 22:27:28] INFO                                      lichess_bot.py:947
+                    INFO     move: 65                         lichess_bot.py:948
+                    INFO     Searching for wtime 147560    engine_wrapper.py:728
+                             btime 201359 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:27:37] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -5.3              engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 12.7M                  engine_wrapper.py:335
+                    INFO     Speed: 1.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 65...Kd5 66. Ke2 Kc4 67.  engine_wrapper.py:335
+                             Bd2 f4 68. Kd1 Kd5 69. Kc2                         
+                             Kc6 70. Bc3 Bf8 71. Kd3 Kd5                        
+                             72. Ke2 c4 73. Kd1 Kc6 74.                         
+                             Kc2 Kd5 75. Bd2 Bh6 76. a5                         
+                             Kc6 77. a6 Bf8 78. Bxf4 Kb6                        
+[11/15/26 22:27:40] INFO                                      lichess_bot.py:947
+                    INFO     move: 66                         lichess_bot.py:948
+                    INFO     Searching for wtime 147550    engine_wrapper.py:728
+                             btime 195709 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:27:52] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -6.91             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 20.9M                  engine_wrapper.py:335
+                    INFO     Speed: 1.8Mnps                engine_wrapper.py:335
+                    INFO     Pv: 66...Kc6 67. Bd2 f4 68.   engine_wrapper.py:335
+                             Kd3 Bg5 69. Ke4 Bf6 70. h6 c4                      
+                             71. Bxf4 c3 72. Kd3 Kb6 73.                        
+                             Bg3 Ka5 74. Be1 Kb4 75. a5                         
+                             Kb3 76. a6 c2 77. Bd2 Bc3 78.                      
+                             h7 Bxd2 79. Kxd2 Kb2                               
+[11/15/26 22:27:58] INFO                                      lichess_bot.py:947
+                    INFO     move: 67                         lichess_bot.py:948
+                    INFO     Searching for wtime 144220    engine_wrapper.py:728
+                             btime 186839 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:28:08] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -8.96             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 22.7M                  engine_wrapper.py:335
+                    INFO     Speed: 2.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 67...f4 68. Kd3 Bg5 69.   engine_wrapper.py:335
+                             a5 Kd5 70. a6 Kc6 71. Ke4 Bf6                      
+                             72. h6 c4 73. Bxf4 c3 74. Kf5                      
+                             Bh8 75. Be3 Kc7 76. h7 Kb8                         
+                             77. a7+ Kb7 78. Ke6 c2 79. f4                      
+                             c1=Q 80. Bxc1 Kxa7                                 
+[11/15/26 22:28:19] INFO                                      lichess_bot.py:947
+                    INFO     move: 68                         lichess_bot.py:948
+                    INFO     Searching for wtime 135960    engine_wrapper.py:728
+                             btime 180029 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:28:36] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -12.34            engine_wrapper.py:335
+                    INFO     Depth: 29                     engine_wrapper.py:335
+                    INFO     Nodes: 39.2M                  engine_wrapper.py:335
+                    INFO     Speed: 2.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 68...Bg5 69. Bc3 Bh6 70.  engine_wrapper.py:335
+                             Ke4 Bf8 71. Be5 c4 72. Bc3                         
+                             Kd7 73. Kxf4 Ke6 74. a5 Bd6+                       
+                             75. Kg4 Kf7 76. Kg5 Bc5 77.                        
+                             Kf5 Be3 78. a6 Kf8 79. h6                          
+                             Bxh6 80. a7 Ke7 81. a8=Q Kd6                       
+                             82. Qa3+ Kc6                                       
+[11/15/26 22:28:43] INFO                                      lichess_bot.py:947
+                    INFO     move: 69                         lichess_bot.py:948
+                    INFO     Searching for wtime 131930    engine_wrapper.py:728
+                             btime 166039 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:28:52] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -13.63            engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 11.9M                  engine_wrapper.py:335
+                    INFO     Speed: 1.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 69...Bh6 70. a5 Bg5 71.   engine_wrapper.py:335
+                             Bc3 Bh6 72. Be5 Kb7 73. Kxc5                       
+                             Ka6 74. Bc3 Bf8+ 75. Kc4 Bh6                       
+                             76. Bd2 Bg5 77. Kd5 Bh6 78.                        
+                             Ke4 Bf8 79. Bxf4 Kxa5 80. h6                       
+                             Bxh6 81. Bxh6 Kb6 82. Kd5 Kc7                      
+[11/15/26 22:29:03] INFO                                      lichess_bot.py:947
+                    INFO     move: 70                         lichess_bot.py:948
+                    INFO     Searching for wtime 124770    engine_wrapper.py:728
+                             btime 159869 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:29:13] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -14.84            engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 12.1M                  engine_wrapper.py:335
+                    INFO     Speed: 1.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 70...Kd6 71. a5 Kc6 72.   engine_wrapper.py:335
+                             Be5 Kb7 73. Kxc5 Ka6 74. Bc3                       
+                             Bf8+ 75. Kc4 Ka7 76. Be5 Ka6                       
+                             77. Kd5 Bh6 78. Ke4 Kxa5 79.                       
+                             Bxf4 Ka4 80. Bxh6 Kb3 81. Bg5                      
+                             Kc4 82. h6 Kb3 83. h7 Kc2                          
+[11/15/26 22:29:20] INFO                                      lichess_bot.py:947
+                    INFO     move: 71                         lichess_bot.py:948
+                    INFO     Searching for wtime 120740    engine_wrapper.py:728
+                             btime 152729 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:29:28] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -18.38            engine_wrapper.py:335
+                    INFO     Depth: 29                     engine_wrapper.py:335
+                    INFO     Nodes: 20.2M                  engine_wrapper.py:335
+                    INFO     Speed: 2.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 71...Kc6 72. Be5 Kb7 73.  engine_wrapper.py:335
+                             Kxc5 Ka6 74. Bc3 Bf8+ 75. Kd4                      
+                             Bg7+ 76. Kd3 Bf8 77. Ke4 Kb5                       
+                             78. Be5 Kxa5 79. Bxf4 Kb4 80.                      
+                             Kd5 Kc3 81. h6 Kd3 82. h7 Bg7                      
+                             83. Be5 Bh6 84. h8=Q Bd2 85.                       
+                             Qh7+ Ke3                                           
+[11/15/26 22:29:35] INFO                                      lichess_bot.py:947
+                    INFO     move: 72                         lichess_bot.py:948
+                    INFO     Searching for wtime 117680    engine_wrapper.py:728
+                             btime 146929 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:30:01] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -25.65            engine_wrapper.py:335
+                    INFO     Depth: 28                     engine_wrapper.py:335
+                    INFO     Nodes: 42.2M                  engine_wrapper.py:335
+                    INFO     Speed: 1.6Mnps                engine_wrapper.py:335
+                    INFO     Pv: 72...Kb7 73. Kxc5 Ka6 74. engine_wrapper.py:335
+                             Kd5 Bg5 75. Bd6 Bh6 76. Ke4                        
+                             Bg7 77. Be5 Bh6 78. Bxf4 Bf8                       
+                             79. h6 Ba3 80. h7 Bb2 81. Kd5                      
+                             Kb5 82. a6 Kb4 83. a7 Bg7 84.                      
+                             a8=Q Bf6 85. Qc6 Bc3 86. Qc4+                      
+[11/15/26 22:30:02] INFO                                      lichess_bot.py:947
+                    INFO     move: 73                         lichess_bot.py:948
+                    INFO     Searching for wtime 120630    engine_wrapper.py:728
+                             btime 123109 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:30:06] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -26.91            engine_wrapper.py:335
+                    INFO     Depth: 25                     engine_wrapper.py:335
+                    INFO     Nodes: 6.4M                   engine_wrapper.py:335
+                    INFO     Speed: 1.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 73...Ka6 74. Kd5 Kb5 75.  engine_wrapper.py:335
+                             Ke4 Bf8 76. Bxf4 Kb4 77. Kd5                       
+                             Kb3 78. a6 Bg7 79. Be5 Bh6                         
+                             80. a7 Kc2 81. a8=Q Kd2 82.                        
+                             Qc6 Be3 83. Bd4 Bf4 84. Qe6                        
+                             Kd1 85. Qe4 Bb8                                    
+[11/15/26 22:30:26] INFO                                      lichess_bot.py:947
+                    INFO     move: 74                         lichess_bot.py:948
+                    INFO     Searching for wtime 104220    engine_wrapper.py:728
+                             btime 121279 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:30:37] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -36.2             engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 13.7M                  engine_wrapper.py:335
+                    INFO     Speed: 1.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 74...Bg5 75. Kd4 Kb5 76.  engine_wrapper.py:335
+                             Ke4 Ka4 77. Bd2 Kb3 78. Bxf4                       
+                             Be7 79. a6 Bc5 80. h6 Kc4 81.                      
+                             Be5 Ba3 82. a7 Bc1 83. a8=Q                        
+                             Kb4 84. Bf4 Be3 85. Qb7+ Kc3                       
+                             86. Qc6+ Kb4 87. Qc3+                              
+[11/15/26 22:30:44] INFO                                      lichess_bot.py:947
+                    INFO     move: 75                         lichess_bot.py:948
+                    INFO     Searching for wtime 100800    engine_wrapper.py:728
+                             btime 112969 for game                              
+                             9ESfr94m                                           
+[11/15/26 22:31:02] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -49.24            engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 22.0M                  engine_wrapper.py:335
+                    INFO     Speed: 1.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 75...Bh6 76. Be5 Bg5 77.  engine_wrapper.py:335
+                             Bg7 Kb5 78. h6 Kb4 79. h7 Ka4                      
+                             80. h8=Q Kb3 81. Be5 Kc2 82.                       
+                             Qh7+ Kd2 83. Qh2+ Kd3 84.                          
+                             Bxf4 Bxf4 85. Qxf4 Ke2 86. a6                      
+                             Kd3 87. a7 Kc3 88. Qe5+                            
+[11/15/26 22:31:09] INFO                                      lichess_bot.py:947
+                    INFO     move: 76                         lichess_bot.py:948
+                    INFO     Searching for wtime 97290     engine_wrapper.py:728
+                             btime 97179 for game 9ESfr94m                      
+[11/15/26 22:31:21] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -50.45            engine_wrapper.py:335
+                    INFO     Depth: 24                     engine_wrapper.py:335
+                    INFO     Nodes: 15.1M                  engine_wrapper.py:335
+                    INFO     Speed: 1.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 76...Bg7 77. Bxf4 Bb2 78. engine_wrapper.py:335
+                             h6 Kb7 79. Be5 Bxe5 80. Kxe5                       
+                             Ka6 81. Kf5 Ka7 82. Ke4 Ka6                        
+                             83. Kf4 Kb7 84. Ke4 Ka6 85.                        
+                             Kf4 Kb7 86. Ke4 Ka6 87. Kf4                        
+                             Kb7 88. Ke4                                        
+                    INFO     SleepMindEngine won!            lichess_bot.py:1060
+                    INFO     BastionEngine resigned.         lichess_bot.py:1071
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/9ESfr94m/bl                    
+                             ack [player] BastionEngine:                        
+                             Good game!                                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/9ESfr94m/bl                    
+                             ack [spectator] BastionEngine:                     
+                             Thanks for watching!                               
+[11/15/26 22:31:22] INFO     ---                             lichess_bot.py:1033
+                             https://lichess.org/9ESfr94m/bl                    
+                             ack Game over                                      
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 15 22:33:22 2026                     
+                    INFO     +++ Process Freed. Count: 0.     lichess_bot.py:319
+                             IDs: None                                          
+[11/15/26 22:33:26] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2264, 2864] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 416 online bots            matchmaking.py:222
+                    INFO     Choosing from 87 suitable        matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge banerot for a     matchmaking.py:290
+                             standard game.                                     
+[11/15/26 22:33:27] INFO     Challenge id is QxymB7WG.        matchmaking.py:292
+                    INFO     --- Process Used. Count: 1. IDs: lichess_bot.py:319
+                             {'QxymB7WG'}                                       
+                    INFO     +++                              lichess_bot.py:717
+                             https://lichess.org/QxymB7WG/bla                   
+                             ck Blitz vs BOT banerot (2688)                     
+                             (QxymB7WG)                                         
+[11/15/26 22:33:30] INFO     ***                              conversation.py:58
+                             https://lichess.org/QxymB7WG/bla                   
+                             ck [player] banerot: Hi! I'm                       
+                             banerot. Good luck! Type !help                     
+                             for a list of commands I can                       
+                             respond to.                                        
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/QxymB7WG/bla                   
+                             ck [spectator] banerot: Hi! I'm                    
+                             banerot. Type !help for a list                     
+                             of commands I can respond to.                      
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/QxymB7WG/bl                    
+                             ack [player] BastionEngine: Hi!                    
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/QxymB7WG/bl                    
+                             ack [spectator] BastionEngine:                     
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+                    INFO                                      lichess_bot.py:947
+                    INFO     move: 1                          lichess_bot.py:948
+[11/15/26 22:33:31] INFO     Got move b8c6 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:33:32] INFO     ***                              conversation.py:58
+                             https://lichess.org/QxymB7WG/bla                   
+                             ck [player] BastionEngine: Hi!                     
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/QxymB7WG/bla                   
+                             ck [spectator] BastionEngine:                      
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+[11/15/26 22:33:36] INFO                                      lichess_bot.py:947
+                    INFO     move: 2                          lichess_bot.py:948
+                    INFO     Got move d7d5 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:33:44] INFO                                      lichess_bot.py:947
+                    INFO     move: 3                          lichess_bot.py:948
+                    INFO     Got move c8f5 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:33:47] INFO                                      lichess_bot.py:947
+                    INFO     move: 4                          lichess_bot.py:948
+                    INFO     Got move e7e6 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:33:55] INFO                                      lichess_bot.py:947
+                    INFO     move: 5                          lichess_bot.py:948
+                    INFO     Got move f7f6 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:33:59] INFO                                      lichess_bot.py:947
+                    INFO     move: 6                          lichess_bot.py:948
+                    INFO     Got move g7g5 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:34:05] INFO                                      lichess_bot.py:947
+                    INFO     move: 7                          lichess_bot.py:948
+[11/15/26 22:34:06] INFO     Got move e8d7 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:34:09] INFO                                      lichess_bot.py:947
+                    INFO     move: 8                          lichess_bot.py:948
+                    INFO     Got move f6e5 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:34:14] INFO                                      lichess_bot.py:947
+                    INFO     move: 9                          lichess_bot.py:948
+                    INFO     Got move h7h6 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:34:18] INFO                                      lichess_bot.py:947
+                    INFO     move: 10                         lichess_bot.py:948
+                    INFO     Got move d5c4 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:34:24] INFO                                      lichess_bot.py:947
+                    INFO     move: 11                         lichess_bot.py:948
+                    INFO     Got move c6e5 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:34:28] INFO                                      lichess_bot.py:947
+                    INFO     move: 12                         lichess_bot.py:948
+[11/15/26 22:34:29] INFO     Got move f5d3 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:34:37] INFO                                      lichess_bot.py:947
+                    INFO     move: 13                         lichess_bot.py:948
+                    INFO     Got move d7c8 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:34:44] INFO                                      lichess_bot.py:947
+                    INFO     move: 14                         lichess_bot.py:948
+[11/15/26 22:34:45] INFO     Got move a7a5 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:34:48] INFO                                      lichess_bot.py:947
+                    INFO     move: 15                         lichess_bot.py:948
+[11/15/26 22:34:49] INFO     Got move c4d3 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:34:54] INFO                                      lichess_bot.py:947
+                    INFO     move: 16                         lichess_bot.py:948
+                    INFO     Got move g8e7 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:34:58] INFO                                      lichess_bot.py:947
+                    INFO     move: 17                         lichess_bot.py:948
+[11/15/26 22:34:59] INFO     Got move a5a4 from chessdb.cn engine_wrapper.py:872
+                             for game QxymB7WG                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/15/26 22:35:10] INFO                                      lichess_bot.py:947
+                    INFO     move: 18                         lichess_bot.py:948
+                    INFO     Searching for wtime 54500     engine_wrapper.py:728
+                             btime 131334 for game                              
+                             QxymB7WG                                           
+[11/15/26 22:35:19] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 20                     engine_wrapper.py:335
+                    INFO     Nodes: 7.5M                   engine_wrapper.py:335
+                    INFO     Speed: 863.7Knps              engine_wrapper.py:335
+                    INFO     Pv: 18...Nf5 19. Qg6 Qd7 20.  engine_wrapper.py:335
+                             Qg8 Qxh7 21. Qxe6+ Kb8 22.                         
+                             Qe8+ Ka7 23. Qxa4+ Kb8 24.                         
+                             Qe8+ Ka7 25. Qa4+ Kb8 26.                          
+                             Qe8+ Ka7 27. Qa4+ Kb8 28.                          
+                             Qe8+                                               
