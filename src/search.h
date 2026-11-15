@@ -24,6 +24,7 @@ class Searcher {
 public:
     explicit Searcher(int hashMb = 64);
     void setHash(int mb);
+    void initLmr();          // rebuilds the reduction table from the tunable constants
     void clear();
     // Searches the position and returns the best move. Prints UCI info lines
     // unless quiet is set.

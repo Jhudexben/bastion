@@ -1,17 +1,22 @@
 // Bastion chess engine - alpha-beta search
 #include "search.h"
 #include "eval.h"
+#include "tune.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <iostream>
 
 Searcher::Searcher(int hashMb) {
-    for (int d = 0; d < 64; d++)
-        for (int m = 0; m < 64; m++)
-            lmr[d][m] = (d && m) ? int(0.75 + std::log(d) * std::log(m) / 2.25) : 0;
+    initLmr();
     setHash(hashMb);
     clear();
+}
+
+void Searcher::initLmr() {
+    for (int d = 0; d < 64; d++)
+        for (int m = 0; m < 64; m++)
+            lmr[d][m] = (d && m) ? int(TV(T_LMR_BASE) / 100.0 + std::log(d) * std::log(m) / (TV(T_LMR_DIV) / 100.0)) : 0;
 }
 
 void Searcher::setHash(int mb) {
@@ -194,7 +199,7 @@ int Searcher::qsearch(const Position& pos, int alpha, int beta, int ply) {
         Move m = pickMove(ml, i);
         if (!inCheck && isCapture(m) && !isPromo(m)) {
             int victim = moveFlag(m) == EP_CAPTURE ? PAWN : pieceType(pos.board[moveTo(m)]);
-            if (stand + PieceValue[victim] + 200 < alpha) continue;   // delta pruning
+            if (stand + PieceValue[victim] + TV(T_QS_DELTA) < alpha) continue;   // delta pruning
             if (!see(pos, m, 0)) continue;                             // losing capture
         }
         Position c(pos, Position::LazyTag{});
@@ -275,7 +280,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     // this much before, so adjust the evaluation the pruning decisions rely on.
     const int rawEval = staticEval;
     const int pIdx = pawnIndex(pos);
-    if (!inCheck) staticEval += corrHist[pos.stm][pIdx] / 256;
+    if (!inCheck) staticEval += corrHist[pos.stm][pIdx] / TV(T_CORR_DIV);
 #endif
 #ifdef IDEA_S2
     const int tIdx = inCheck ? 0 : threatIndex(pos);
@@ -290,7 +295,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
 
     if (!pvNode && !inCheck && std::abs(beta) < MATE_BOUND) {
         // Reverse futility pruning
-        if (depth <= 7 && staticEval - 75 * (depth - improving) >= beta) return staticEval;
+        if (depth <= 7 && staticEval - TV(T_RFP) * (depth - improving) >= beta) return staticEval;
         // Null move pruning
         if (nullOk && depth >= 3 && staticEval >= beta && pos.hasNonPawn(pos.stm)) {
             Position c(pos, Position::LazyTag{});
@@ -338,10 +343,10 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
                 // Late move pruning: skip late quiet moves at shallow depth
                 if (!pvNode && depth <= 5 && legal > (3 + depth * depth) / (2 - improving)) continue;
                 // Futility pruning: a quiet move is unlikely to lift a hopeless eval
-                if (!pvNode && depth <= 6 && staticEval + 90 + 80 * depth <= alpha) continue;
+                if (!pvNode && depth <= 6 && staticEval + TV(T_FUT_BASE) + TV(T_FUT_MUL) * depth <= alpha) continue;
                 // SEE pruning: the moved piece would simply be lost
-                if (depth <= 7 && !see(pos, m, -60 * depth)) continue;
-            } else if (depth <= 6 && ml.scores[i] < 0 && !see(pos, m, -30 * depth * depth)) {
+                if (depth <= 7 && !see(pos, m, -TV(T_SEE_QUIET) * depth)) continue;
+            } else if (depth <= 6 && ml.scores[i] < 0 && !see(pos, m, -TV(T_SEE_CAP) * depth * depth)) {
                 continue;   // heavily losing capture
             }
         }
@@ -355,7 +360,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         // (every alternative fails well below it), search it one ply deeper.
         if (!root && depth >= 8 && m == ttMove && skip == MOVE_NONE && ttDepth >= depth - 3
             && (ttFlag == 1 || ttFlag == 2) && std::abs(ttScore) < MATE_BOUND && ply < 2 * rootDepth) {
-            int sBeta = ttScore - 2 * depth;
+            int sBeta = ttScore - TV(T_SE_MUL) * depth / 16;
             excluded[ply] = m;
             int s = search(pos, sBeta - 1, sBeta, (depth - 1) / 2, ply, false);
             excluded[ply] = MOVE_NONE;
@@ -394,7 +399,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
                     && std::abs(staticEval - evalStack[ply - 4]) <= 8) r++;
 #endif
 #ifdef EXP
-                r -= (history[pos.stm][moveFrom(m)][moveTo(m)] + contScore(ply, movedPiece, moveTo(m))) / 9000;
+                r -= (history[pos.stm][moveFrom(m)][moveTo(m)] + contScore(ply, movedPiece, moveTo(m))) / TV(T_HIST_DIV);
                 if (ttMove != MOVE_NONE && isCapture(ttMove)) r++;   // a capture is expected to be best here
 #else
                 r -= history[pos.stm][moveFrom(m)][moveTo(m)] / 6000;
@@ -540,7 +545,7 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
         rootDepth = d;
         stPiece[0] = stPiece[1] = -1;
 #endif
-        int alpha = -INF, beta = INF, delta = 25, score = 0;
+        int alpha = -INF, beta = INF, delta = TV(T_ASP), score = 0;
         if (d >= 5) { alpha = std::max(-INF, prev - delta); beta = std::min(INF, prev + delta); }
         while (true) {
             score = search(root, alpha, beta, d, 0, false);

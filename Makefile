@@ -1,6 +1,6 @@
 CXX ?= g++
 CXXFLAGS ?= -O3 -std=c++17 -march=native -DNDEBUG -DEXP -Wall -Wextra -pthread
-SRC = src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp
+SRC = src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp
 EXE ?= bastion
 
 NET ?= nets/bastion-n3.nnue

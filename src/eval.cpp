@@ -1,6 +1,7 @@
 // Bastion chess engine - simple tapered evaluation and the Sealed Regions test.
 // The hand-written evaluation is a placeholder until the NNUE network replaces it.
 #include "eval.h"
+#include "tune.h"
 #include <algorithm>
 
 const int PieceValue[7] = {100, 320, 330, 500, 900, 0, 0};
@@ -149,6 +150,7 @@ int evaluate(const Position& pos) {
         // Network score, then the same draw knowledge as the hand-written evaluation
         pos.ensureAcc();
         int s = NN::evaluate(pos.acc, pos.stm, popcount(pos.occ()));
+        if (TV(T_EVAL_SCALE) != 100) s = s * TV(T_EVAL_SCALE) / 100;
         s = s * drawScale(pos, s >= 0 ? pos.stm : pos.stm ^ 1) / 64;
         return s * (200 - std::min(pos.halfmove, 100)) / 200;
     }

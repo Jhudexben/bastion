@@ -1,6 +1,7 @@
 // Bastion chess engine - UCI front end
 #include "eval.h"
 #include "search.h"
+#include "tune.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -303,7 +304,11 @@ int main(int argc, char** argv) {
                       << "\noption name Hash type spin default 64 min 1 max 65536"
                       << "\noption name Threads type spin default 1 min 1 max 1"
                       << "\noption name Ponder type check default false"
-                      << "\noption name Contempt type spin default 0 min -200 max 200"
+                      << "\noption name Contempt type spin default 0 min -200 max 200";
+            for (int i = 0; i < T_COUNT; i++)
+                std::cout << "\noption name " << TUNE[i].name << " type spin default " << TUNE[i].def
+                          << " min " << TUNE[i].lo << " max " << TUNE[i].hi;
+            std::cout
                       << "\noption name EvalFile type string default <none>"
                       << "\nuciok" << std::endl;
         } else if (cmd == "isready") {
@@ -313,6 +318,8 @@ int main(int argc, char** argv) {
             ss >> tok >> name >> tok >> value;
             if (name == "Hash") { stopSearch(); searcher.setHash(std::max(1, std::stoi(value))); }
             else if (name == "Contempt") { stopSearch(); searcher.contempt = std::clamp(std::stoi(value), -200, 200); }
+            else if (!value.empty() && (std::isdigit((unsigned char)value[0]) || value[0] == '-')
+                     && (stopSearch(), setTunable(name.c_str(), std::stoi(value)))) searcher.initLmr();
             else if (name == "EvalFile") {
                 stopSearch();
                 std::string fen = pos.fen();

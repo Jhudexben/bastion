@@ -120,10 +120,17 @@ def main():
     else:
         tars = sorted(e for e in listing(BASE + LC0_DIR) if e.endswith(".tar"))
         # Spread the files across the whole run, newest first within the spread
+        # Files converted by earlier runs are left out, so every run adds new positions.
+        used = set()
+        skip = os.environ.get("SKIP_FILE", "")
+        if skip and os.path.exists(skip):
+            used = {line.split()[0] for line in open(skip) if line.strip()}
+        fresh = [t for t in tars if t not in used]
         want = int(os.environ.get("MAX_TARS", "1500"))
-        step = max(1, len(tars) // want)
-        sources = [BASE + LC0_DIR + t for t in tars[::-1][::step]]
-        print(f"{len(tars)} tar files in {LC0_DIR}; {len(sources)} selected (every {step})", flush=True)
+        step = max(1, len(fresh) // want)
+        sources = [BASE + LC0_DIR + t for t in fresh[::-1][::step]]
+        print(f"{len(tars)} tar files in {LC0_DIR}; {len(tars) - len(fresh)} already used; "
+              f"{len(sources)} selected (every {step})", flush=True)
 
     queue = mp.Queue()
     procs = [mp.Process(target=worker, args=(i + 1, sources[i::WORKERS], queue)) for i in range(WORKERS)]

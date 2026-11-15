@@ -11,7 +11,7 @@ TC=${TC:-10+0.1}
 cd "$ROOT"
 python3 -m pip -q install chess 2>&1 | tail -1
 make -j"$(nproc)" || { echo "BUILD FAILED"; exit 1; }
-SRC="src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp"
+SRC="src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp"
 FLAGS="-O3 -std=c++17 -march=native -DNDEBUG -DEXP -pthread"
 W=/tmp/it; mkdir -p "$W"
 cp bastion "$W/base"; cp bastion.nnue "$W/base.nnue"
