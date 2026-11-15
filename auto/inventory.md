@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-11-15 04:47 UTC
+# Kaggle inventory 2026-11-15 04:58 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,6 +9,8 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-13 08:09:24
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
+anietieben/bastion-20261115-0510-tune,bastion-20261115-0510-tune,Anietie Ben,2026-11-15 04:58:07.833000,0
+anietieben/bastion-20261115-0510-leela-convert,bastion-20261115-0510-leela-convert,Anietie Ben,2026-11-15 04:58:08.370000,0
 anietieben/bastion-20261115-0452-lichess,bastion-20261115-0452-lichess,Anietie Ben,2026-11-15 04:47:11.037000,0
 anietieben/bastion-20261115-0452-idea-test,bastion-20261115-0452-idea-test,Anietie Ben,2026-11-15 04:47:09.267000,0
 anietieben/bastion-20261115-0452-baseline,bastion-20261115-0452-baseline,Anietie Ben,2026-11-15 04:47:08.110000,0
