@@ -30,6 +30,7 @@ if [ "$SELF_N" = 0 ] && [ "$LEELA_N" = 0 ]; then echo "NO DATA: attach the data 
 
 FIRST=$(find "$IN" -name '*-*.bin' -size +1M 2>/dev/null | head -1)
 python3 tools/train_gpu.py --selftest ./bastion --data "$FIRST" || { echo "SELF-TEST FAILED: not training"; exit 1; }
+bash kaggle/push.sh "$OUT" "Progress: train $STAMP, data found and self-test passed" > /dev/null
 
 variants() {   # name: write the net at three output scales
     for S in 400 250 160; do
