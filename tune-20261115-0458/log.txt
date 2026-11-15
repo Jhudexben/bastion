@@ -4,3 +4,13 @@ bench nodes 180609 time 248 nps 728262
 | QsDelta | 200 | 198.3 | -0.1 |
 | QsDelta | 200 | 145.5 | -2.2 |
 | QsDelta | 200 | 141.7 | -2.3 |
+| QsDelta | 200 | 162.2 | -1.5 |
+To https://github.com/Jhudexben/bastion
+ ! [rejected]        results -> results (fetch first)
+error: failed to push some refs to 'https://github.com/Jhudexben/bastion'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+| QsDelta | 200 | 176.6 | -0.9 |
