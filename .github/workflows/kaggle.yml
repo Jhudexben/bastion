@@ -70,7 +70,7 @@ jobs:
             echo; echo "## Datasets"; kaggle datasets list --mine --csv || true;
             echo; echo "## Status of recent Bastion runs";
             for K in $(kaggle kernels list --mine --page-size 40 --csv 2>/dev/null | grep -o "^[^,]*/bastion-[^,]*" | head -15); do
-              echo "$K: $(kaggle kernels status "$K" 2>&1 | grep -oE 'status "[^"]*"|has status [A-Za-z.]*|running|complete|error|cancel[a-z]*|queued' | head -1)";
+              echo "$K: $(kaggle kernels status "$K" 2>&1 | tail -1 | sed 's/.*has status //; s/KernelWorkerStatus\.//; s/"//g')";
             done; } > /tmp/inv/inventory.md
           git fetch -q origin results
           git worktree add -q /tmp/results origin/results
