@@ -1,0 +1,19 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n3.nnue bastion.nnue
+version 6 flipped-input False: 120 positions, flipped batches detected 0, our pawns mean rank 2.29
+version 7 flipped-input False: 120 positions, flipped batches detected 0, our pawns mean rank 2.06
+version 6 flipped-input True: 120 positions, flipped batches detected 1, our pawns mean rank 1.86
+rejected: {'transformed': 1, 'deleted': 1, 'bad_value': 1, 'kept': 0}
+results (draw, loss): [1, 0] scores: [0, -439]
+ALL OK
+files already converted by earlier runs: 2134
+7336 tar files in test91/; 2134 already used; 1734 selected (every 3)
+progress: 1 min, 1 files, 284,635 positions kept (82% of read), 0.0 GB
+progress: 1 min, 2 files, 567,935 positions kept (82% of read), 0.0 GB
+progress: 1 min, 3 files, 832,275 positions kept (82% of read), 0.0 GB
+progress: 1 min, 4 files, 1,101,650 positions kept (82% of read), 0.0 GB
+progress: 11 min, 63 files, 16,216,918 positions kept (82% of read), 0.5 GB
+progress: 22 min, 103 files, 27,924,523 positions kept (82% of read), 0.8 GB
+progress: 32 min, 124 files, 35,677,465 positions kept (82% of read), 1.0 GB
+progress: 42 min, 155 files, 48,763,092 positions kept (82% of read), 1.4 GB
+progress: 52 min, 179 files, 59,950,981 positions kept (82% of read), 1.7 GB
