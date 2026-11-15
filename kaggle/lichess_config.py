@@ -61,7 +61,7 @@ c["modes"] = ["casual", "rated"]
 
 m = cfg["matchmaking"]
 m["allow_matchmaking"] = True          # challenge other bots when idle
-m["challenge_variant"] = "random" if len(VARIANTS) > 1 else VARIANTS[0]   # its own challenges use the same variants
+m["challenge_variant"] = os.environ.get("SEEK_VARIANT", "standard")   # its own challenges are standard chess; variants are accepted when others ask
 m["challenge_timeout"] = 1
 m["allow_during_games"] = True         # keep looking for opponents while games are running
 m["challenge_initial_time"] = [60, 120, 180, 300, 600]   # bullet, blitz and rapid

@@ -51,7 +51,11 @@ fi
 # finishes its games and exits, so a newer run can take over the account.
 GEN0=$(cat kaggle/control/lichess_generation 2>/dev/null)
 (
+    N=0
     while sleep 180; do
+        N=$((N + 1))
+        # Every half hour, save the log so the bot's activity can be read while it runs.
+        [ $((N % 10)) -eq 0 ] && bash "$ROOT/kaggle/push.sh" "$OUT" "Progress: lichess $STAMP" > /dev/null 2>&1
         git -C "$ROOT" fetch -q origin main 2>/dev/null || continue
         GEN=$(git -C "$ROOT" show origin/main:kaggle/control/lichess_generation 2>/dev/null)
         if [ -n "$GEN" ] && [ "$GEN" != "$GEN0" ]; then
