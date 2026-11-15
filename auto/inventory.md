@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-11-15 16:03 UTC
+# Kaggle inventory 2026-11-15 16:05 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,7 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-20261115-1610-leela-convert,bastion-20261115-1610-leela-convert,Anietie Ben,2026-11-15 16:03:28.940000,0
+anietieben/bastion-20261115-1610-leela-convert,bastion-20261115-1610-leela-convert,Anietie Ben,2026-11-15 16:03:30.673000,0
 anietieben/bastion-20261115-1555-train-leela2,bastion-20261115-1555-train-leela2,Anietie Ben,2026-11-15 15:49:01.397000,0
 anietieben/bastion-20261115-1545-idea-tm-all,bastion-20261115-1545-idea-tm-all,Anietie Ben,2026-11-15 15:42:52.547000,0
 anietieben/bastion-20261115-1308-train-leela2,bastion-20261115-1308-train-leela2,Anietie Ben,2026-11-15 15:47:28.073000,0
@@ -53,18 +53,18 @@ anietieben/bastion-keys,bastion-keys,320,2026-11-15 04:42:08.210000,0,0,0.25
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-20261115-1610-leela-convert: has status 
-anietieben/bastion-20261115-1555-train-leela2: has status 
-anietieben/bastion-20261115-1545-idea-tm-all: has status 
-anietieben/bastion-20261115-1308-train-leela2: has status 
-anietieben/bastion-20261115-1203-lichess: has status 
-anietieben/bastion-20261115-1145-train-leela2: has status 
-anietieben/bastion-20261115-1035-lichess: 
-anietieben/bastion-20261115-0905-lichess: has status 
-anietieben/bastion-20261115-0850-selfplay-pure: has status 
-anietieben/bastion-20261115-0538-lichess: has status 
-anietieben/bastion-20261115-0530-lichess: has status 
-anietieben/bastion-20261115-0510-tune: has status 
-anietieben/bastion-20261115-0510-leela-convert: has status 
-anietieben/bastion-20261115-0452-lichess: has status 
-anietieben/bastion-20261115-0452-idea-test: has status 
+anietieben/bastion-20261115-1610-leela-convert: RUNNING
+anietieben/bastion-20261115-1555-train-leela2: ERROR
+anietieben/bastion-20261115-1545-idea-tm-all: RUNNING
+anietieben/bastion-20261115-1308-train-leela2: ERROR
+anietieben/bastion-20261115-1203-lichess: RUNNING
+anietieben/bastion-20261115-1145-train-leela2: CANCEL_ACKNOWLEDGED
+anietieben/bastion-20261115-1035-lichess: To search for one, try 'kaggle search <query>'.
+anietieben/bastion-20261115-0905-lichess: COMPLETE
+anietieben/bastion-20261115-0850-selfplay-pure: RUNNING
+anietieben/bastion-20261115-0538-lichess: COMPLETE
+anietieben/bastion-20261115-0530-lichess: COMPLETE
+anietieben/bastion-20261115-0510-tune: COMPLETE
+anietieben/bastion-20261115-0510-leela-convert: RUNNING
+anietieben/bastion-20261115-0452-lichess: CANCEL_ACKNOWLEDGED
+anietieben/bastion-20261115-0452-idea-test: COMPLETE
