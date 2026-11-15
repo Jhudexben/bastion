@@ -26,8 +26,6 @@ jobs:
     timeout-minutes: 15
     env:
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       RUN_GH_TOKEN: ${{ secrets.RUN_GH_TOKEN }}
       LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
       REFRESH_KEYS: ${{ github.event.inputs.refresh_keys }}
@@ -38,7 +36,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -q kaggle
+      - run: pip install -q kaggle six
+      - name: Kaggle sign-in (whichever kind of token was saved)
+        env:
+          K_KEY: ${{ secrets.KAGGLE_KEY }}
+          K_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -n "$K_TOKEN" ]; then echo "KAGGLE_API_TOKEN=$K_TOKEN" >> "$GITHUB_ENV"; fi
+          if [ -n "$K_KEY" ]; then echo "KAGGLE_KEY=$K_KEY" >> "$GITHUB_ENV"; fi
+      - name: Check the Kaggle sign-in
+        run: kaggle kernels list --mine --page-size 5
       - name: Tokens for the runs
         run: python kaggle/auto/keys.py
       - name: Start requested runs

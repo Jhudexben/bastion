@@ -15,7 +15,9 @@ json.dump({"title": "bastion-keys", "id": f"{user}/bastion-keys", "licenses": [{
 exists = subprocess.run(["kaggle", "datasets", "status", f"{user}/bastion-keys"], capture_output=True, text=True)
 if exists.returncode != 0 or "ready" not in exists.stdout.lower():
     r = subprocess.run(["kaggle", "datasets", "create", "-p", d], capture_output=True, text=True)
-    print("keys dataset created:", r.returncode == 0, r.stdout.strip()[-120:].replace(tokens["GITHUB_TOKEN"], "***"))
+    print("keys dataset created:", r.returncode == 0, (r.stdout + r.stderr).strip()[-300:].replace(tokens["GITHUB_TOKEN"], "***"))
+    if r.returncode != 0:
+        sys.exit(1)
     time.sleep(60)      # give Kaggle time to make it attachable
 elif os.environ.get("REFRESH_KEYS") == "1":
     r = subprocess.run(["kaggle", "datasets", "version", "-p", d, "-m", "update"], capture_output=True, text=True)
