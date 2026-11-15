@@ -1,0 +1,8 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n3.nnue bastion.nnue
+tests: TM ALL; 18000 seconds each at 10+0.1
+=== TM
+A vs B: +55 =164 -21  score 57.1% over 240 games
+Elo difference: +50  (95% interval +25 to +74)
+SPRT [0.0, 10.0]: LLR +2.96 (accept above +2.94, reject below -2.94)
+SPRT verdict: ACCEPTED
