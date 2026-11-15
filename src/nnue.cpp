@@ -14,37 +14,62 @@ bool loaded = false;
 int hidden = 0;
 
 int buckets = 1;
+int inBuckets = 1;
 
-static int16_t W1[768][MAX_HIDDEN];
-static int16_t B1[MAX_HIDDEN];
-static int16_t W2[MAX_BUCKETS][2 * MAX_HIDDEN];
+static int16_t W1[MAX_IN_BUCKETS * 768][MAX_HIDDEN];
+alignas(32) static int16_t B1[MAX_HIDDEN];
+alignas(32) static int16_t W2[MAX_BUCKETS][2 * MAX_HIDDEN];
 static int32_t B2[MAX_BUCKETS];
 static int32_t outScale = 400;
+struct CacheEntry {
+    alignas(32) int16_t acc[MAX_HIDDEN];
+    uint64_t pieces[12];
+    bool valid;
+};
+static CacheEntry cache[2][2 * MAX_IN_BUCKETS];
 
 constexpr int QA = 255, QB = 64;
 
-// Two file formats:
-//   "BSTN": int32 hidden, then W1, B1, W2, B2 for a single output (scale 400).
-//   "BST2": int32 hidden, int32 buckets, int32 scale, then W1, B1, W2 per bucket, B2 per bucket.
+// King bucket for a king on files a-d (after mirroring), by square:
+//   rank 1: a, b, c, d each their own bucket (0-3); rank 2: a-b -> 4, c-d -> 5;
+//   ranks 3-4 -> 6; ranks 5-8 -> 7.
+static int bucketOf(int ks) {
+    int f = ks & 7, r = ks >> 3;
+    if (r == 0) return f;
+    if (r == 1) return f < 2 ? 4 : 5;
+    return r < 4 ? 6 : 7;
+}
+
+// File formats:
+//   "BSTN": int32 hidden; W1, B1, W2, B2 for one output (scale 400).
+//   "BST2": int32 hidden, buckets, scale; W1, B1, W2 per bucket, B2 per bucket.
+//   "BST3": int32 hidden, buckets, scale, input buckets; then as BST2 with IB x 768 rows of W1.
 bool loadMemory(const unsigned char* d, size_t size) {
-    int32_t h = 0, nb = 1, sc = 400;
+    int32_t h = 0, nb = 1, sc = 400, ib = 1;
     size_t head = 8;
     if (size < 16) return false;
-    if (std::memcmp(d, "BST2", 4) == 0) {
+    if (std::memcmp(d, "BST3", 4) == 0) {
+        if (size < 20) return false;
+        std::memcpy(&h, d + 4, 4); std::memcpy(&nb, d + 8, 4); std::memcpy(&sc, d + 12, 4); std::memcpy(&ib, d + 16, 4);
+        head = 20;
+    } else if (std::memcmp(d, "BST2", 4) == 0) {
         std::memcpy(&h, d + 4, 4); std::memcpy(&nb, d + 8, 4); std::memcpy(&sc, d + 12, 4);
         head = 16;
     } else if (std::memcmp(d, "BSTN", 4) == 0) {
         std::memcpy(&h, d + 4, 4);
     } else return false;
-    if (h <= 0 || h > MAX_HIDDEN || nb <= 0 || nb > MAX_BUCKETS || sc <= 0 || sc > 4000) return false;
-    size_t need = head + size_t(768) * h * 2 + size_t(h) * 2 + size_t(nb) * h * 4 + size_t(nb) * 4;
+    if (h <= 0 || h > MAX_HIDDEN || h % 16 || nb <= 0 || nb > MAX_BUCKETS || sc <= 0 || sc > 4000
+        || (ib != 1 && ib != 8)) return false;
+    size_t rows = size_t(768) * ib;
+    size_t need = head + rows * h * 2 + size_t(h) * 2 + size_t(nb) * h * 4 + size_t(nb) * 4;
     if (size < need) return false;
     const unsigned char* p = d + head;
-    for (int i = 0; i < 768; i++) { std::memcpy(W1[i], p, size_t(h) * 2); p += size_t(h) * 2; }
+    for (size_t i = 0; i < rows; i++) { std::memcpy(W1[i], p, size_t(h) * 2); p += size_t(h) * 2; }
     std::memcpy(B1, p, size_t(h) * 2); p += size_t(h) * 2;
     for (int k = 0; k < nb; k++) { std::memcpy(W2[k], p, size_t(h) * 4); p += size_t(h) * 4; }
     std::memcpy(B2, p, size_t(nb) * 4);
-    hidden = h; buckets = nb; outScale = sc;
+    hidden = h; buckets = nb; outScale = sc; inBuckets = ib;
+    std::memset(cache, 0, sizeof(cache));   // cached totals belong to the previous network
     loaded = true;
     return true;
 }
@@ -60,44 +85,68 @@ bool load(const std::string& path) {
     return loadMemory(buf.data(), buf.size());
 }
 
-void reset(Accumulator& acc) {
-    std::memcpy(acc.v[0], B1, sizeof(int16_t) * hidden);
-    std::memcpy(acc.v[1], B1, sizeof(int16_t) * hidden);
+// Point of view: White sees the board as it is; Black sees it flipped top to bottom with the
+// colours swapped. With input buckets the view is also mirrored so its own king is on files a-d.
+int viewKey(int view, int kingSq) {
+    if (inBuckets == 1) return 0;
+    int ks = view == 0 ? kingSq : (kingSq ^ 56);
+    int mirror = (ks & 7) >= 4;
+    if (mirror) ks ^= 7;
+    return bucketOf(ks) * 2 + mirror;
 }
 
-// Feature index of a piece on a square, seen from White's and from Black's side
-static inline int featW(int piece, int sq) { return piece * 64 + sq; }
-static inline int featB(int piece, int sq) { return ((piece + 6) % 12) * 64 + (sq ^ 56); }
-
-void add(Accumulator& acc, int piece, int sq) {
-    const int16_t* w = W1[featW(piece, sq)];
-    const int16_t* b = W1[featB(piece, sq)];
-    for (int i = 0; i < hidden; i++) { acc.v[0][i] += w[i]; acc.v[1][i] += b[i]; }
+static inline int feature(int view, int key, int piece, int sq) {
+    int p = view == 0 ? piece : (piece + 6) % 12;
+    int s = view == 0 ? sq : (sq ^ 56);
+    if (inBuckets == 1) return p * 64 + s;
+    if (key & 1) s ^= 7;
+    return (key >> 1) * 768 + p * 64 + s;
 }
 
-void sub(Accumulator& acc, int piece, int sq) {
-    const int16_t* w = W1[featW(piece, sq)];
-    const int16_t* b = W1[featB(piece, sq)];
-    for (int i = 0; i < hidden; i++) { acc.v[0][i] -= w[i]; acc.v[1][i] -= b[i]; }
+// Rebuilding a view from scratch costs one row per piece. Instead, keep for every view and king
+// bucket the totals of the last position seen there, with its pieces, and only apply the
+// difference (an "accumulator cache"). The result is identical; only the cost changes.
+
+
+static inline void addRow(int16_t* out, const int16_t* w) { for (int i = 0; i < hidden; i++) out[i] += w[i]; }
+static inline void subRow(int16_t* out, const int16_t* w) { for (int i = 0; i < hidden; i++) out[i] -= w[i]; }
+
+void refresh(Accumulator& acc, int view, const uint8_t board[64], int kingSq) {
+    int key = viewKey(view, kingSq);
+    CacheEntry& e = cache[view][key];
+    uint64_t cur[12] = {};
+    for (int sq = 0; sq < 64; sq++)
+        if (board[sq] < 12) cur[board[sq]] |= 1ULL << sq;
+    if (!e.valid) {
+        std::memcpy(e.acc, B1, sizeof(int16_t) * hidden);
+        std::memset(e.pieces, 0, sizeof(e.pieces));
+        e.valid = true;
+    }
+    for (int p = 0; p < 12; p++) {
+        for (uint64_t b = cur[p] & ~e.pieces[p]; b; b &= b - 1)
+            addRow(e.acc, W1[feature(view, key, p, __builtin_ctzll(b))]);
+        for (uint64_t b = e.pieces[p] & ~cur[p]; b; b &= b - 1)
+            subRow(e.acc, W1[feature(view, key, p, __builtin_ctzll(b))]);
+        e.pieces[p] = cur[p];
+    }
+    std::memcpy(acc.v[view], e.acc, sizeof(int16_t) * hidden);
 }
 
 static const int16_t ZERO_ROW[MAX_HIDDEN] = {};
 
-void apply(Accumulator& dst, const Accumulator& src, const int adds[2], const int subs[2]) {
-    for (int view = 0; view < 2; view++) {
-        const int16_t* row[4];
-        for (int j = 0; j < 4; j++) {
-            int code = j < 2 ? adds[j] : subs[j - 2];
-            if (code < 0) { row[j] = ZERO_ROW; continue; }
-            int piece = code >> 6, sq = code & 63;
-            row[j] = W1[view == 0 ? featW(piece, sq) : featB(piece, sq)];
-        }
-        const int16_t* in = src.v[view];
-        int16_t* out = dst.v[view];
-        const int16_t *a0 = row[0], *a1 = row[1], *s0 = row[2], *s1 = row[3];
-        for (int i = 0; i < hidden; i++)
-            out[i] = int16_t(in[i] + a0[i] + a1[i] - s0[i] - s1[i]);
+void apply(Accumulator& dst, const Accumulator& src, int view, int kingSq,
+           const int adds[2], const int subs[2]) {
+    int key = viewKey(view, kingSq);
+    const int16_t* row[4];
+    for (int j = 0; j < 4; j++) {
+        int code = j < 2 ? adds[j] : subs[j - 2];
+        row[j] = code < 0 ? ZERO_ROW : W1[feature(view, key, code >> 6, code & 63)];
     }
+    const int16_t* in = src.v[view];
+    int16_t* out = dst.v[view];
+    const int16_t *a0 = row[0], *a1 = row[1], *s0 = row[2], *s1 = row[3];
+    for (int i = 0; i < hidden; i++)
+        out[i] = int16_t(in[i] + a0[i] + a1[i] - s0[i] - s1[i]);
 }
 
 int evaluate(const Accumulator& acc, int stm, int pieceCount) {
@@ -111,10 +160,17 @@ int evaluate(const Accumulator& acc, int stm, int pieceCount) {
 #ifdef __AVX2__
     // 16 neurons at a time. v is clamped to 0..255 and |w| <= 127, so v*w fits in 16 bits;
     // madd then forms (v*w)*v and adds neighbours into 32-bit lanes. With at most 512
-    // neurons per side each lane stays below 2^31. The result is identical to the plain loop.
+    // neurons per side each lane stays below 2^31, so for wider networks the 32-bit lanes are
+    // emptied into the 64-bit total every 512 neurons. The result is identical to the plain loop.
     const __m256i zero = _mm256_setzero_si256(), qa = _mm256_set1_epi16(QA);
     __m256i acc32 = _mm256_setzero_si256();
+    alignas(32) int32_t lanes[8];
     for (; i + 16 <= hidden; i += 16) {
+        if (i && (i & 511) == 0) {
+            _mm256_store_si256((__m256i*)lanes, acc32);
+            for (int k2 = 0; k2 < 8; k2++) sum += lanes[k2];
+            acc32 = _mm256_setzero_si256();
+        }
         __m256i a = _mm256_min_epi16(_mm256_max_epi16(_mm256_loadu_si256((const __m256i*)(us + i)), zero), qa);
         __m256i b = _mm256_min_epi16(_mm256_max_epi16(_mm256_loadu_si256((const __m256i*)(them + i)), zero), qa);
         __m256i wa = _mm256_loadu_si256((const __m256i*)(w + i));
@@ -122,7 +178,6 @@ int evaluate(const Accumulator& acc, int stm, int pieceCount) {
         acc32 = _mm256_add_epi32(acc32, _mm256_madd_epi16(_mm256_mullo_epi16(a, wa), a));
         acc32 = _mm256_add_epi32(acc32, _mm256_madd_epi16(_mm256_mullo_epi16(b, wb), b));
     }
-    alignas(32) int32_t lanes[8];
     _mm256_store_si256((__m256i*)lanes, acc32);
     for (int k2 = 0; k2 < 8; k2++) sum += lanes[k2];
 #endif

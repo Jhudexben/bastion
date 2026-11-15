@@ -1,7 +1,9 @@
 """GPU trainer for Bastion's evaluation network (PyTorch).
 
-Network: (768 -> H) x 2 -> B outputs, squared clipped ReLU, one accumulator per side's
+Network: (IB x 768 -> H) x 2 -> B outputs, squared clipped ReLU, one accumulator per side's
 point of view. The output used for a position depends on its piece count (output buckets).
+With IB = 8 input buckets, each side's features depend on where its own king stands, and the
+view is mirrored so that king is always on files a-d (same rules as src/nnue.cpp).
 
 Reads the 28-byte records written by "bastion datagen" and tools/lc0_convert.py straight
 from disk in large chunks, decodes them on the GPU, and never holds the whole data set in
@@ -25,7 +27,32 @@ import numpy as np
 
 REC = np.dtype([("occ", "<u8"), ("pcs", "u1", 16), ("score", "<i2"), ("result", "u1"), ("stm", "u1")])
 REC_SIZE = REC.itemsize          # 28 bytes
-PAD = 768                        # index of the all-zero padding feature
+IB = 1                           # input buckets (1 or 8); set with set_inputs()
+PAD = 768                        # index of the all-zero padding feature (IB * 768)
+
+
+def set_inputs(ib):
+    global IB, PAD
+    assert ib in (1, 8)
+    IB, PAD = ib, ib * 768
+
+
+# King bucket by square for a king on files a-d, as bucketOf() in src/nnue.cpp.
+KBUCKET = np.array([[f if r == 0 else (4 if f < 2 else 5) if r == 1 else 6 if r < 4 else 7
+                     for f in range(8)] for r in range(8)], dtype=np.int64).reshape(64)
+
+
+def np_view_index(piece, sq, ksq, view):
+    """Feature index for one view, given the square of that view's own king (numpy arrays)."""
+    p = piece if view == 0 else (piece + 6) % 12
+    s = sq if view == 0 else sq ^ 56
+    if IB == 1:
+        return p * 64 + s
+    k = ksq if view == 0 else ksq ^ 56
+    m = (k & 7) >= 4
+    s = np.where(m, s ^ 7, s)
+    k = np.where(m, k ^ 7, k)
+    return KBUCKET[k] * 768 + p * 64 + s
 QA, QB = 255, 64                 # quantisation factors of the two layers
 TARGET_SCALE = 400.0             # score / 400 through a sigmoid gives the expected result
 CLIP = 1.98                      # weight limit that keeps quantised values inside int16
@@ -44,11 +71,15 @@ def np_features(recs):
     nib = np.empty((n, 32), dtype=np.uint8)
     nib[:, 0::2] = recs["pcs"] & 15
     nib[:, 1::2] = recs["pcs"] >> 4
-    piece = nib[rec_i, pos].astype(np.int32)
-    iw = np.full((n, 32), PAD, dtype=np.int32)
-    ib = np.full((n, 32), PAD, dtype=np.int32)
-    iw[rec_i, pos] = piece * 64 + sq
-    ib[rec_i, pos] = ((piece + 6) % 12) * 64 + (sq ^ 56)
+    piece = nib[rec_i, pos].astype(np.int64)
+    sq = sq.astype(np.int64)
+    wk = np.full(n, 4, dtype=np.int64); bk = np.full(n, 60, dtype=np.int64)
+    wk[rec_i[piece == 5]] = sq[piece == 5]
+    bk[rec_i[piece == 11]] = sq[piece == 11]
+    iw = np.full((n, 32), PAD, dtype=np.int64)
+    ib = np.full((n, 32), PAD, dtype=np.int64)
+    iw[rec_i, pos] = np_view_index(piece, sq, wk[rec_i], 0)
+    ib[rec_i, pos] = np_view_index(piece, sq, bk[rec_i], 1)
     stm = recs["stm"].astype(bool)[:, None]
     return np.where(stm, ib, iw), np.where(stm, iw, ib), counts
 
@@ -60,7 +91,7 @@ def bucket_of(counts, buckets):
 
 
 def quantise(w1, b1, w2, b2):
-    """Float weights -> the integers the engine uses. w1 (769 or 768, H), w2 (B, 2H), b2 (B)."""
+    """Float weights -> the integers the engine uses. w1 (PAD or PAD + 1 rows, H), w2 (B, 2H), b2 (B)."""
     return (np.round(w1[:PAD] * QA).astype("<i2"), np.round(b1 * QA).astype("<i2"),
             np.round(w2 * QB).astype("<i2"), np.round(b2 * QA * QB).astype("<i4"))
 
@@ -68,7 +99,10 @@ def quantise(w1, b1, w2, b2):
 def export_net(path, w1, b1, w2, b2, scale=400):
     q1, qb1, q2, qb2 = quantise(w1, b1, w2, b2)
     with open(path, "wb") as f:
-        f.write(b"BST2" + struct.pack("<iii", q1.shape[1], q2.shape[0], int(scale)))
+        if IB == 1:
+            f.write(b"BST2" + struct.pack("<iii", q1.shape[1], q2.shape[0], int(scale)))
+        else:
+            f.write(b"BST3" + struct.pack("<iiii", q1.shape[1], q2.shape[0], int(scale), IB))
         f.write(q1.tobytes()); f.write(qb1.tobytes()); f.write(q2.tobytes()); f.write(qb2.tobytes())
 
 
@@ -165,8 +199,21 @@ def decode(torch, raw, buckets):
     sq = torch.arange(64, device=dev)[None, :]
     occupied = bits.bool()
     pad = torch.full_like(piece, PAD)
-    fw = torch.where(occupied, piece * 64 + sq, pad)
-    fb = torch.where(occupied, ((piece + 6) % 12) * 64 + (sq ^ 56), pad)
+    if IB == 1:
+        fw = torch.where(occupied, piece * 64 + sq, pad)
+        fb = torch.where(occupied, ((piece + 6) % 12) * 64 + (sq ^ 56), pad)
+    else:
+        kb = torch.tensor(KBUCKET, device=dev)
+        def ksq(code):                                                 # king square, 4 / 60 if none
+            m = occupied & (piece == code)
+            return torch.where(m.any(dim=1), m.long().argmax(dim=1), torch.full_like(count, 4 if code == 5 else 60))
+        def view(p, s, k):                                             # k: (N,) own king square, in view
+            mir = ((k & 7) >= 4)[:, None]
+            s = torch.where(mir, s ^ 7, s)
+            k = torch.where(mir[:, 0], k ^ 7, k)
+            return kb[k][:, None] * 768 + p * 64 + s
+        fw = torch.where(occupied, view(piece, sq.expand_as(piece), ksq(5)), pad)
+        fb = torch.where(occupied, view((piece + 6) % 12, (sq ^ 56).expand_as(piece), ksq(11) ^ 56), pad)
     score = r[:, 24] | (r[:, 25] << 8)
     score = torch.where(score >= 32768, score - 65536, score).float()  # signed 16-bit, little endian
     result = r[:, 26].float()
@@ -181,7 +228,8 @@ def decode(torch, raw, buckets):
 
 
 def mirror(torch, idx):
-    """Flips the board left to right (valid because the network ignores castling rights)."""
+    """Flips the board left to right (valid because the network ignores castling rights).
+    Only used with one input bucket: with king buckets the view is already mirrored."""
     flipped = (idx & ~7) | (7 - (idx & 7))
     return torch.where(idx == PAD, idx, flipped)
 
@@ -204,7 +252,7 @@ def to_numpy(P):
     return {k: v.detach().cpu().numpy().astype(np.float32) for k, v in P.items()}
 
 
-def selftest(torch, engine, files, device):
+def selftest(torch, engine, files, device, hidden=64):
     """Checks that this trainer and the engine agree, before any GPU time is spent."""
     recs = np.fromfile(files[0], dtype=REC, count=20000)
     raw = torch.from_numpy(recs.view(np.uint8).reshape(-1, REC_SIZE).copy()).to(device)
@@ -221,7 +269,7 @@ def selftest(torch, engine, files, device):
     print("selftest decode:", "ok" if same else "MISMATCH"); ok &= same
 
     # 2. exported network in the engine against the bit-exact reference, and against the float model
-    P = build(torch, 64, 8, device, seed=7)
+    P = build(torch, hidden, 8, device, seed=7)
     with torch.no_grad():
         P["b1"] += 0.3; P["b2"] += torch.linspace(-0.2, 0.2, 8, device=device)
     W = to_numpy(P)
@@ -241,6 +289,10 @@ def selftest(torch, engine, files, device):
           "ok" if close else "TOO LARGE"); ok &= close
 
     # 3. mirrored positions keep their piece counts and stay inside the feature range
+    if IB > 1:
+        rng = bool((xs <= PAD).all() and (xs >= 0).all() and (xn <= PAD).all())
+        print("selftest feature range:", "ok" if rng else "MISMATCH"); ok &= rng
+        return ok
     m = mirror(torch, xs)
     good = bool(((m == PAD) == (xs == PAD)).all() and (m <= PAD).all() and (m >= 0).all()
                 and torch.equal(mirror(torch, m), xs))
@@ -256,6 +308,7 @@ def main():
     ap.add_argument("--init", default="", help="checkpoint to start from (fine-tuning)")
     ap.add_argument("--hidden", type=int, default=512)
     ap.add_argument("--buckets", type=int, default=8)
+    ap.add_argument("--in-buckets", type=int, default=1, help="king buckets: 1 (none) or 8")
     ap.add_argument("--passes", type=float, default=3.0, help="how many times to go through the data")
     ap.add_argument("--batch", type=int, default=16384)
     ap.add_argument("--lr", type=float, default=0.001)
@@ -271,6 +324,10 @@ def main():
     args = ap.parse_args()
 
     import torch
+    set_inputs(args.in_buckets)
+    if args.init:   # a checkpoint decides its own input layout
+        rows = torch.load(args.init, map_location="cpu")["params"]["w1"].shape[0]
+        set_inputs((rows - 1) // 768)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     files = expand_files(args.data)
     if not files:
@@ -278,7 +335,7 @@ def main():
     print(f"device {device}, torch {torch.__version__}, {len(files)} data files", flush=True)
 
     if args.selftest:
-        sys.exit(0 if selftest(torch, args.selftest, files, device) else 1)
+        sys.exit(0 if selftest(torch, args.selftest, files, device, args.hidden) else 1)
 
     if args.export_only:
         ck = torch.load(args.init, map_location="cpu")
@@ -341,7 +398,7 @@ def main():
                 for gr in opt.param_groups:
                     gr["lr"] = lr
                 xs, xn, bucket, score, result = decode(torch, raw[perm[i:i + args.batch]], buckets)
-                if step & 1:
+                if step & 1 and IB == 1:
                     xs, xn = mirror(torch, xs), mirror(torch, xn)
                 out = forward(torch, P, xs, xn, bucket)
                 loss = ((torch.sigmoid(out) - target_of(torch, score, result, args.wdl)) ** 2).mean()

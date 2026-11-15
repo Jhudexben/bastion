@@ -1,5 +1,7 @@
 // Bastion chess engine - position, make move, move generation, perft
 #include "position.h"
+#include <cstring>
+#include <cstdio>
 #include <cstdlib>
 #include <algorithm>
 #include <sstream>
@@ -58,8 +60,8 @@ void Position::put(int piece, int sq) {
     colors[pieceColor(piece)] |= bit(sq);
     key ^= ZPiece[piece][sq];
     if (NN::loaded) {
-        if (accOk) NN::add(acc, piece, sq);
-        else changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 1};
+        if (accOk) { accOk = false; accParent = nullptr; nChanges = 0; }   // rebuilt when needed
+        else if (accParent) changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 1};
     }
 }
 
@@ -70,22 +72,45 @@ void Position::remove(int sq) {
     colors[pieceColor(piece)] &= ~bit(sq);
     key ^= ZPiece[piece][sq];
     if (NN::loaded) {
-        if (accOk) NN::sub(acc, piece, sq);
-        else changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 0};
+        if (accOk) { accOk = false; accParent = nullptr; nChanges = 0; }
+        else if (accParent) changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 0};
     }
 }
 
 void Position::ensureAcc() const {
     if (accOk) return;
+    const int kw = bb(WHITE, KING) ? kingSq(WHITE) : 4, kb = bb(BLACK, KING) ? kingSq(BLACK) : 60;
+    if (!accParent) {                       // no parent to update from: build both views
+        NN::refresh(acc, 0, board, kw);
+        NN::refresh(acc, 1, board, kb);
+        accOk = true;
+        return;
+    }
     accParent->ensureAcc();
+    const int pkw = accParent->bb(WHITE, KING) ? accParent->kingSq(WHITE) : 4;
+    const int pkb = accParent->bb(BLACK, KING) ? accParent->kingSq(BLACK) : 60;
     // A move adds at most two pieces and removes at most two (castling: two of each).
     int adds[2] = {-1, -1}, subs[2] = {-1, -1}, na = 0, ns = 0;
     for (int i = 0; i < nChanges; i++) {
         int code = changes[i].piece * 64 + changes[i].sq;
         if (changes[i].add) adds[na++] = code; else subs[ns++] = code;
     }
-    NN::apply(acc, accParent->acc, adds, subs);
+    // A view whose own king changed bucket (or side of the board) is rebuilt; the other is updated.
+    for (int v = 0; v < 2; v++) {
+        int k = v == 0 ? kw : kb, pk = v == 0 ? pkw : pkb;
+        if (NN::viewKey(v, k) != NN::viewKey(v, pk)) NN::refresh(acc, v, board, k);
+        else NN::apply(acc, accParent->acc, v, k, adds, subs);
+    }
     accOk = true;
+#ifdef ACC_CHECK
+    // Debug build only: the updated totals must equal totals built from scratch.
+    NN::Accumulator fresh;
+    NN::refresh(fresh, 0, board, kw); NN::refresh(fresh, 1, board, kb);
+    if (std::memcmp(fresh.v[0], acc.v[0], 2 * NN::hidden) || std::memcmp(fresh.v[1], acc.v[1], 2 * NN::hidden)) {
+        std::fprintf(stderr, "ACC_CHECK mismatch at %s\n", fen().c_str());
+        std::abort();
+    }
+#endif
 }
 
 bool Position::attacked(int sq, int by) const {
@@ -109,7 +134,7 @@ void Position::setFen(const std::string& fen) {
     for (auto& b : board) b = NO_PIECE;
     key = 0;
     accOk = true; accParent = nullptr; nChanges = 0;
-    if (NN::loaded) NN::reset(acc);
+    if (NN::loaded) accOk = false;   // views are built on first use
     std::istringstream ss(fen);
     std::string brd, side, cast, ep;
     halfmove = 0; fullmove = 1;

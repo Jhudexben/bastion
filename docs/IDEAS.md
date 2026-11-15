@@ -84,3 +84,8 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
 - 2026-11-15: SPSA, 2,872 rounds on 13 constants: tuned values scored exactly 50.0% over 828
   games against the defaults. Defaults kept; retune after the next network.
 - 2026-11-15: network scale 160 against 250: -12 over 532 games. 250 kept.
+- 2026-11-15: network format BST3 with 8 king buckets (horizontal mirroring) and width up to
+  1024; accumulator cache for king moves. Verified bit-exact against the trainer's integer
+  reference (widths 64 and 1024, worst-case weights) and with an ACC_CHECK debug build that
+  compares every incremental update with a full rebuild. Speed with random 1024 nets:
+  flat 1024 about -15 to -25%, king buckets 1024 about -30%, against the 512 net.

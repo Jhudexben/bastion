@@ -9,6 +9,9 @@ OUT=$1
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 HIDDEN=${HIDDEN:-512}
 BUCKETS=${BUCKETS:-8}
+IN_BUCKETS=${IN_BUCKETS:-1}      # 8 = king buckets
+TAG=${TAG:-}                     # added to network names, e.g. -kb1024
+SKIP_SELF=${SKIP_SELF:-0}
 SELF_HOURS=${SELF_HOURS:-1.5}
 LEELA_HOURS=${LEELA_HOURS:-4}
 TUNE_HOURS=${TUNE_HOURS:-0.75}
@@ -36,7 +39,7 @@ if [ "$LEELA_M" -lt "${MIN_LEELA_M:-0}" ] || [ "$SELF_M" -lt "${MIN_SELF_M:-0}" 
 fi
 
 FIRST=$(find "$IN" -name '*-*.bin' -size +1M 2>/dev/null | head -1)
-python3 tools/train_gpu.py --selftest ./bastion --data "$FIRST" || { echo "SELF-TEST FAILED: not training"; exit 1; }
+python3 tools/train_gpu.py --selftest ./bastion --data "$FIRST" --hidden "$HIDDEN" --in-buckets "$IN_BUCKETS" || { echo "SELF-TEST FAILED: not training"; exit 1; }
 bash kaggle/push.sh "$OUT" "Progress: train $STAMP, data found and self-test passed" > /dev/null
 
 variants() {   # name: write the net at three output scales
@@ -45,30 +48,30 @@ variants() {   # name: write the net at three output scales
     done
 }
 
-if [ "$SELF_N" != 0 ]; then
+if [ "$SELF_N" != 0 ] && [ "$SKIP_SELF" != 1 ]; then
     echo "=== self: self-play data only"
-    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" \
-        --passes 8 --max-seconds "$(secs "$SELF_HOURS")" --ckpt "$CK/self.pt" --out "$NETS/self-s400.nnue" \
+    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" \
+        --passes 8 --max-seconds "$(secs "$SELF_HOURS")" --ckpt "$CK/self$TAG.pt" --out "$NETS/self$TAG-s400.nnue" \
         && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, self done"
 fi
 if [ "$LEELA_N" != 0 ]; then
     echo "=== leela: Leela data only"
-    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" \
-        --passes 3 --max-seconds "$(secs "$LEELA_HOURS")" --ckpt "$CK/leela.pt" --out "$NETS/leela-s400.nnue" \
-        && variants leela && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, leela done"
+    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" \
+        --passes 3 --max-seconds "$(secs "$LEELA_HOURS")" --ckpt "$CK/leela$TAG.pt" --out "$NETS/leela$TAG-s400.nnue" \
+        && variants leela$TAG && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, leela done"
 fi
-if [ "$SELF_N" != 0 ] && [ -f "$CK/leela.pt" ]; then
+if [ "$SELF_N" != 0 ] && [ -f "$CK/leela$TAG.pt" ]; then
     echo "=== mix: leela network fine-tuned on self-play data"
-    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --init "$CK/leela.pt" \
+    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --init "$CK/leela$TAG.pt" \
         --passes 1 --lr 0.0002 --lr-end 0.00002 --max-seconds "$(secs "$TUNE_HOURS")" \
-        --ckpt "$CK/mix.pt" --out "$NETS/mix-s400.nnue" && variants mix
+        --ckpt "$CK/mix$TAG.pt" --out "$NETS/mix$TAG-s400.nnue" && variants mix$TAG
 fi
 
 cp "$NETS"/*.nnue /kaggle/working/nets/ 2>/dev/null
 {
     echo "# Training $STAMP"
     echo
-    echo "- hidden $HIDDEN, output buckets $BUCKETS"
+    echo "- hidden $HIDDEN, output buckets $BUCKETS, input buckets $IN_BUCKETS"
     echo "- networks written:"
     ls -1 "$NETS" | sed 's/^/  - /'
     echo
