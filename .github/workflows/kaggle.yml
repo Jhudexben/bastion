@@ -51,7 +51,9 @@ jobs:
       - name: Start requested runs
         run: |
           set -e
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.job }}" = "status" ]; then
+            echo "status check only"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             F="/tmp/manual-$(date -u +%m%d-%H%M)-${{ github.event.inputs.job }}.json"
             echo '{"job": "${{ github.event.inputs.job }}"}' > "$F"
             python kaggle/auto/push.py "$F"
@@ -65,7 +67,11 @@ jobs:
         run: |
           mkdir -p /tmp/inv
           { echo "# Kaggle inventory $(date -u +%F\ %H:%M) UTC"; echo; echo "## Notebooks"; kaggle kernels list --mine --page-size 100 --csv || true;
-            echo; echo "## Datasets"; kaggle datasets list --mine --csv || true; } > /tmp/inv/inventory.md
+            echo; echo "## Datasets"; kaggle datasets list --mine --csv || true;
+            echo; echo "## Status of recent Bastion runs";
+            for K in $(kaggle kernels list --mine --page-size 40 --csv 2>/dev/null | grep -o "^[^,]*/bastion-[^,]*" | head -15); do
+              echo "$K: $(kaggle kernels status "$K" 2>&1 | grep -oE 'status "[^"]*"|has status [A-Za-z.]*|running|complete|error|cancel[a-z]*|queued' | head -1)";
+            done; } > /tmp/inv/inventory.md
           git fetch -q origin results
           git worktree add -q /tmp/results origin/results
           mkdir -p /tmp/results/auto && cp /tmp/inv/inventory.md /tmp/results/auto/inventory.md

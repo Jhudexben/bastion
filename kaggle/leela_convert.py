@@ -138,8 +138,20 @@ def main():
         p.start()
     done, used, total_read, total_kept, errors, last_print, last_push = 0, [], 0, 0, 0, time.time(), time.time()
     with open(os.path.join(OUT, "tars.txt"), "w") as log:
+        # A worker can hang on a stalled download. The main loop therefore never waits more
+        # than a minute at a time, and gives up on stragglers 20 minutes after the time limit
+        # or the size cap is reached, so the run always ends and Kaggle keeps its output.
+        give_up = None
         while done < WORKERS:
-            item = queue.get()
+            if give_up is None and (time.time() - START > HOURS * 3600 or out_size() >= CAP):
+                give_up = time.time() + 1200
+            if give_up is not None and time.time() > give_up:
+                print("stopping: workers still busy 20 minutes after the limit; ending without them", flush=True)
+                break
+            try:
+                item = queue.get(timeout=60)
+            except Exception:
+                continue
             if item is None:
                 done += 1
                 continue
@@ -165,7 +177,9 @@ def main():
                                 f"Progress: leela_convert {STAMP}, {total_kept} positions"])
                 last_push = time.time()
     for p in procs:
-        p.join()
+        p.join(timeout=30)
+        if p.is_alive():
+            p.terminate()
 
     hours = (time.time() - START) / 3600
     lines = [f"# Leela conversion {STAMP}", "",
