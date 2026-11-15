@@ -25,6 +25,28 @@ echo "account upgrade: $(curl -s -X POST -H "Authorization: Bearer $LICHESS_TOKE
 
 mkdir -p "$OUT/pgn"
 ENGINE_DIR="$ROOT" PGN_DIR="$OUT/pgn" python3 kaggle/lichess_config.py "$BOT/config.yml.default" /tmp/lichess-config.yml || exit 1
+# QUIET_HOURS: for that long the bot sends no challenges (it still accepts them). This lets a
+# Lichess rate limit on challenges clear. Afterwards it reconnects with matchmaking on.
+QUIET_HOURS=${QUIET_HOURS:-0}
+if [ "$QUIET_HOURS" != "0" ]; then
+    MATCH=0 ENGINE_DIR="$ROOT" PGN_DIR="$OUT/pgn" python3 kaggle/lichess_config.py "$BOT/config.yml.default" /tmp/lichess-quiet.yml || exit 1
+fi
+
+# Withdraw any challenge an earlier run left waiting.
+python3 - <<'PY'
+import json, os, urllib.request
+tok = os.environ["LICHESS_TOKEN"]
+def call(url, method="GET"):
+    req = urllib.request.Request(url, method=method, headers={"Authorization": "Bearer " + tok})
+    return urllib.request.urlopen(req, timeout=20).read()
+try:
+    out = json.loads(call("https://lichess.org/api/challenge")).get("out", [])
+    for c in out:
+        call("https://lichess.org/api/challenge/%s/cancel" % c["id"], "POST")
+    print("leftover outgoing challenges withdrawn:", len(out))
+except Exception as e:
+    print("could not check leftover challenges:", type(e).__name__)
+PY
 
 # Tournament mode. TOURNAMENT = arena id or link, SWISS = swiss id or link.
 # Optional: TEAM (team id, for team battles and team-only events), TPASSWORD (entry code).
@@ -49,6 +71,7 @@ fi
 
 # Remote stop: when kaggle/control/lichess_generation changes in the repository, this bot
 # finishes its games and exits, so a newer run can take over the account.
+rm -f /tmp/bastion_stop
 GEN0=$(cat kaggle/control/lichess_generation 2>/dev/null)
 (
     N=0
@@ -60,6 +83,7 @@ GEN0=$(cat kaggle/control/lichess_generation 2>/dev/null)
         GEN=$(git -C "$ROOT" show origin/main:kaggle/control/lichess_generation 2>/dev/null)
         if [ -n "$GEN" ] && [ "$GEN" != "$GEN0" ]; then
             echo "a newer bot run was requested: stopping this one"
+            touch /tmp/bastion_stop
             pkill -INT -f lichess-bot.py; sleep 240; pkill -KILL -f lichess-bot.py
             break
         fi
@@ -70,7 +94,14 @@ WATCHER=$!
 cd "$BOT"
 # Lichess sometimes refuses a connection made straight after another one ended. If the bot
 # stops within three minutes, wait and try again, up to six times.
+if [ "$QUIET_HOURS" != "0" ]; then
+    echo "quiet phase: $QUIET_HOURS hours without sending challenges"
+    timeout -s INT -k 10m "${QUIET_HOURS}h" python3 -u lichess-bot.py --config /tmp/lichess-quiet.yml 2>&1 | grep --line-buffered -v -i "bearer"
+    HOURS=$(python3 -c "print(max(0.5, $HOURS - $QUIET_HOURS))")
+    [ -f /tmp/bastion_stop ] || { echo "quiet phase over: matchmaking on for the remaining $HOURS hours"; sleep 90; }
+fi
 for TRY in 1 2 3 4 5 6; do
+    [ -f /tmp/bastion_stop ] && break
     T0=$(date +%s)
     timeout -s INT -k 20m "${HOURS}h" python3 -u lichess-bot.py --config /tmp/lichess-config.yml 2>&1 | grep --line-buffered -v -i "bearer"
     [ $(( $(date +%s) - T0 )) -gt 180 ] && break
@@ -83,4 +114,4 @@ kill "$WATCHER" 2>/dev/null
 
 curl -s -H "Authorization: Bearer $LICHESS_TOKEN" https://lichess.org/api/account > /tmp/account.json
 python3 kaggle/lichess_summary.py /tmp/account.json "$OUT/pgn" | tee "$OUT/summary.md"
-rm -f /tmp/lichess-config.yml /tmp/account.json
+rm -f /tmp/lichess-config.yml /tmp/lichess-quiet.yml /tmp/account.json

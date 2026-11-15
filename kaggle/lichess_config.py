@@ -71,6 +71,10 @@ m["challenge_mode"] = "rated"
 m["opponent_rating_difference"] = 300
 m["rating_preference"] = "high"        # prefer the stronger opponents within that range
 
+if os.environ.get("MATCH", "1") != "1":
+    m["allow_matchmaking"] = False     # quiet phase: accept games, send no challenges
+    print("matchmaking: off (accepting challenges only)")
+
 if os.environ.get("TOURNAMENT") or os.environ.get("SWISS"):
     # Tournament mode: play only the games the tournament pairs, one at a time, at full strength.
     m["allow_matchmaking"] = False
