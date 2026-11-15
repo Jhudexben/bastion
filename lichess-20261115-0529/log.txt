@@ -1,0 +1,78 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -Wall -Wextra -pthread -DTM_NEW src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n3.nnue bastion.nnue
+time management: new
+info string network loaded, hidden size 512
+bench nodes 180609 time 259 nps 697332
+bigframes 2.51.0 requires rich<14,>=12.4.4, but you have rich 15.0.0 which is incompatible.
+colour patch: applied (challenges now ask for a random colour)
+account upgrade: {"error":"You already have games played. Make a new account."}
+opening book: chessdb (first moves only)
+config written (token not shown)
+[11/15/26 05:29:37] INFO                                     lichess_bot.py:1306
+                                 .   _/|                                        
+                                 .  // o\                                       
+                                 .  || ._)  lichess-bot                         
+                             2026.11.12.1 on Linux 6.18.55+                     
+                                 .  //__\                                       
+                                 .  )___(   Play on Lichess                     
+                             with a bot                                         
+                                                                                
+                    WARNING  A bot is only allowed to play 100      config.py:76
+                             games per day against other bots.                  
+                             Please check your config file to make              
+                             sure your bot won't use up all its                 
+                             allotted games quickly.                            
+                    INFO     Checking engine configuration   lichess_bot.py:1312
+                             ...                                                
+[11/15/26 05:29:39] INFO     Engine configuration OK         lichess_bot.py:1315
+[11/15/26 05:29:42] ERROR    Quitting lichess-bot due to an  lichess_bot.py:1387
+                             error:                                             
+                             Traceback (most recent call                        
+                             last):                                             
+                               File                                             
+                             "/tmp/lichess-bot/lib/lichess_b                    
+                             ot.py", line 1378, in                              
+                             start_program                                      
+                                 start_lichess_bot()                            
+                                 ~~~~~~~~~~~~~~~~~^^                            
+                               File                                             
+                             "/tmp/lichess-bot/lib/lichess_b                    
+                             ot.py", line 1320, in                              
+                             start_lichess_bot                                  
+                                 li =                                           
+                             lichess.Lichess(CONFIG.token,                      
+                             CONFIG.url, __version__,                           
+                             logging_level, max_retries)                        
+                               File                                             
+                             "/tmp/lichess-bot/lib/lichess.p                    
+                             y", line 155, in __init__                          
+                                 raise RuntimeError("There                      
+                             was an error in retrieving                         
+                             information about the bot's                        
+                             token. "                                           
+                                                    "Please                     
+                             check that it was copied                           
+                             correctly into your                                
+                             configuration file "                               
+                                                    "and try                    
+                             again.")                                           
+                             RuntimeError: There was an                         
+                             error in retrieving information                    
+                             about the bot's token. Please                      
+                             check that it was copied                           
+                             correctly into your                                
+                             configuration file and try                         
+                             again.                                             
+# Lichess session: BastionEngine
+
+Profile: https://lichess.org/@/BastionEngine
+
+| Speed | Rating | Games | Provisional |
+|---|---|---|---|
+| bullet | 2527 | 9 | yes |
+| blitz | 2533 | 87 | no |
+| rapid | 2887 | 14 | no |
+| classical | 3000 | 0 | yes |
+
+This session: 0 wins, 0 draws, 0 losses (0 games)
+job exit status: 0
