@@ -1,15 +1,16 @@
-# Kaggle inventory 2026-11-15 05:35 UTC
+# Kaggle inventory 2026-11-15 08:46 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
 anietieben/untitled12-1,Untitled12 (1),Anietie Ben,2025-06-30 15:06:44.730000,0
 anietieben/notebook43a4d28fad,notebook43a4d28fad,Anietie Ben,2026-11-14 11:51:33.107000,0
 anietieben/notebookc796b399e7,notebookc796b399e7,Anietie Ben,2026-11-14 11:49:59.943000,0
-anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-13 08:09:24.223000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
+anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44.227000,0
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
-anietieben/bastion-20261115-0538-lichess,bastion-20261115-0538-lichess,Anietie Ben,2026-11-15 05:35:40.830000,0
+anietieben/bastion-20261115-0850-selfplay-pure,bastion-20261115-0850-selfplay-pure,Anietie Ben,2026-11-15 08:46:05.180000,0
+anietieben/bastion-20261115-0538-lichess,bastion-20261115-0538-lichess,Anietie Ben,2026-11-15 05:35:41.957000,0
 anietieben/bastion-20261115-0530-lichess,bastion-20261115-0530-lichess,Anietie Ben,2026-11-15 05:29:04.740000,0
 anietieben/bastion-20261115-0510-tune,bastion-20261115-0510-tune,Anietie Ben,2026-11-15 04:58:08.867000,0
 anietieben/bastion-20261115-0510-leela-convert,bastion-20261115-0510-leela-convert,Anietie Ben,2026-11-15 04:58:08.370000,0
@@ -39,5 +40,5 @@ anietieben/eurusd-1m-ask-bid,EURUSD_1M_ask_bid,33412465,2025-07-21 22:54:20.2200
 anietieben/nsa-isong-commentary,nsa_isong_commentary,22678527,2025-06-30 15:20:04.103000,0,0,0.0
 anietieben/checkpoint,Checkpoint,110353593,2025-06-03 14:54:45.263000,0,0,0.25
 anietieben/checkpoint3,checkpoint3,110809092,2025-06-04 13:22:14.367000,0,0,0.125
-anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 anietieben/bastion-keys,bastion-keys,320,2026-11-15 04:42:08.210000,0,0,0.25
+anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
