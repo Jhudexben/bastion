@@ -304,7 +304,8 @@ int main(int argc, char** argv) {
                       << "\noption name Hash type spin default 64 min 1 max 65536"
                       << "\noption name Threads type spin default 1 min 1 max 1"
                       << "\noption name Ponder type check default false"
-                      << "\noption name Contempt type spin default 0 min -200 max 200";
+                      << "\noption name Contempt type spin default 0 min -200 max 200"
+                      << "\noption name UCI_Chess960 type check default false";
             for (int i = 0; i < T_COUNT; i++)
                 std::cout << "\noption name " << TUNE[i].name << " type spin default " << TUNE[i].def
                           << " min " << TUNE[i].lo << " max " << TUNE[i].hi;
@@ -317,6 +318,7 @@ int main(int argc, char** argv) {
             std::string name, value, tok;
             ss >> tok >> name >> tok >> value;
             if (name == "Hash") { stopSearch(); searcher.setHash(std::max(1, std::stoi(value))); }
+            else if (name == "UCI_Chess960") { stopSearch(); Chess960 = (value == "true"); }
             else if (name == "Contempt") { stopSearch(); searcher.contempt = std::clamp(std::stoi(value), -200, 200); }
             else if (!value.empty() && (std::isdigit((unsigned char)value[0]) || value[0] == '-')
                      && (stopSearch(), setTunable(name.c_str(), std::stoi(value)))) searcher.initLmr();

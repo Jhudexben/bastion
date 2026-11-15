@@ -7,6 +7,24 @@ const char* START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 
 static U64 ZPiece[12][64], ZCastle[16], ZEp[8], ZSide;
 static int CastleMask[64];
 
+// Chess960 support. The castling rooks and kings may start on any file; the squares are the
+// same for a whole game, so they are kept here and set when a position is loaded.
+bool Chess960 = false;                       // true: castling is written as "king takes rook"
+static int CRook[4] = {7, 0, 63, 56};        // rook start squares: white king side, white queen side, black king side, black queen side
+static int CKing[2] = {4, 60};               // king start squares
+
+static void setCastleMasks() {
+    for (int i = 0; i < 64; i++) CastleMask[i] = 15;
+    CastleMask[CRook[0]] &= ~WK_CASTLE; CastleMask[CRook[1]] &= ~WQ_CASTLE;
+    CastleMask[CRook[2]] &= ~BK_CASTLE; CastleMask[CRook[3]] &= ~BQ_CASTLE;
+    CastleMask[CKing[0]] &= ~(WK_CASTLE | WQ_CASTLE);
+    CastleMask[CKing[1]] &= ~(BK_CASTLE | BQ_CASTLE);
+}
+static inline U64 rankSpan(int a, int b) {   // squares from a to b inclusive (same rank)
+    if (a > b) std::swap(a, b);
+    return ((bit(b) << 1) - 1) & ~(bit(a) - 1);
+}
+
 void initZobrist() {
     U64 s = 0x2545F4914F6CDD1DULL;
     auto next = [&]() { s ^= s >> 12; s ^= s << 25; s ^= s >> 27; return s * 2685821657736338717ULL; };
@@ -14,17 +32,15 @@ void initZobrist() {
     for (auto& k : ZCastle) k = next();
     for (auto& k : ZEp) k = next();
     ZSide = next();
-    for (int i = 0; i < 64; i++) CastleMask[i] = 15;
-    CastleMask[0] &= ~WQ_CASTLE;  CastleMask[7] &= ~WK_CASTLE;
-    CastleMask[4] &= ~(WK_CASTLE | WQ_CASTLE);
-    CastleMask[56] &= ~BQ_CASTLE; CastleMask[63] &= ~BK_CASTLE;
-    CastleMask[60] &= ~(BK_CASTLE | BQ_CASTLE);
+    setCastleMasks();
 }
 
 std::string moveToStr(Move m) {
     if (m == MOVE_NONE) return "0000";
     std::string s;
     int f = moveFrom(m), t = moveTo(m);
+    if (Chess960 && (moveFlag(m) == KING_CASTLE || moveFlag(m) == QUEEN_CASTLE))
+        t = CRook[(rankOf(f) == 0 ? 0 : 2) + (moveFlag(m) == QUEEN_CASTLE ? 1 : 0)];   // king takes rook
     s += char('a' + fileOf(f)); s += char('1' + rankOf(f));
     s += char('a' + fileOf(t)); s += char('1' + rankOf(t));
     if (isPromo(m)) s += "nbrq"[moveFlag(m) & 3];
@@ -105,13 +121,27 @@ void Position::setFen(const std::string& fen) {
         }
     }
     stm = side == "b" ? BLACK : WHITE;
+    // Castling rights. Accepts KQkq (the outermost rook on that side of the king) and
+    // file letters such as HAha (Chess960 positions), and records where those pieces stand.
     castling = 0;
     for (char c : cast) {
-        if (c == 'K') castling |= WK_CASTLE;
-        if (c == 'Q') castling |= WQ_CASTLE;
-        if (c == 'k') castling |= BK_CASTLE;
-        if (c == 'q') castling |= BQ_CASTLE;
+        if (c == '-') continue;
+        int col = (c >= 'a' && c <= 'z') ? BLACK : WHITE;
+        char u = char(c >= 'a' ? c - 32 : c);
+        U64 kings = bb(col, KING) & (col == WHITE ? 0xFFULL : 0xFFULL << 56);
+        if (!kings) continue;
+        int ks = lsb(kings), base = col == WHITE ? 0 : 56, kf = fileOf(ks), rf = -1;
+        U64 rooks = bb(col, ROOK);
+        if (u == 'K') { for (int x = 7; x > kf; x--) if (rooks & bit(base + x)) { rf = x; break; } }
+        else if (u == 'Q') { for (int x = 0; x < kf; x++) if (rooks & bit(base + x)) { rf = x; break; } }
+        else if (u >= 'A' && u <= 'H' && (rooks & bit(base + (u - 'A')))) rf = u - 'A';
+        if (rf < 0 || rf == kf) continue;
+        int idx = (col == WHITE ? 0 : 2) + (rf < kf ? 1 : 0);
+        CRook[idx] = base + rf;
+        CKing[col] = ks;
+        castling |= 1 << idx;
     }
+    setCastleMasks();
     epSq = NO_SQ;
     if (ep.size() == 2 && ep[0] >= 'a' && ep[0] <= 'h') {
         int s = makeSq(ep[0] - 'a', ep[1] - '1');
@@ -137,10 +167,15 @@ std::string Position::fen() const {
     }
     s += stm == WHITE ? " w " : " b ";
     std::string c;
-    if (castling & WK_CASTLE) c += 'K';
-    if (castling & WQ_CASTLE) c += 'Q';
-    if (castling & BK_CASTLE) c += 'k';
-    if (castling & BQ_CASTLE) c += 'q';
+    if (Chess960) {
+        for (int i = 0; i < 4; i++)
+            if (castling & (1 << i)) c += char((i < 2 ? 'A' : 'a') + fileOf(CRook[i]));
+    } else {
+        if (castling & WK_CASTLE) c += 'K';
+        if (castling & WQ_CASTLE) c += 'Q';
+        if (castling & BK_CASTLE) c += 'k';
+        if (castling & BQ_CASTLE) c += 'q';
+    }
     s += c.empty() ? "-" : c;
     s += ' ';
     if (epSq == NO_SQ) s += '-';
@@ -159,12 +194,22 @@ bool Position::makeMove(Move m) {
     key ^= ZCastle[castling];
     halfmove++;
 
-    if (fl == EP_CAPTURE) { remove(t + (us == WHITE ? -8 : 8)); halfmove = 0; }
-    else if (fl & CAPTURE) { remove(t); halfmove = 0; }
+    if (fl == KING_CASTLE || fl == QUEEN_CASTLE) {
+        // The king goes to the g or c file and the rook to the f or d file, wherever they
+        // started. Both are lifted first because their squares can overlap in Chess960.
+        int rs = CRook[(us == WHITE ? 0 : 2) + (fl == QUEEN_CASTLE ? 1 : 0)];
+        int rd = (us == WHITE ? 0 : 56) + (fl == KING_CASTLE ? 5 : 3);
+        int rk = board[rs];
+        remove(f); remove(rs);
+        put(pc, t); put(rk, rd);
+    } else {
+        if (fl == EP_CAPTURE) { remove(t + (us == WHITE ? -8 : 8)); halfmove = 0; }
+        else if (fl & CAPTURE) { remove(t); halfmove = 0; }
 
-    remove(f);
-    if (fl & PROMO) put(makePiece(us, KNIGHT + (fl & 3)), t);
-    else put(pc, t);
+        remove(f);
+        if (fl & PROMO) put(makePiece(us, KNIGHT + (fl & 3)), t);
+        else put(pc, t);
+    }
 
     if (pt == PAWN) {
         halfmove = 0;
@@ -173,8 +218,6 @@ bool Position::makeMove(Move m) {
             if (PawnAttacks[us][s] & bb(them, PAWN)) { epSq = s; key ^= ZEp[fileOf(s)]; }
         }
     }
-    if (fl == KING_CASTLE) { int rk = board[t + 1]; remove(t + 1); put(rk, t - 1); }
-    else if (fl == QUEEN_CASTLE) { int rk = board[t - 2]; remove(t - 2); put(rk, t + 1); }
 
     castling &= CastleMask[f] & CastleMask[t];
     key ^= ZCastle[castling];
@@ -246,22 +289,24 @@ void genMoves(const Position& pos, MoveList& ml, bool capturesOnly) {
             }
         }
     }
-    // Castling
+    // Castling (general form, which also covers Chess960). Every square the king and the rook
+    // pass over or land on must be empty apart from those two pieces, and the king may not
+    // start on, cross or land on an attacked square. A check uncovered by the rook leaving
+    // its square is caught by makeMove, which tests the final position.
     if (!capturesOnly) {
-        if (us == WHITE) {
-            if ((pos.castling & WK_CASTLE) && !(occ & 0x60ULL) &&
-                !pos.attacked(4, them) && !pos.attacked(5, them) && !pos.attacked(6, them))
-                ml.add(makeMove(4, 6, KING_CASTLE));
-            if ((pos.castling & WQ_CASTLE) && !(occ & 0x0EULL) &&
-                !pos.attacked(4, them) && !pos.attacked(3, them) && !pos.attacked(2, them))
-                ml.add(makeMove(4, 2, QUEEN_CASTLE));
-        } else {
-            if ((pos.castling & BK_CASTLE) && !(occ & (0x60ULL << 56)) &&
-                !pos.attacked(60, them) && !pos.attacked(61, them) && !pos.attacked(62, them))
-                ml.add(makeMove(60, 62, KING_CASTLE));
-            if ((pos.castling & BQ_CASTLE) && !(occ & (0x0EULL << 56)) &&
-                !pos.attacked(60, them) && !pos.attacked(59, them) && !pos.attacked(58, them))
-                ml.add(makeMove(60, 58, QUEEN_CASTLE));
+        for (int side = 0; side < 2; side++) {
+            int idx = (us == WHITE ? 0 : 2) + side;
+            if (!(pos.castling & (1 << idx))) continue;
+            int base = us == WHITE ? 0 : 56;
+            int ks = CKing[us], rs = CRook[idx];
+            int kd = base + (side == 0 ? 6 : 2), rd = base + (side == 0 ? 5 : 3);
+            if (pos.board[ks] != makePiece(us, KING) || pos.board[rs] != makePiece(us, ROOK)) continue;
+            U64 need = rankSpan(ks, kd) | rankSpan(rs, rd);
+            if ((occ ^ bit(ks) ^ bit(rs)) & need) continue;
+            bool safe = true;
+            for (U64 path = rankSpan(ks, kd); path && safe; path &= path - 1)
+                if (pos.attacked(lsb(path), them)) safe = false;
+            if (safe) ml.add(makeMove(ks, kd, side == 0 ? KING_CASTLE : QUEEN_CASTLE));
         }
     }
 }

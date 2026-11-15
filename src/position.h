@@ -3,6 +3,7 @@
 #include "bitboard.h"
 #include "nnue.h"
 
+extern bool Chess960;   // Chess960 notation for castling (UCI_Chess960)
 constexpr int WK_CASTLE = 1, WQ_CASTLE = 2, BK_CASTLE = 4, BQ_CASTLE = 8;
 extern const char* START_FEN;
 
