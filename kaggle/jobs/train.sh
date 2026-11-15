@@ -27,6 +27,13 @@ LEELA_N=$(find "$IN" -name 'leela-*.bin' 2>/dev/null | wc -l)
 echo "self-play files: $SELF_N ($(find "$IN" -name 'self-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {printf "%.1f", s/28/1e6}') million positions)"
 echo "leela files: $LEELA_N ($(find "$IN" -name 'leela-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {printf "%.1f", s/28/1e6}') million positions)"
 if [ "$SELF_N" = 0 ] && [ "$LEELA_N" = 0 ]; then echo "NO DATA: attach the data notebooks as inputs"; exit 1; fi
+# MIN_LEELA_M / MIN_SELF_M: refuse to train if less data than this (millions of positions) was found.
+LEELA_M=$(find "$IN" -name 'leela-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {print int(s/28/1e6)}')
+SELF_M=$(find "$IN" -name 'self-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {print int(s/28/1e6)}')
+if [ "$LEELA_M" -lt "${MIN_LEELA_M:-0}" ] || [ "$SELF_M" -lt "${MIN_SELF_M:-0}" ]; then
+    echo "NOT ENOUGH DATA: found $LEELA_M million Leela and $SELF_M million self-play positions; expected at least ${MIN_LEELA_M:-0} and ${MIN_SELF_M:-0}"
+    exit 1
+fi
 
 FIRST=$(find "$IN" -name '*-*.bin' -size +1M 2>/dev/null | head -1)
 python3 tools/train_gpu.py --selftest ./bastion --data "$FIRST" || { echo "SELF-TEST FAILED: not training"; exit 1; }
