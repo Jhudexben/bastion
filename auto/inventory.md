@@ -1,5 +1,36 @@
-# Kaggle inventory 2026-11-15 04:39 UTC
+# Kaggle inventory 2026-11-15 04:43 UTC
 
 ## Notebooks
+ref,title,author,lastRunTime,totalVotes
+anietieben/untitled12-1,Untitled12 (1),Anietie Ben,2025-06-30 15:06:44.730000,0
+anietieben/notebook43a4d28fad,notebook43a4d28fad,Anietie Ben,2026-11-14 11:51:33.107000,0
+anietieben/notebookc796b399e7,notebookc796b399e7,Anietie Ben,2026-11-14 11:49:59.943000,0
+anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-13 08:09:24.223000,0
+anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
+anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
+anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
+anietieben/bastion-done-0440-ping,bastion-done-0440-ping,Anietie Ben,2026-11-15 04:43:10.597000,0
+anietieben/notebook8bd7ad591d,notebook8bd7ad591d,Anietie Ben,2026-02-21 11:51:18.227000,0
+anietieben/notebook77b664e60a,notebook77b664e60a,Anietie Ben,2026-02-21 11:14:17.453000,0
+anietieben/notebook2d188d7ab9,notebook2d188d7ab9,Anietie Ben,2026-02-21 03:09:40.903000,0
+anietieben/notebooka9d1bac117,notebooka9d1bac117,Anietie Ben,2025-09-02 14:03:50.897000,0
+anietieben/notebookfcb4dc5a55,notebookfcb4dc5a55,Anietie Ben,2025-07-28 10:55:05.567000,0
+anietieben/notebook4ffb5f821d,notebook4ffb5f821d,Anietie Ben,2025-07-01 09:29:00.787000,0
+anietieben/notebooka284c1046e,notebooka284c1046e,Anietie Ben,2025-06-13 11:41:20.763000,0
+anietieben/notebook7adb684fe7,notebook7adb684fe7,Anietie Ben,2025-06-05 15:48:47.273000,0
+anietieben/notebook24546b517a,notebook24546b517a,Anietie Ben,2025-06-04 15:40:08.793000,0
 
 ## Datasets
+ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
+anietieben/klent-rl-training-4,klent_rl_training_4,3155341,2026-02-21 15:50:49.673000,0,0,0.25
+anietieben/klent-rl-training-3,klent_rl_training_3,3159379,2026-02-21 13:23:09.943000,0,0,0.25
+anietieben/klent-rl-training-2,klent_rl_training_2,3158914,2026-02-21 12:00:55.937000,0,0,0.25
+anietieben/klent-rl-training-1,klent_rl_training_1,3150815,2026-02-21 11:56:55.397000,0,0,0.25
+anietieben/klent-rl-training,Klent_rl_training,3150720,2026-02-21 11:48:04.050000,0,0,0.25
+anietieben/ayo-data,Ayo_Data,166576310,2026-02-21 03:47:22.063000,0,0,0.11764706
+anietieben/eurusd-1m-ask-bid,EURUSD_1M_ask_bid,33412465,2025-07-21 22:54:20.220000,0,0,0.11764706
+anietieben/nsa-isong-commentary,nsa_isong_commentary,22678527,2025-06-30 15:20:04.103000,0,0,0.0
+anietieben/checkpoint,Checkpoint,110353593,2025-06-03 14:54:45.263000,0,0,0.25
+anietieben/checkpoint3,checkpoint3,110809092,2025-06-04 13:22:14.367000,0,0,0.125
+anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
+anietieben/bastion-keys,bastion-keys,320,2026-11-15 04:42:08.210000,0,0,0.25
