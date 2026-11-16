@@ -1,0 +1,4 @@
+{"job": "train", "gpu": true,
+ "kernels": ["notebook94f8fcae5b", "bastion-20261115-1610-leela-convert", "notebook0d6f5b4536", "bastion-20261115-0850-selfplay-pure"],
+ "env": {"HIDDEN": "512", "IN_BUCKETS": "1", "HEADS": "0", "LEELA_HOURS": "5", "SELF_HOURS": "1.5", "TUNE_HOURS": "0.75",
+         "MIN_LEELA_M": "1150", "MIN_SELF_M": "60"}}
