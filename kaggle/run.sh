@@ -4,7 +4,7 @@
 set -uo pipefail
 JOB=${1:?job name}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-STAMP=$(date -u +%Y%m%d-%H%M)
+STAMP=$(date -u +%Y%m%d-%H%M%S)
 export OUT="$ROOT/results/$JOB-$STAMP" STAMP
 mkdir -p "$OUT"
 cd "$ROOT"
