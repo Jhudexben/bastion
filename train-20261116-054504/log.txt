@@ -1,0 +1,9 @@
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n3.nnue bastion.nnue
+self-play files: 4 (25.5 million positions)
+leela files: 8 (1228.3 million positions)
+NOT ENOUGH DATA: found 1228 million Leela and 25 million self-play positions; expected at least 1150 and 60
+job exit status: 1
