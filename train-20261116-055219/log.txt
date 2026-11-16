@@ -10,3 +10,37 @@ selftest decode: ok
 selftest engine vs integer reference: ok
 selftest float model vs engine: median difference 15.68 centipawns ok
 selftest mirror: ok
+=== leela: Leela data only
+device cuda, torch 2.11.0+cu130, 8 data files
+1,227,466,715 training positions
+/tmp/bastion/tools/train_gpu.py:453: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+   180.5M seen    4.9%  train 0.01850  val 0.01745  lr 0.000994  300k/s  10 min
+   361.8M seen    9.8%  train 0.01629  val 0.01679  lr 0.000977  301k/s  20 min
+   543.4M seen   14.8%  train 0.01588  val 0.01651  lr 0.000949  302k/s  30 min
+   725.0M seen   19.7%  train 0.01571  val 0.01642  lr 0.000910  302k/s  40 min
+   906.7M seen   24.6%  train 0.01554  val 0.01621  lr 0.000862  302k/s  50 min
+  1088.6M seen   29.6%  train 0.01545  val 0.01608  lr 0.000805  302k/s  60 min
+  1270.2M seen   34.5%  train 0.01536  val 0.01612  lr 0.000742  302k/s  70 min
+  1451.9M seen   39.4%  train 0.01531  val 0.01597  lr 0.000673  302k/s  80 min
+  1633.6M seen   44.4%  train 0.01529  val 0.01587  lr 0.000600  302k/s  90 min
+  1815.3M seen   49.3%  train 0.01526  val 0.01577  lr 0.000526  302k/s  100 min
+  1997.1M seen   54.2%  train 0.01519  val 0.01575  lr 0.000451  303k/s  110 min
+  2178.7M seen   59.2%  train 0.01520  val 0.01564  lr 0.000377  303k/s  120 min
+  2360.4M seen   64.1%  train 0.01515  val 0.01557  lr 0.000307  303k/s  130 min
+  2542.0M seen   69.0%  train 0.01511  val 0.01553  lr 0.000242  303k/s  140 min
+  2723.8M seen   74.0%  train 0.01513  val 0.01544  lr 0.000183  303k/s  150 min
+  2905.5M seen   78.9%  train 0.01515  val 0.01538  lr 0.000133  303k/s  160 min
+  3087.2M seen   83.8%  train 0.01516  val 0.01534  lr 0.000091  303k/s  170 min
+  3268.9M seen   88.8%  train 0.01511  val 0.01530  lr 0.000060  303k/s  180 min
+  3450.6M seen   93.7%  train 0.01514  val 0.01525  lr 0.000039  303k/s  190 min
+  3632.3M seen   98.6%  train 0.01512  val 0.01526  lr 0.000030  303k/s  200 min
+finished: 3682.4M positions seen, val 0.01525, 203 min
+saved /tmp/bastion/results/train-20261116-055219/nets/leela-s400.nnue
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261116-055219/nets/leela-s400.nnue scale 400
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261116-055219/nets/leela-s250.nnue scale 250
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261116-055219/nets/leela-s160.nnue scale 160
