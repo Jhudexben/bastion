@@ -313,3 +313,72 @@ could not check leftover challenges: HTTPError
                     INFO     Next challenge will be created   matchmaking.py:320
                              after Mon Nov 16 13:15:42 2026                     
                     INFO     Challenge id is None.            matchmaking.py:292
+[11/16/26 13:15:44] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2315, 2915] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/16/26 13:15:45] INFO     Found 421 online bots            matchmaking.py:222
+                    INFO     Choosing from 105 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge RocketEngine for  matchmaking.py:290
+                             a standard game.                                   
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Mon Nov 16 13:25:45 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/16/26 13:25:47] INFO     Challenging a random bot         matchmaking.py:281
+[11/16/26 13:25:48] INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking rapid game with opponent matchmaking.py:211
+                             rating in [2551, 3151] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 426 online bots            matchmaking.py:222
+                    INFO     Choosing from 121 suitable       matchmaking.py:224
+                             opponents                                          
+[11/16/26 13:25:49] INFO     Will challenge McDonalds1955 for matchmaking.py:290
+                             a standard game.                                   
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Mon Nov 16 13:35:49 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/16/26 13:35:50] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking rapid game with opponent matchmaking.py:211
+                             rating in [2551, 3151] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/16/26 13:35:51] INFO     Found 424 online bots            matchmaking.py:222
+                    INFO     Choosing from 120 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge SBNovella for a   matchmaking.py:290
+                             standard game.                                     
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Mon Nov 16 13:45:51 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
