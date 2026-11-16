@@ -1,0 +1,15 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n4.nnue bastion.nnue
+testing networks from /tmp/res/train-20261116-133252/nets
+=== leela-kb512-s250
+info string network loaded, hidden size 512
+A vs B: +162 =457 -113  score 53.3% over 732 games
+Elo difference: +23  (95% interval +8 to +39)
+SPRT [0.0, 10.0]: LLR +2.98 (accept above +2.94, reject below -2.94)
+SPRT verdict: ACCEPTED
+# Network test 20261116-210844 (each against the current network, 6000 games at 10+0.1)
+
+| Network | Result | Elo difference |
+|---|---|---|
+| leela-kb512-s250 | +162 =457 -113  score 53.3% over 732 games | +23  (95% interval +8 to +39) |
+job exit status: 0
