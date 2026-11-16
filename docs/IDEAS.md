@@ -89,3 +89,8 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   reference (widths 64 and 1024, worst-case weights) and with an ACC_CHECK debug build that
   compares every incremental update with a full rebuild. Speed with random 1024 nets:
   flat 1024 about -15 to -25%, king buckets 1024 about -30%, against the 512 net.
+- 2026-11-16, Bastion 0.6: network n4 (512, 1.23 billion Leela positions): +37 over 400 games.
+- 2026-11-16: run B (king buckets, 1024, extra outputs trained jointly): -103 over 400 games. Rejected.
+- 2026-11-16: run C (king buckets at 512): +14 over 600 games (-1 to +30); SPRT running.
+- 2026-11-16: run D (extra outputs at 512, trained jointly): validation 0.01556 against 0.01525,
+  so joint training hurt the main score. Extra outputs now trained on a detached hidden layer.

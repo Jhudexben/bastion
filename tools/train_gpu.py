@@ -253,11 +253,14 @@ def forward(torch, P, xs, xn, bucket, all_heads=False):
     b = F.embedding_bag(xn, P["w1"], mode="sum", padding_idx=PAD) + P["b1"]
     a = a.clamp(0, 1); b = b.clamp(0, 1)
     hcat = torch.cat([a * a, b * b], dim=1)
-    pick = lambda w, bias: (hcat @ P[w].t() + P[bias]).gather(1, bucket[:, None]).squeeze(1)
-    out = pick("w2", "b2")
+    pick = lambda h, w, bias: (h @ P[w].t() + P[bias]).gather(1, bucket[:, None]).squeeze(1)
+    out = pick(hcat, "w2", "b2")
     if not all_heads:
         return out
-    return out, (pick("wd", "bd") if "wd" in P else None), (pick("wu", "bu") if "wu" in P else None)
+    # The extra outputs read the hidden layer but do not train it: run D showed that letting them
+    # shape it made the main score worse (validation 0.01556 against 0.01525).
+    hd = hcat.detach()
+    return out, (pick(hd, "wd", "bd") if "wd" in P else None), (pick(hd, "wu", "bu") if "wu" in P else None)
 
 
 def head_pairs(W):

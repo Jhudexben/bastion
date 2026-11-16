@@ -16,12 +16,16 @@ echo "testing networks from $RUN"
 
 mkdir -p /tmp/nt
 cp bastion /tmp/nt/base; cp bastion.nnue /tmp/nt/base.nnue
-for NET in "$RUN"/*.nnue; do
+for NET in "$RUN"/${PICK:-*}.nnue; do
     NAME=$(basename "$NET" .nnue)
     cp bastion "/tmp/nt/$NAME"; cp "$NET" "/tmp/nt/$NAME.nnue"
     echo "=== $NAME"
-    echo -e "uci\nquit" | "/tmp/nt/$NAME" | grep -m1 "network loaded" || { echo "network did not load"; continue; }
-    python3 tools/match.py --a "/tmp/nt/$NAME" --b /tmp/nt/base --games "$GAMES" --tc "$TC" --concurrency "$(nproc)" \
+    # Capture first: with pipefail, grep -m1 closing the pipe early made the first network look broken.
+    UCI=$(echo -e "uci\nquit" | "/tmp/nt/$NAME" 2>&1)
+    echo "$UCI" | grep -m1 "network loaded" || { echo "network did not load"; continue; }
+    # SPRT=1: play until the test decides whether the network is better (bounds 0 and 10 Elo).
+    EXTRA=""; [ "${SPRT:-0}" = 1 ] && EXTRA="--sprt --elo0 0 --elo1 10 --max-seconds $(( ${HOURS:-10} * 3600 ))"
+    python3 tools/match.py --a "/tmp/nt/$NAME" --b /tmp/nt/base --games "$GAMES" --tc "$TC" --concurrency "$(nproc)" $EXTRA \
         | tee "$OUT/match_$NAME.txt"
 done
 
