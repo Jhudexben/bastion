@@ -1,15 +1,15 @@
-# Kaggle inventory 2026-11-16 13:43 UTC
+# Kaggle inventory 2026-11-16 17:44 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
 anietieben/untitled12-1,Untitled12 (1),Anietie Ben,2025-06-30 15:06:44.730000,0
 anietieben/notebook43a4d28fad,notebook43a4d28fad,Anietie Ben,2026-11-14 11:51:33.107000,0
 anietieben/notebookc796b399e7,notebookc796b399e7,Anietie Ben,2026-11-14 11:49:59.943000,0
-anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
 anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44.227000,0
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
-anietieben/bastion-20261116-1335-train-d-heads512,bastion-20261116-1335-train-d-heads512,Anietie Ben,2026-11-16 13:32:48.317000,0
+anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
+anietieben/bastion-20261116-1335-train-d-heads512,bastion-20261116-1335-train-d-heads512,Anietie Ben,2026-11-16 16:04:47.103000,0
 anietieben/bastion-20261116-1335-train-c-kb512,bastion-20261116-1335-train-c-kb512,Anietie Ben,2026-11-16 13:32:47.483000,0
 anietieben/bastion-20261116-1325-net-test-b,bastion-20261116-1325-net-test-b,Anietie Ben,2026-11-16 13:21:22.610000,0
 anietieben/bastion-20261116-1138-selfplay-pure,bastion-20261116-1138-selfplay-pure,Anietie Ben,2026-11-16 11:37:28.280000,0
@@ -66,9 +66,9 @@ anietieben/bastion-keys,bastion-keys,320,2026-11-15 04:42:08.210000,0,0,0.25
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-20261116-1335-train-d-heads512: QUEUED
-anietieben/bastion-20261116-1335-train-c-kb512: RUNNING
-anietieben/bastion-20261116-1325-net-test-b: RUNNING
+anietieben/bastion-20261116-1335-train-d-heads512: RUNNING
+anietieben/bastion-20261116-1335-train-c-kb512: COMPLETE
+anietieben/bastion-20261116-1325-net-test-b: COMPLETE
 anietieben/bastion-20261116-1138-selfplay-pure: RUNNING
 anietieben/bastion-20261116-1138-lichess: RUNNING
 anietieben/bastion-20261116-0930-net-test-a: COMPLETE
