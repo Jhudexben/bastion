@@ -313,7 +313,10 @@ def selftest(torch, engine, files, device, hidden=64):
     with torch.no_grad():
         flt = (forward(torch, P, xs[:n], xn[:n], bucket[:n]) * 400).cpu().numpy()
     err = float(np.median(np.abs(flt - ref)))
-    close = err < 12          # quantisation alone gives about 4 here
+    # Rounding the weights to integers adds an error that grows with the width of the layer:
+    # about 4 at width 64 with these test weights, so allow 12 scaled by sqrt(width / 64).
+    # (The exact check above is the one that matters; this only catches a wrong scale.)
+    close = err < 12 * (hidden / 64) ** 0.5
     print(f"selftest float model vs engine: median difference {err:.2f} centipawns",
           "ok" if close else "TOO LARGE"); ok &= close
 
