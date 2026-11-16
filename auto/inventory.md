@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-11-16 21:06 UTC
+# Kaggle inventory 2026-11-16 21:08 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,6 +9,8 @@ anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14
 anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44.227000,0
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
+anietieben/bastion-20261116-2112-train-e-kb512-heads,bastion-20261116-2112-train-e-kb512-heads,Anietie Ben,2026-11-16 21:08:40.643000,0
+anietieben/bastion-20261116-2112-sprt-c,bastion-20261116-2112-sprt-c,Anietie Ben,2026-11-16 21:08:39.573000,0
 anietieben/bastion-20261116-1748-net-test-c,bastion-20261116-1748-net-test-c,Anietie Ben,2026-11-16 17:46:31.510000,0
 anietieben/bastion-20261116-1335-train-d-heads512,bastion-20261116-1335-train-d-heads512,Anietie Ben,2026-11-16 16:04:47.103000,0
 anietieben/bastion-20261116-1335-train-c-kb512,bastion-20261116-1335-train-c-kb512,Anietie Ben,2026-11-16 13:32:47.483000,0
@@ -67,6 +69,8 @@ anietieben/bastion-keys,bastion-keys,320,2026-11-15 04:42:08.210000,0,0,0.25
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
+anietieben/bastion-20261116-2112-train-e-kb512-heads: RUNNING
+anietieben/bastion-20261116-2112-sprt-c: RUNNING
 anietieben/bastion-20261116-1748-net-test-c: COMPLETE
 anietieben/bastion-20261116-1335-train-d-heads512: COMPLETE
 anietieben/bastion-20261116-1335-train-c-kb512: COMPLETE
@@ -80,5 +84,3 @@ anietieben/bastion-20261116-0545-train-b-kb1024: COMPLETE
 anietieben/bastion-20261116-0532-train-b-kb1024: ERROR
 anietieben/bastion-20261116-0532-train-a-512: ERROR
 anietieben/bastion-20261115-2320-selfplay-pure: COMPLETE
-anietieben/bastion-20261115-2320-lichess: COMPLETE
-anietieben/bastion-20261115-1610-leela-convert: COMPLETE
