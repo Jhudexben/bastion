@@ -98,3 +98,7 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   +162 =457 -113 over 732 games, +23 (+8 to +39) against n4.
 - 2026-11-17: run E (king buckets 512, extra outputs on a detached layer): validation 0.01517,
   the best so far, so detaching fixed run D's problem. Game test and option tests queued.
+- 2026-11-17: run E against n5: +2 over 600 games (-13 to +18): detached extra outputs cost nothing.
+- 2026-11-17: DrawAversion=30 and UncertK=100 with run E's network: both rejected by SPRT
+  [0, 10] (-7 over 936 games and -10 over 828 games). Not used. The outputs stay available
+  for other uses (time management, Lichess draw decisions).
