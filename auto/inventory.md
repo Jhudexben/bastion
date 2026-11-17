@@ -1,14 +1,20 @@
-# Kaggle inventory 2026-11-16 21:08 UTC
+# Kaggle inventory 2026-11-17 06:46 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
 anietieben/untitled12-1,Untitled12 (1),Anietie Ben,2025-06-30 15:06:44.730000,0
 anietieben/notebook43a4d28fad,notebook43a4d28fad,Anietie Ben,2026-11-14 11:51:33.107000,0
 anietieben/notebookc796b399e7,notebookc796b399e7,Anietie Ben,2026-11-14 11:49:59.943000,0
-anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
 anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44.227000,0
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
+anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
+anietieben/bastion-20261117-0700-train-pure,bastion-20261117-0700-train-pure,Anietie Ben,2026-11-17 06:46:56.950000,0
+anietieben/bastion-20261117-0700-sprt-uncertk,bastion-20261117-0700-sprt-uncertk,Anietie Ben,2026-11-17 06:46:56.867000,0
+anietieben/bastion-20261117-0700-sprt-drawaversion,bastion-20261117-0700-sprt-drawaversion,Anietie Ben,2026-11-17 06:46:54.463000,0
+anietieben/bastion-20261117-0700-selfplay-pure,bastion-20261117-0700-selfplay-pure,Anietie Ben,2026-11-17 06:46:52.603000,0
+anietieben/bastion-20261117-0700-net-test-e,bastion-20261117-0700-net-test-e,Anietie Ben,2026-11-17 06:46:51.513000,0
+anietieben/bastion-20261117-0700-lichess,bastion-20261117-0700-lichess,Anietie Ben,2026-11-17 06:46:49.013000,0
 anietieben/bastion-20261116-2112-train-e-kb512-heads,bastion-20261116-2112-train-e-kb512-heads,Anietie Ben,2026-11-16 21:08:40.643000,0
 anietieben/bastion-20261116-2112-sprt-c,bastion-20261116-2112-sprt-c,Anietie Ben,2026-11-16 21:08:39.573000,0
 anietieben/bastion-20261116-1748-net-test-c,bastion-20261116-1748-net-test-c,Anietie Ben,2026-11-16 17:46:31.510000,0
@@ -55,6 +61,7 @@ anietieben/notebook24546b517a,notebook24546b517a,Anietie Ben,2025-06-04 15:40:08
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
+anietieben/bastion-keys,bastion-keys,320,2026-11-15 04:42:08.210000,0,0,0.25
 anietieben/klent-rl-training-4,klent_rl_training_4,3155341,2026-02-21 15:50:49.673000,0,0,0.25
 anietieben/klent-rl-training-3,klent_rl_training_3,3159379,2026-02-21 13:23:09.943000,0,0,0.25
 anietieben/klent-rl-training-2,klent_rl_training_2,3158914,2026-02-21 12:00:55.937000,0,0,0.25
@@ -65,22 +72,21 @@ anietieben/eurusd-1m-ask-bid,EURUSD_1M_ask_bid,33412465,2025-07-21 22:54:20.2200
 anietieben/nsa-isong-commentary,nsa_isong_commentary,22678527,2025-06-30 15:20:04.103000,0,0,0.0
 anietieben/checkpoint,Checkpoint,110353593,2025-06-03 14:54:45.263000,0,0,0.25
 anietieben/checkpoint3,checkpoint3,110809092,2025-06-04 13:22:14.367000,0,0,0.125
-anietieben/bastion-keys,bastion-keys,320,2026-11-15 04:42:08.210000,0,0,0.25
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-20261116-2112-train-e-kb512-heads: RUNNING
-anietieben/bastion-20261116-2112-sprt-c: RUNNING
+anietieben/bastion-20261117-0700-train-pure: RUNNING
+anietieben/bastion-20261117-0700-sprt-uncertk: RUNNING
+anietieben/bastion-20261117-0700-sprt-drawaversion: RUNNING
+anietieben/bastion-20261117-0700-selfplay-pure: RUNNING
+anietieben/bastion-20261117-0700-net-test-e: RUNNING
+anietieben/bastion-20261117-0700-lichess: RUNNING
+anietieben/bastion-20261116-2112-train-e-kb512-heads: COMPLETE
+anietieben/bastion-20261116-2112-sprt-c: COMPLETE
 anietieben/bastion-20261116-1748-net-test-c: COMPLETE
 anietieben/bastion-20261116-1335-train-d-heads512: COMPLETE
 anietieben/bastion-20261116-1335-train-c-kb512: COMPLETE
 anietieben/bastion-20261116-1325-net-test-b: COMPLETE
-anietieben/bastion-20261116-1138-selfplay-pure: RUNNING
-anietieben/bastion-20261116-1138-lichess: RUNNING
+anietieben/bastion-20261116-1138-selfplay-pure: COMPLETE
+anietieben/bastion-20261116-1138-lichess: COMPLETE
 anietieben/bastion-20261116-0930-net-test-a: COMPLETE
-anietieben/bastion-20261116-0602-train-a-512: COMPLETE
-anietieben/bastion-20261116-0550-train-a-512: ERROR
-anietieben/bastion-20261116-0545-train-b-kb1024: COMPLETE
-anietieben/bastion-20261116-0532-train-b-kb1024: ERROR
-anietieben/bastion-20261116-0532-train-a-512: ERROR
-anietieben/bastion-20261115-2320-selfplay-pure: COMPLETE
