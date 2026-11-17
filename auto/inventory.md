@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-11-17 06:46 UTC
+# Kaggle inventory 2026-11-17 07:21 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,8 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-20261117-0700-train-pure,bastion-20261117-0700-train-pure,Anietie Ben,2026-11-17 06:46:56.950000,0
+,[Private Notebook],,2010-04-01 00:00:00,0
+anietieben/bastion-20261117-0700-train-pure,bastion-20261117-0700-train-pure,Anietie Ben,2026-11-17 06:46:59.250000,0
 anietieben/bastion-20261117-0700-sprt-uncertk,bastion-20261117-0700-sprt-uncertk,Anietie Ben,2026-11-17 06:46:56.867000,0
 anietieben/bastion-20261117-0700-sprt-drawaversion,bastion-20261117-0700-sprt-drawaversion,Anietie Ben,2026-11-17 06:46:54.463000,0
 anietieben/bastion-20261117-0700-selfplay-pure,bastion-20261117-0700-selfplay-pure,Anietie Ben,2026-11-17 06:46:52.603000,0
@@ -75,7 +76,7 @@ anietieben/checkpoint3,checkpoint3,110809092,2025-06-04 13:22:14.367000,0,0,0.12
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-20261117-0700-train-pure: RUNNING
+anietieben/bastion-20261117-0700-train-pure: COMPLETE
 anietieben/bastion-20261117-0700-sprt-uncertk: RUNNING
 anietieben/bastion-20261117-0700-sprt-drawaversion: RUNNING
 anietieben/bastion-20261117-0700-selfplay-pure: RUNNING
