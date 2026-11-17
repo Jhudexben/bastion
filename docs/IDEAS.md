@@ -94,3 +94,7 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
 - 2026-11-16: run C (king buckets at 512): +14 over 600 games (-1 to +30); SPRT running.
 - 2026-11-16: run D (extra outputs at 512, trained jointly): validation 0.01556 against 0.01525,
   so joint training hurt the main score. Extra outputs now trained on a detached hidden layer.
+- 2026-11-17, Bastion 0.7: network n5 = run C (king buckets, 512). SPRT [0, 10] accepted:
+  +162 =457 -113 over 732 games, +23 (+8 to +39) against n4.
+- 2026-11-17: run E (king buckets 512, extra outputs on a detached layer): validation 0.01517,
+  the best so far, so detaching fixed run D's problem. Game test and option tests queued.
