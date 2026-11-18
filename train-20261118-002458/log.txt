@@ -22,3 +22,14 @@ Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/cs
    693.0M seen   97.9%  train 0.00736  val 0.00768  lr 0.000031  289k/s  40 min
 finished: 708.2M positions seen, val 0.00768, 41 min
 saved /tmp/bastion/results/train-20261118-002458/nets/self-flat-s400.nnue
+results pushed (Progress: train 20261118-002458, self done)
+# Training 20261118-002458
+
+- hidden 512, output buckets 8, input buckets 1
+- networks written:
+  - self-flat-s400.nnue
+
+Final lines of each run:
+    === self: self-play data only
+    finished: 708.2M positions seen, val 0.00768, 41 min
+job exit status: 0
