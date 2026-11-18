@@ -1,0 +1,12 @@
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n5.nnue bastion.nnue
+self-play files: 16 (90.1 million positions)
+leela files: 0 (0.0 million positions)
+device cuda, torch 2.11.0+cu130, 1 data files
+selftest decode: ok
+selftest engine vs integer reference: ok
+selftest float model vs engine: median difference 12.45 centipawns ok
+selftest mirror: ok
