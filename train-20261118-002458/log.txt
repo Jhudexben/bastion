@@ -10,3 +10,15 @@ selftest decode: ok
 selftest engine vs integer reference: ok
 selftest float model vs engine: median difference 12.45 centipawns ok
 selftest mirror: ok
+=== self: self-play data only
+device cuda, torch 2.11.0+cu130, 16 data files
+88,525,548 training positions
+/tmp/bastion/tools/train_gpu.py:456: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+   173.4M seen   24.5%  train 0.00909  val 0.00825  lr 0.000864  288k/s  10 min
+   346.5M seen   48.9%  train 0.00761  val 0.00794  lr 0.000531  289k/s  20 min
+   519.9M seen   73.4%  train 0.00744  val 0.00776  lr 0.000190  289k/s  30 min
+   693.0M seen   97.9%  train 0.00736  val 0.00768  lr 0.000031  289k/s  40 min
+finished: 708.2M positions seen, val 0.00768, 41 min
+saved /tmp/bastion/results/train-20261118-002458/nets/self-flat-s400.nnue
