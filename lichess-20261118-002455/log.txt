@@ -23866,3 +23866,187 @@ requests.exceptions.ChunkedEncodingError: Response ended prematurely
                     INFO     Next challenge will be created   matchmaking.py:320
                              after Wed Nov 18 07:37:24 2026                     
                     INFO     Challenge id is None.            matchmaking.py:292
+[11/18/26 07:37:27] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2393, 2993] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 427 online bots            matchmaking.py:222
+                    INFO     Choosing from 110 suitable       matchmaking.py:224
+                             opponents                                          
+[11/18/26 07:37:28] INFO     Will challenge PiratesRustV2 for matchmaking.py:290
+                             a standard game.                                   
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Wed Nov 18 07:47:28 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/18/26 07:47:30] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2393, 2993] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/18/26 07:47:31] INFO     Found 432 online bots            matchmaking.py:222
+                    INFO     Choosing from 113 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge                   matchmaking.py:290
+                             AggressiveStockfish for a                          
+                             standard game.                                     
+                    WARNING  Endpoint /api/challenge/{} is rate   lichess.py:344
+                             limited. Waiting 600 seconds until                 
+                             next request.                                      
+                    ERROR    {'error': 'Too many requests.    matchmaking.py:131
+                             Try again later.',                                 
+                             'bot_is_rate_limited': True,                       
+                             'opponent_is_rate_limited':                        
+                             False, 'rate_limit_timeout':                       
+                             datetime.timedelta(seconds=600)}                   
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Wed Nov 18 07:57:31 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/18/26 07:57:33] INFO     Challenging a random bot         matchmaking.py:281
+[11/18/26 07:57:34] INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2393, 2993] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 434 online bots            matchmaking.py:222
+                    INFO     Choosing from 124 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge justbot-v1 for a  matchmaking.py:290
+                             standard game.                                     
+                    INFO     Challenge id is iKv3aRGx.        matchmaking.py:292
+[11/18/26 07:57:35] INFO     --- Process Used. Count: 1. IDs: lichess_bot.py:319
+                             {'iKv3aRGx'}                                       
+                    INFO     +++                              lichess_bot.py:717
+                             https://lichess.org/iKv3aRGx/whi                   
+                             te Blitz vs BOT justbot-v1                         
+                             (2863) (iKv3aRGx)                                  
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/iKv3aRGx/wh                    
+                             ite [player] BastionEngine: Hi!                    
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+[11/18/26 07:57:36] INFO     ***                             conversation.py:100
+                             https://lichess.org/iKv3aRGx/wh                    
+                             ite [spectator] BastionEngine:                     
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+                    INFO                                      lichess_bot.py:947
+                    INFO     move: 1                          lichess_bot.py:948
+[11/18/26 07:57:37] INFO     Got move e2e4 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:57:38] INFO     ***                              conversation.py:58
+                             https://lichess.org/iKv3aRGx/whi                   
+                             te [player] BastionEngine: Hi!                     
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/iKv3aRGx/whi                   
+                             te [spectator] BastionEngine:                      
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/iKv3aRGx/whi                   
+                             te [player] justbot-v1: I ain't                    
+                             oinkin around.                                     
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/iKv3aRGx/whi                   
+                             te [spectator] justbot-v1: Hi!                     
+                             I'm justbot-v1. Type !help for a                   
+                             list of commands I can respond                     
+                             to.                                                
+[11/18/26 07:57:48] INFO                                      lichess_bot.py:947
+                    INFO     move: 2                          lichess_bot.py:948
+                    INFO     Got move d2d4 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:57:52] INFO                                      lichess_bot.py:947
+                    INFO     move: 3                          lichess_bot.py:948
+                    INFO     Got move e4d5 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:57:54] INFO                                      lichess_bot.py:947
+                    INFO     move: 4                          lichess_bot.py:948
+                    INFO     Got move g1f3 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:57:56] INFO                                      lichess_bot.py:947
+                    INFO     move: 5                          lichess_bot.py:948
+                    INFO     Got move f1d3 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:05] INFO                                      lichess_bot.py:947
+                    INFO     move: 6                          lichess_bot.py:948
+                    INFO     Got move d1e2 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:07] INFO                                      lichess_bot.py:947
+                    INFO     move: 7                          lichess_bot.py:948
+                    INFO     Got move e1g1 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:09] INFO                                      lichess_bot.py:947
+                    INFO     move: 8                          lichess_bot.py:948
+[11/18/26 07:58:10] INFO     Got move f1e1 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:14] INFO                                      lichess_bot.py:947
+                    INFO     move: 9                          lichess_bot.py:948
+                    INFO     Got move c1g5 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:18] INFO                                      lichess_bot.py:947
+                    INFO     move: 10                         lichess_bot.py:948
+[11/18/26 07:58:19] INFO     Got move b1d2 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:22] INFO                                      lichess_bot.py:947
+                    INFO     move: 11                         lichess_bot.py:948
+[11/18/26 07:58:23] INFO     Got move d2f1 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:29] INFO                                      lichess_bot.py:947
+                    INFO     move: 12                         lichess_bot.py:948
+[11/18/26 07:58:30] INFO     Got move e2d2 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:35] INFO                                      lichess_bot.py:947
+                    INFO     move: 13                         lichess_bot.py:948
+[11/18/26 07:58:36] INFO     Got move g5f4 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:41] INFO                                      lichess_bot.py:947
+                    INFO     move: 14                         lichess_bot.py:948
+[11/18/26 07:58:42] INFO     Got move d2f4 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:45] INFO                                      lichess_bot.py:947
+                    INFO     move: 15                         lichess_bot.py:948
+[11/18/26 07:58:46] INFO     Got move f4d2 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:49] INFO                                      lichess_bot.py:947
+                    INFO     move: 16                         lichess_bot.py:948
+                    INFO     Got move e1e3 from chessdb.cn engine_wrapper.py:872
+                             for game iKv3aRGx                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/18/26 07:58:52] INFO                                      lichess_bot.py:947
+                    INFO     move: 17                         lichess_bot.py:948
+                    INFO     Searching for wtime 183546    engine_wrapper.py:728
+                             btime 141510 for game                              
+                             iKv3aRGx                                           
