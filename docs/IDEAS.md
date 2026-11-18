@@ -102,3 +102,6 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
 - 2026-11-17: DrawAversion=30 and UncertK=100 with run E's network: both rejected by SPRT
   [0, 10] (-7 over 936 games and -10 over 828 games). Not used. The outputs stay available
   for other uses (time management, Lichess draw decisions).
+- 2026-11-17: pure generation 2 (king buckets 512, 68.6M own positions): Stockfish 8 26.5%,
+  Stockfish 11 21.0% (about 3220), below generation 1 (about 3280). Too little data for king
+  buckets. Next: plain 512 on all 90M pure positions.

@@ -45,7 +45,7 @@ POS=$(( $(cat "$DATA"/self-"$STAMP"-*.bin | wc -c) / 28 ))
     echo
     echo "- positions: $POS"
     echo "- hours: $HOURS, cores: $CORES, nodes per move: $NODES"
-    echo "- network used: $(ls nets | tail -1)"
+    echo "- network used: $(basename "${NET:-$(grep -m1 "^NET" Makefile | sed "s/.*= //")}")"
     echo "- files (in the notebook output, folder data/):"
     ls -la "$DATA"/self-"$STAMP"-*.bin | awk '{print "  - " $9 ", " $5 " bytes"}'
 } | tee "$OUT/summary.md"
