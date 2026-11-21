@@ -105,3 +105,7 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
 - 2026-11-17: pure generation 2 (king buckets 512, 68.6M own positions): Stockfish 8 26.5%,
   Stockfish 11 21.0% (about 3220), below generation 1 (about 3280). Too little data for king
   buckets. Next: plain 512 on all 90M pure positions.
+- 2026-11-18: Bastion 0.7 against Stockfish (200 games each, 10+0.1): Stockfish 8 61.3% (3439),
+  Stockfish 11 50.7% (3499). About 3470.
+- 2026-11-18: pure generation 3 (plain 512, 90.1M own positions): Stockfish 8 49.2% (3353),
+  Stockfish 11 29.0% (3338). About 3345, up from about 3280 (generation 1).
