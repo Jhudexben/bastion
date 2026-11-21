@@ -1,0 +1,4 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n5.nnue bastion.nnue
+bench nodes 196835 time 264 nps 745587
+| DrawAversion | 0 | 1.3 | +0.2 |
