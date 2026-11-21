@@ -65,3 +65,21 @@ progress: 323 min, 936 files, 482,127,663 positions kept (82% of read), 13.5 GB
 progress: 334 min, 962 files, 495,263,643 positions kept (82% of read), 13.9 GB
 progress: 344 min, 1000 files, 508,165,433 positions kept (82% of read), 14.2 GB
 progress: 354 min, 1039 files, 520,743,449 positions kept (82% of read), 14.6 GB
+results pushed (Progress: leela_convert 20261121-120534, 532956776 positions)
+progress: 364 min, 1069 files, 533,448,470 positions kept (82% of read), 14.9 GB
+progress: 374 min, 1100 files, 546,365,293 positions kept (82% of read), 15.3 GB
+progress: 385 min, 1121 files, 559,889,612 positions kept (82% of read), 15.7 GB
+progress: 396 min, 1135 files, 573,777,870 positions kept (82% of read), 16.1 GB
+progress: 406 min, 1149 files, 587,921,051 positions kept (82% of read), 16.5 GB
+progress: 417 min, 1160 files, 600,771,784 positions kept (82% of read), 16.8 GB
+stopping: workers still busy 20 minutes after the limit; ending without them
+# Leela conversion 20261121-120534
+
+- source: https://storage.lczero.org/files/training_data/test91/
+- files converted: 1170, errors: 14
+- records read: 743,597,318
+- positions kept (quiet, legal, not in check): 609,995,580
+- output size: 17.08 GB in /kaggle/working/data (files leela-20261121-120534-*.bin)
+- time: 7.38 hours, 82.7 million positions per hour
+- licence: Leela Chess Zero training data, Open Database License (ODbL 1.0)
+job exit status: 0
