@@ -109,3 +109,5 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   Stockfish 11 50.7% (3499). About 3470.
 - 2026-11-18: pure generation 3 (plain 512, 90.1M own positions): Stockfish 8 49.2% (3353),
   Stockfish 11 29.0% (3338). About 3345, up from about 3280 (generation 1).
+- 2026-11-21: SPSA for 0.7 (15 constants): tuned values -1 over 848 games. Defaults kept.
+- 2026-11-21: third Leela batch, 610M positions (1.84 billion in total).
