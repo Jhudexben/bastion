@@ -116,3 +116,6 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
 - 2026-11-23, Bastion 0.8: network n6 = main round 3 (king buckets 512, extra outputs, 1.84
   billion Leela positions, validation 0.01478). SPRT accepted: +142 =508 -98 over 748 games,
   +20 (+6 to +35) against n5.
+- 2026-11-23: Bastion 0.8 against Stockfish (200 games each): Stockfish 8 61.8% (3443),
+  Stockfish 11 47.0% (3473). About 3460, level with 0.7 within the error of 200 games.
+  A 1,000-game run against both full anchors is queued to measure it precisely.

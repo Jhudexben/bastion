@@ -48,8 +48,12 @@ play() {
     python3 tools/match.py --a ./bastion --b "$engine" --games "$GAMES" --tc "$TC" --concurrency "$CORES" "$@" \
         | tee "$OUT/match_$name.txt"
 }
-play sf11_at_2700 "$WORK/sf_11/src/stockfish" --b-elo 2700
-play sf11_at_2850 "$WORK/sf_11/src/stockfish" --b-elo 2850
+# ONLY_FULL=1: skip the limited anchors (Bastion is now far above them) and spend the
+# whole session on the two full-strength Stockfish anchors.
+if [ "${ONLY_FULL:-0}" != 1 ]; then
+    play sf11_at_2700 "$WORK/sf_11/src/stockfish" --b-elo 2700
+    play sf11_at_2850 "$WORK/sf_11/src/stockfish" --b-elo 2850
+fi
 play sf8_full     "$WORK/sf_8/src/stockfish"
 play sf11_full    "$WORK/sf_11/src/stockfish"
 
