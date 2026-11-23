@@ -111,3 +111,8 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   Stockfish 11 29.0% (3338). About 3345, up from about 3280 (generation 1).
 - 2026-11-21: SPSA for 0.7 (15 constants): tuned values -1 over 848 games. Defaults kept.
 - 2026-11-21: third Leela batch, 610M positions (1.84 billion in total).
+- 2026-11-22: pure generation 4 (137M own positions): Stockfish 8 49.5% (3356), Stockfish 11
+  38.5% (3413), about 3385.
+- 2026-11-23, Bastion 0.8: network n6 = main round 3 (king buckets 512, extra outputs, 1.84
+  billion Leela positions, validation 0.01478). SPRT accepted: +142 =508 -98 over 748 games,
+  +20 (+6 to +35) against n5.
