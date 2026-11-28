@@ -1,0 +1,11 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-p4.nnue bastion.nnue
+relabel: 8 input files, 4 processes, 30000 nodes, 11 hours, net -rw-r--r-- 1 root root 803888 Nov 28 23:50 bastion.nnue
+cat: '/kaggle/working/data/deep-20261128-235016-*.bin': No such file or directory
+# Relabel 20261128-235016
+- 0 positions relabelled at 30000 nodes (min gap 0)
+tail: cannot open '/tmp/bastion/results/relabel-20261128-235007/relabel0.log' for reading: No such file or directory
+tail: cannot open '/tmp/bastion/results/relabel-20261128-235007/relabel1.log' for reading: No such file or directory
+tail: cannot open '/tmp/bastion/results/relabel-20261128-235007/relabel2.log' for reading: No such file or directory
+tail: cannot open '/tmp/bastion/results/relabel-20261128-235007/relabel3.log' for reading: No such file or directory
+job exit status: 1
