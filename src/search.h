@@ -61,7 +61,7 @@ private:
     std::string pvString(Position pos, int maxLen) const;
 
     void clearHistories();
-    TTEntry* ttSlot(U64 key);                 // matching entry, or the one to replace
+    TTEntry* ttSlot(U64 key, int depth);                 // matching entry, or the one to replace
     const TTEntry* ttFind(U64 key) const;     // matching entry or nullptr
     uint8_t ttAge = 0;
     U64 liveHelperNodes() const;

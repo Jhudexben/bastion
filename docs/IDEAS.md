@@ -134,3 +134,16 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   bot now runs 3 threads. TT -32, TE -62, RZ -28 REJECTED. PC -6 and HP +4 inconclusive (neutral,
   not merged). The quick two-core smoke tests were misleading for TT and TE.
 - 2026-11-28: pure generation 5 trained (self-g5-s400, plain 512, val 0.00764). Tested next.
+- 2026-11-29: hash debugging. Measured nodes to reach depth 12 over a 70-position game. The
+  "keep a much deeper result" rule in TT cost about 13% more nodes (bounds that fail to cut get
+  re-searched again and again): that is the main cause of TT -32. Without it, replacement makes no
+  measurable difference at 10+0.1, because the table is never under pressure at that clock; it can
+  only matter at long clocks. New TT2: classic two-tier bucket (deep slot + always-replace slot).
+- 2026-11-29: TE bug found. Quiescence entries store the raw stand-pat score, so using them as the
+  evaluation undid the correction history whenever the correction pointed the other way. TE2 uses
+  only entries from real searches (depth 1+). Both queued for SPRT.
+- 2026-11-29: bot oversubscribed: 2 games at once x 3 threads (+ pondering) on 4 cores. Threads now
+  default to cores / games (2 each).
+- 2026-11-29: opening-book data check: 407 standard bot games, 369 distinct 16-ply lines, only 2 of
+  367 same-opponent pairs repeated 16 plies, no repeated losses. A self-learning book has almost
+  nothing to learn yet and no opponent is exploiting determinism, so it is parked.

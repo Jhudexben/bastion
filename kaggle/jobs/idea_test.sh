@@ -27,6 +27,8 @@ for T in $TESTS; do
     case $T in
         SMP2) cp bastion "$W/$T"; cp bastion.nnue "$W/$T.nnue"; AOPT="Threads=2"; CONC=$(( $(nproc) / 3 )) ;;
         SMP3) cp bastion "$W/$T"; cp bastion.nnue "$W/$T.nnue"; AOPT="Threads=3"; CONC=$(( $(nproc) / 4 )) ;;
+        TT2) g++ $FLAGS -DIDEA_TT2 $SRC -o "$W/$T" && cp bastion.nnue "$W/$T.nnue" ;;
+        TE2) g++ $FLAGS -DIDEA_TE2 $SRC -o "$W/$T" && cp bastion.nnue "$W/$T.nnue" ;;
         ALLX) g++ $FLAGS -DTM_NEW -DIDEA_TT -DIDEA_TE -DIDEA_RZ -DIDEA_PC -DIDEA_HP $SRC -o "$W/$T" && cp bastion.nnue "$W/$T.nnue" ;;
         SCALE160) cp bastion "$W/$T"; cp nets/bastion-n3-s160.nnue "$W/$T.nnue" ;;
         TM)  g++ $FLAGS -DTM_NEW $SRC -o "$W/$T" && cp bastion.nnue "$W/$T.nnue" ;;

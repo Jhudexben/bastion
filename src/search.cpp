@@ -195,7 +195,7 @@ int Searcher::qsearch(const Position& pos, int alpha, int beta, int ply) {
 
 #ifdef EXP
     // The hash table can answer quiescence nodes too: any stored entry is at least as deep.
-    TTEntry& qe = *ttSlot(pos.key);
+    TTEntry& qe = *ttSlot(pos.key, 0);
     if (qe.key == pos.key && qe.flag) {
         int s = qe.score;
         if (s >= MATE_BOUND) s -= ply; else if (s <= -MATE_BOUND) s += ply;
@@ -238,7 +238,7 @@ int Searcher::qsearch(const Position& pos, int alpha, int beta, int ply) {
     }
     if (inCheck && legal == 0) return -MATE + ply;
 #ifdef EXP
-#ifdef IDEA_TT
+#if defined(IDEA_TT) && !defined(TT_QBASE)
     if (qe.key == pos.key ? qe.depth <= 0 : (qe.flag == 0 || qe.depth <= 0 || qe.age != ttAge)) {
 #else
     if (qe.key != pos.key || qe.depth <= 0) {   // never overwrite a deeper result for this position
@@ -279,7 +279,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     if (timeUp()) return 0;
 
     // Transposition table probe
-    TTEntry& e = *ttSlot(pos.key);
+    TTEntry& e = *ttSlot(pos.key, depth);
     Move ttMove = MOVE_NONE;
 #ifdef EXP
     const Move skip = excluded[ply];
@@ -316,10 +316,16 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     if (!inCheck) staticEval += threatHist[pos.stm][tIdx] / 256;
 #endif
     evalStack[ply] = staticEval;
-#ifdef IDEA_TE
+#if defined(IDEA_TE) || defined(IDEA_TE2)
     // A stored result for this position is a better guess than the raw evaluation when its
     // bound points the same way.
+#ifdef IDEA_TE2
+    // Quiescence entries store the raw stand-pat score; using them would undo the correction
+    // history, so only real searches (depth 1 or more) may replace the evaluation.
+    if (!inCheck && ttFlag && ttDepth >= 1 && std::abs(ttScore) < MATE_BOUND
+#else
     if (!inCheck && ttFlag && ttDepth >= 0 && std::abs(ttScore) < MATE_BOUND
+#endif
         && (ttFlag == 1 || (ttFlag == 2 && ttScore > staticEval) || (ttFlag == 3 && ttScore < staticEval)))
         staticEval = ttScore;
 #endif
@@ -560,7 +566,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     if (e.key == pos.key && e.flag == 1 && std::abs(e.score) >= MATE_BOUND && std::abs(store) < MATE_BOUND)
         return best;
 #endif
-#ifdef IDEA_TT
+#if defined(IDEA_TT) && !defined(TT_NOKEEP)
     // A shallow bound must not wipe a much deeper result for the same position.
     const bool exact = best < beta && best > origAlpha;
     if (e.key == pos.key && e.flag && !exact && depth + 3 < e.depth) {
@@ -597,7 +603,7 @@ std::string Searcher::pvString(Position pos, int maxLen) const {
 }
 
 const TTEntry* Searcher::ttFind(U64 key) const {
-#ifdef IDEA_TT
+#if defined(IDEA_TT) || defined(IDEA_TT2)
     const TTEntry* a = &ttp[key & ttMask & ~1ULL];
     if (a->key == key && a->flag) return a;
     if (a[1].key == key && a[1].flag) return a + 1;
@@ -608,8 +614,20 @@ const TTEntry* Searcher::ttFind(U64 key) const {
 #endif
 }
 
-TTEntry* Searcher::ttSlot(U64 key) {
-#ifdef IDEA_TT
+TTEntry* Searcher::ttSlot(U64 key, int depth) {
+#ifdef IDEA_TT2
+    // Two-tier bucket: slot a holds the deepest recent result, slot b always takes the newest.
+    TTEntry* a = &ttp[key & ttMask & ~1ULL];
+    TTEntry* b = a + 1;
+    if (a->key == key && a->flag) return a;
+    if (b->key == key && b->flag) return b;
+    if (a->flag == 0 || a->age != ttAge || depth >= a->depth) {
+        if (a->flag) *b = *a;   // the displaced deep entry moves to the always-replace slot
+        a->flag = 0; a->key = 0;
+        return a;
+    }
+    return b;
+#elif defined(IDEA_TT)
     // Two entries share a slot pair. A match is reused; otherwise the less valuable one
     // (empty, then old, then shallow) is the one to replace.
     TTEntry* a = &ttp[key & ttMask & ~1ULL];
