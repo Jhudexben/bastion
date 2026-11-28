@@ -119,3 +119,14 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
 - 2026-11-23: Bastion 0.8 against Stockfish (200 games each): Stockfish 8 61.8% (3443),
   Stockfish 11 47.0% (3473). About 3460, level with 0.7 within the error of 200 games.
   A 1,000-game run against both full anchors is queued to measure it precisely.
+
+- 2026-11-28: GitHub reconnected (collaborator access). Bastion 0.8 against full Stockfish, 1,000 games
+  each (10+0.1): Stockfish 8 65.1% (3467), Stockfish 11 54.1% (3523). About 3495.
+- 2026-11-28: search-side work that needs no training (Group 3), each behind its own switch:
+  Lazy SMP (Threads option, shared table, helpers skip depths; thread-local accumulator cache),
+  TT (two-way buckets with ageing and no overwrite of much deeper results), TE (hash score as
+  evaluation when its bound agrees), RZ (razoring), PC (ProbCut, margin 170, depth 5+), HP
+  (history pruning at depth 4 or less). 40-game smoke runs at 3+0.03 on two cores, each alone
+  against the current engine: TT +26, TE +9, RZ -44, PC +17, HP 0 (all inside the error); all five
+  together -127 over 40 games, so the combination or one part may be wrong. Full SPRTs queued.
+  2 threads reached depth 23 against 22 for 1 thread in 8 seconds.

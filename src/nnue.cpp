@@ -29,7 +29,7 @@ struct CacheEntry {
     uint64_t pieces[12];
     bool valid;
 };
-static CacheEntry cache[2][2 * MAX_IN_BUCKETS];
+static thread_local CacheEntry cache[2][2 * MAX_IN_BUCKETS];
 
 constexpr int QA = 255, QB = 64;
 

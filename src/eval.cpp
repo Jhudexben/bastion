@@ -160,7 +160,7 @@ static int variantBonus(const Position& pos) {
 }
 
 int RootSide = WHITE;
-int LastUncert = 0;
+thread_local int LastUncert = 0;
 
 int evaluate(const Position& pos) {
     LastUncert = 0;

@@ -3,6 +3,7 @@
 #include "position.h"
 #include <atomic>
 #include <chrono>
+#include <memory>
 #include <vector>
 
 struct TTEntry {
@@ -11,6 +12,7 @@ struct TTEntry {
     Move move;
     int8_t depth;
     uint8_t flag;   // 0 none, 1 exact, 2 lower bound, 3 upper bound
+    uint8_t age;    // search number when last used (replacement choice)
 };
 
 struct Limits {
@@ -23,6 +25,10 @@ struct Limits {
 class Searcher {
 public:
     explicit Searcher(int hashMb = 64);
+    struct HelperTag {};
+    Searcher(HelperTag, int id);          // a helper thread's searcher (shares the main table)
+    void setThreads(int n);               // Lazy SMP: total number of search threads
+    int threadCount() const { return threads; }
     void setHash(int mb);
     void initLmr();          // rebuilds the reduction table from the tunable constants
     void clear();
@@ -54,8 +60,18 @@ private:
     long long elapsed() const;
     std::string pvString(Position pos, int maxLen) const;
 
+    void clearHistories();
+    TTEntry* ttSlot(U64 key);                 // matching entry, or the one to replace
+    const TTEntry* ttFind(U64 key) const;     // matching entry or nullptr
+    uint8_t ttAge = 0;
+    U64 liveHelperNodes() const;
     std::vector<TTEntry> tt;
+    TTEntry* ttp = nullptr;      // the table in use: this searcher's own, or the main one's for a helper
     U64 ttMask = 0;
+    bool helper = false;
+    int helperId = 0, threads = 1;
+    U64 helperNodes = 0;
+    std::vector<std::unique_ptr<Searcher>> helpers;
     Move killers[MAX_PLY + 1][2];
     int history[2][64][64];
     int lmr[64][64];

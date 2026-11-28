@@ -6,11 +6,24 @@
 #include <cmath>
 #include <cstring>
 #include <iostream>
+#include <memory>
+#include <thread>
 
 Searcher::Searcher(int hashMb) {
     initLmr();
     setHash(hashMb);
     clear();
+}
+
+// A helper thread's searcher: no table of its own, it shares the main searcher's.
+Searcher::Searcher(HelperTag, int id) : helper(true), helperId(id) {
+    initLmr();
+    clearHistories();
+}
+
+void Searcher::setThreads(int n) {
+    threads = std::max(1, n);
+    helpers.clear();
 }
 
 void Searcher::initLmr() {
@@ -24,11 +37,17 @@ void Searcher::setHash(int mb) {
     U64 size = 1;
     while (size * 2 <= entries) size *= 2;
     tt.assign(size, TTEntry{});
+    ttp = tt.data();
     ttMask = size - 1;
 }
 
 void Searcher::clear() {
     std::fill(tt.begin(), tt.end(), TTEntry{});
+    clearHistories();
+    for (auto& h : helpers) h->clearHistories();
+}
+
+void Searcher::clearHistories() {
     std::memset(killers, 0, sizeof(killers));
     std::memset(history, 0, sizeof(history));
 #ifdef EXP
@@ -78,8 +97,9 @@ void Searcher::ponderHit() {
 Move Searcher::ponderMove(const Position& root, Move best) const {
     Position c = root;
     if (best == MOVE_NONE || !c.makeMove(best)) return MOVE_NONE;
-    const TTEntry& e = tt[c.key & ttMask];
-    if (e.key != c.key || e.move == MOVE_NONE) return MOVE_NONE;
+    const TTEntry* ep = ttFind(c.key);
+    if (!ep || ep->move == MOVE_NONE) return MOVE_NONE;
+    const TTEntry& e = *ep;
     MoveList ml;
     genMoves(c, ml, false);
     for (int i = 0; i < ml.n; i++)
@@ -175,7 +195,7 @@ int Searcher::qsearch(const Position& pos, int alpha, int beta, int ply) {
 
 #ifdef EXP
     // The hash table can answer quiescence nodes too: any stored entry is at least as deep.
-    TTEntry& qe = tt[pos.key & ttMask];
+    TTEntry& qe = *ttSlot(pos.key);
     if (qe.key == pos.key && qe.flag) {
         int s = qe.score;
         if (s >= MATE_BOUND) s -= ply; else if (s <= -MATE_BOUND) s += ply;
@@ -218,11 +238,16 @@ int Searcher::qsearch(const Position& pos, int alpha, int beta, int ply) {
     }
     if (inCheck && legal == 0) return -MATE + ply;
 #ifdef EXP
+#ifdef IDEA_TT
+    if (qe.key == pos.key ? qe.depth <= 0 : (qe.flag == 0 || qe.depth <= 0 || qe.age != ttAge)) {
+#else
     if (qe.key != pos.key || qe.depth <= 0) {   // never overwrite a deeper result for this position
+#endif
         int store = best;
         if (store >= MATE_BOUND) store += ply; else if (store <= -MATE_BOUND) store -= ply;
         if (qe.key != pos.key) qe.move = MOVE_NONE;
         qe.key = pos.key;
+        qe.age = ttAge;
         qe.score = int16_t(store);
         qe.depth = 0;
         qe.flag = best >= beta ? 2 : (best > qAlpha ? 1 : 3);
@@ -254,7 +279,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     if (timeUp()) return 0;
 
     // Transposition table probe
-    TTEntry& e = tt[pos.key & ttMask];
+    TTEntry& e = *ttSlot(pos.key);
     Move ttMove = MOVE_NONE;
 #ifdef EXP
     const Move skip = excluded[ply];
@@ -291,6 +316,21 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     if (!inCheck) staticEval += threatHist[pos.stm][tIdx] / 256;
 #endif
     evalStack[ply] = staticEval;
+#ifdef IDEA_TE
+    // A stored result for this position is a better guess than the raw evaluation when its
+    // bound points the same way.
+    if (!inCheck && ttFlag && ttDepth >= 0 && std::abs(ttScore) < MATE_BOUND
+        && (ttFlag == 1 || (ttFlag == 2 && ttScore > staticEval) || (ttFlag == 3 && ttScore < staticEval)))
+        staticEval = ttScore;
+#endif
+#ifdef IDEA_RZ
+    if (!pvNode && !inCheck && !root && depth <= 3 && skip == MOVE_NONE && std::abs(alpha) < MATE_BOUND
+        && staticEval + 300 * depth <= alpha) {
+        int v = qsearch(pos, alpha, alpha + 1, ply);
+        if (stop) return 0;
+        if (v <= alpha) return v;
+    }
+#endif
     // Is our position getting better compared with two plies ago?
     bool improving = !inCheck && ply >= 2 && staticEval > evalStack[ply - 2];
 
@@ -325,6 +365,32 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         }
     }
 
+#ifdef IDEA_PC
+    // ProbCut: a capture that still beats beta by a margin after a shallower search will
+    // almost surely beat beta at full depth.
+    if (!pvNode && !inCheck && !root && depth >= 5 && skip == MOVE_NONE && std::abs(beta) < MATE_BOUND) {
+        const int probBeta = beta + 170;
+        if (!(ttDepth >= depth - 3 && ttFlag && std::abs(ttScore) < MATE_BOUND && ttScore < probBeta)) {
+            MoveList pm;
+            genMoves(pos, pm, true);
+            scoreMoves(pos, pm, ttMove, ply, false);
+            for (int i = 0; i < pm.n; i++) {
+                Move m = pickMove(pm, i);
+                if (!see(pos, m, probBeta - staticEval)) continue;
+                Position c(pos, Position::LazyTag{});
+                if (!c.makeMove(m)) continue;
+                keyStack[rootKeyIdx + ply + 1] = c.key;
+                stPiece[ply + 2] = pos.board[moveFrom(m)];
+                stTo[ply + 2] = moveTo(m);
+                int sc = -qsearch(c, -probBeta, -probBeta + 1, ply + 1);
+                if (sc >= probBeta) sc = -search(c, -probBeta, -probBeta + 1, depth - 4, ply + 1, true);
+                if (stop) return 0;
+                if (sc >= probBeta) return sc;
+            }
+        }
+    }
+#endif
+
     MoveList ml;
     genMoves(pos, ml, false);
     scoreMoves(pos, ml, ttMove, ply);
@@ -348,6 +414,11 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
                 if (!pvNode && depth <= 5 && legal > (3 + depth * depth) / (2 - improving)) continue;
                 // Futility pruning: a quiet move is unlikely to lift a hopeless eval
                 if (!pvNode && depth <= 6 && staticEval + TV(T_FUT_BASE) + TV(T_FUT_MUL) * depth + unc <= alpha) continue;
+#ifdef IDEA_HP
+                // History pruning: moves that have repeatedly failed in similar positions
+                if (!pvNode && depth <= 4 && history[pos.stm][moveFrom(m)][moveTo(m)]
+                        + contScore(ply, pos.board[moveFrom(m)], moveTo(m)) < -1200 * depth) continue;
+#endif
                 // SEE pruning: the moved piece would simply be lost
                 if (depth <= 7 && !see(pos, m, -TV(T_SEE_QUIET) * depth)) continue;
             } else if (depth <= 6 && ml.scores[i] < 0 && !see(pos, m, -TV(T_SEE_CAP) * depth * depth)) {
@@ -489,12 +560,22 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     if (e.key == pos.key && e.flag == 1 && std::abs(e.score) >= MATE_BOUND && std::abs(store) < MATE_BOUND)
         return best;
 #endif
+#ifdef IDEA_TT
+    // A shallow bound must not wipe a much deeper result for the same position.
+    const bool exact = best < beta && best > origAlpha;
+    if (e.key == pos.key && e.flag && !exact && depth + 3 < e.depth) {
+        if (bestMove != MOVE_NONE && e.move == MOVE_NONE) e.move = bestMove;
+        e.age = ttAge;
+        return best;
+    }
+#endif
 #ifdef EXP
     if (bestMove != MOVE_NONE || e.key != pos.key) e.move = bestMove;   // keep a known good move
 #else
     e.move = bestMove;
 #endif
     e.key = pos.key;
+    e.age = ttAge;
     e.score = int16_t(store);
     e.depth = int8_t(depth);
     e.flag = best >= beta ? 2 : (best > origAlpha ? 1 : 3);
@@ -504,8 +585,9 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
 std::string Searcher::pvString(Position pos, int maxLen) const {
     std::string s;
     for (int i = 0; i < maxLen; i++) {
-        const TTEntry& e = tt[pos.key & ttMask];
-        if (e.key != pos.key || e.move == MOVE_NONE) break;
+        const TTEntry* ep = ttFind(pos.key);
+        if (!ep || ep->move == MOVE_NONE) break;
+        const TTEntry& e = *ep;
         Move m = parseMove(pos, moveToStr(e.move));   // verifies legality
         if (m == MOVE_NONE) break;
         s += (i ? " " : "") + moveToStr(m);
@@ -514,9 +596,43 @@ std::string Searcher::pvString(Position pos, int maxLen) const {
     return s;
 }
 
+const TTEntry* Searcher::ttFind(U64 key) const {
+#ifdef IDEA_TT
+    const TTEntry* a = &ttp[key & ttMask & ~1ULL];
+    if (a->key == key && a->flag) return a;
+    if (a[1].key == key && a[1].flag) return a + 1;
+    return nullptr;
+#else
+    const TTEntry& e = ttp[key & ttMask];
+    return (e.key == key && e.flag) ? &e : nullptr;
+#endif
+}
+
+TTEntry* Searcher::ttSlot(U64 key) {
+#ifdef IDEA_TT
+    // Two entries share a slot pair. A match is reused; otherwise the less valuable one
+    // (empty, then old, then shallow) is the one to replace.
+    TTEntry* a = &ttp[key & ttMask & ~1ULL];
+    TTEntry* b = a + 1;
+    if (a->key == key && a->flag) { a->age = ttAge; return a; }
+    if (b->key == key && b->flag) { b->age = ttAge; return b; }
+    auto worth = [&](const TTEntry* x) { return x->flag == 0 ? -1000 : int(x->depth) - 8 * int(uint8_t(ttAge - x->age)); };
+    return worth(a) <= worth(b) ? a : b;
+#else
+    return &ttp[key & ttMask];
+#endif
+}
+
+U64 Searcher::liveHelperNodes() const {
+    U64 t = 0;
+    for (auto& h : helpers) t += h->nodes;
+    return t;
+}
+
 Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
     limits = lim;
     RootSide = root.stm;
+    if (!helper) ttAge++;
     startMs = nowMs();
     stop = false;
     nodes = 0;
@@ -540,11 +656,41 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
     }
     if (best == MOVE_NONE) return MOVE_NONE;
 
+    // Lazy SMP: helper threads search the same root with the shared table, each skipping some
+    // depths so that they spread over different parts of the tree. Only this thread reports.
+    std::vector<std::thread> pool;
+    if (!helper && threads > 1) {
+        while (int(helpers.size()) < threads - 1) helpers.push_back(std::make_unique<Searcher>(HelperTag{}, int(helpers.size()) + 1));
+        Limits hl;
+        hl.depth = limits.depth;
+        for (auto& h : helpers) {
+            h->ttp = ttp; h->ttMask = ttMask; h->ttAge = ttAge;
+            h->contempt = contempt; h->gameKeys = gameKeys; h->rootSkip = rootSkip;
+            h->stop = false;
+            Searcher* hp = h.get();
+            pool.emplace_back([hp, &root, hl]() { hp->think(root, hl, true); });
+        }
+    }
+    auto stopHelpers = [&]() {
+        for (auto& h : helpers) h->stop = true;
+        for (auto& t : pool) t.join();
+        pool.clear();
+        U64 extra = 0;
+        for (auto& h : helpers) extra += h->nodes;
+        helperNodes = extra;
+    };
+    static const int skipSize[20]  = {1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4};
+    static const int skipPhase[20] = {0, 1, 0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 6, 7};
+
     int prev = 0, stable = 0;
     Move lastBest = MOVE_NONE;
     lastScore = 0;
     lastDepth = 0;
     for (int d = 1; d <= limits.depth; d++) {
+        if (helper && d > 1) {
+            int i = (helperId - 1) % 20;
+            if (((d + skipPhase[i]) / skipSize[i]) & 1) continue;
+        }
         rootBest = MOVE_NONE;
 #ifdef EXP
         rootDepth = d;
@@ -572,7 +718,8 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
             if (std::abs(score) >= MATE_BOUND)
                 std::cout << "mate " << (score > 0 ? (MATE - score + 1) / 2 : -(MATE + score + 1) / 2);
             else std::cout << "cp " << score;
-            std::cout << " nodes " << nodes << " nps " << nodes * 1000 / std::max(1LL, ms)
+            U64 tot = nodes + liveHelperNodes();
+            std::cout << " nodes " << tot << " nps " << tot * 1000 / std::max(1LL, ms)
                       << " time " << ms << " pv " << pvString(root, d) << std::endl;
         }
         long long soft = limits.softMs;
@@ -585,6 +732,7 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
         }
         if (!pondering && soft >= 0 && ms >= soft) break;
     }
+    stopHelpers();
     return best;
 }
 

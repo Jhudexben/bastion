@@ -305,7 +305,7 @@ int main(int argc, char** argv) {
         if (cmd == "uci") {
             std::cout << "id name " << ENGINE_NAME << "\nid author " << ENGINE_AUTHOR
                       << "\noption name Hash type spin default 64 min 1 max 65536"
-                      << "\noption name Threads type spin default 1 min 1 max 1"
+                      << "\noption name Threads type spin default 1 min 1 max 64"
                       << "\noption name Ponder type check default false"
                       << "\noption name Contempt type spin default 0 min -200 max 200"
                       << "\noption name UCI_Chess960 type check default false"
@@ -322,6 +322,7 @@ int main(int argc, char** argv) {
             std::string name, value, tok;
             ss >> tok >> name >> tok >> value;
             if (name == "Hash") { stopSearch(); searcher.setHash(std::max(1, std::stoi(value))); }
+            else if (name == "Threads") { stopSearch(); searcher.setThreads(std::clamp(std::stoi(value), 1, 64)); }
             else if (name == "UCI_Chess960") { stopSearch(); Chess960 = (value == "true"); }
             else if (name == "UCI_Variant") {
                 stopSearch();

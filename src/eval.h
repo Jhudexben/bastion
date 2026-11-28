@@ -18,4 +18,4 @@ bool isSealed(const Position& pos);
 // Set by the search: the side Bastion is playing (for draw aversion).
 extern int RootSide;
 // Uncertainty predicted for the last position evaluated (0 without a BST4 network).
-extern int LastUncert;
+extern thread_local int LastUncert;
