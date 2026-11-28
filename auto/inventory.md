@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-11-28 23:22 UTC
+# Kaggle inventory 2026-11-28 23:45 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,9 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-20261129-0030-nettest-pure-g5,bastion-20261129-0030-nettest-pure-g5,Anietie Ben,2026-11-28 23:22:41.130000,0
+anietieben/bastion-20261129-0215-lichess-threads,bastion-20261129-0215-lichess-threads,Anietie Ben,2026-11-28 23:45:36.957000,0
+anietieben/bastion-20261129-0215-idea-te2-tt2,bastion-20261129-0215-idea-te2-tt2,Anietie Ben,2026-11-28 23:45:36.447000,0
+anietieben/bastion-20261129-0030-nettest-pure-g5,bastion-20261129-0030-nettest-pure-g5,Anietie Ben,2026-11-28 23:22:42.113000,0
 anietieben/bastion-20261129-0030-lichess-smp,bastion-20261129-0030-lichess-smp,Anietie Ben,2026-11-28 23:22:40.507000,0
 anietieben/bastion-20261128-1620-idea-smp,bastion-20261128-1620-idea-smp,Anietie Ben,2026-11-28 13:14:19.757000,0
 anietieben/bastion-20261128-1620-idea-search-group3,bastion-20261128-1620-idea-search-group3,Anietie Ben,2026-11-28 13:14:17.920000,0
@@ -107,18 +109,18 @@ anietieben/checkpoint3,checkpoint3,110809092,2025-06-04 13:22:14.367000,0,0,0.12
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
+anietieben/bastion-20261129-0215-lichess-threads: RUNNING
+anietieben/bastion-20261129-0215-idea-te2-tt2: RUNNING
 anietieben/bastion-20261129-0030-nettest-pure-g5: RUNNING
 anietieben/bastion-20261129-0030-lichess-smp: RUNNING
 anietieben/bastion-20261128-1620-idea-smp: COMPLETE
 anietieben/bastion-20261128-1620-idea-search-group3: COMPLETE
 anietieben/bastion-20261128-1245-train-pure-g5: COMPLETE
-anietieben/bastion-20261128-1245-selfplay-pure-p4: RUNNING
-anietieben/bastion-20261128-1245-lichess: RUNNING
+anietieben/bastion-20261128-1245-selfplay-pure-p4: COMPLETE
+anietieben/bastion-20261128-1245-lichess: COMPLETE
 anietieben/bastion-20261123-2050-player-report: COMPLETE
 anietieben/bastion-20261123-1150-baseline-v08-long: COMPLETE
 anietieben/bastion-20261123-0935-selfplay-pure-p4: COMPLETE
 anietieben/bastion-20261123-0935-lichess: COMPLETE
 anietieben/bastion-20261123-0935-baseline-v08: COMPLETE
 anietieben/bastion-20261122-2310-sprt-r3: COMPLETE
-anietieben/bastion-20261122-2310-selfplay-pure-p4: COMPLETE
-anietieben/bastion-20261122-1817-baseline-pure-p4: COMPLETE
