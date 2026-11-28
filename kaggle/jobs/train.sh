@@ -29,7 +29,9 @@ SELF_N=$(find "$IN" -name 'self-*.bin' 2>/dev/null | wc -l)
 LEELA_N=$(find "$IN" -name 'leela-*.bin' 2>/dev/null | wc -l)
 echo "self-play files: $SELF_N ($(find "$IN" -name 'self-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {printf "%.1f", s/28/1e6}') million positions)"
 echo "leela files: $LEELA_N ($(find "$IN" -name 'leela-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {printf "%.1f", s/28/1e6}') million positions)"
-if [ "$SELF_N" = 0 ] && [ "$LEELA_N" = 0 ]; then echo "NO DATA: attach the data notebooks as inputs"; exit 1; fi
+DEEP_N=$(find "$IN" -name 'deep-*.bin' 2>/dev/null | wc -l)
+echo "deep-relabelled files: $DEEP_N"
+if [ "$SELF_N" = 0 ] && [ "$LEELA_N" = 0 ] && [ "$DEEP_N" = 0 ]; then echo "NO DATA: attach the data notebooks as inputs"; exit 1; fi
 # MIN_LEELA_M / MIN_SELF_M: refuse to train if less data than this (millions of positions) was found.
 LEELA_M=$(find "$IN" -name 'leela-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {print int(s/28/1e6)}')
 SELF_M=$(find "$IN" -name 'self-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {print int(s/28/1e6)}')
@@ -59,6 +61,21 @@ if [ "$LEELA_N" != 0 ]; then
     python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" \
         --passes 3 --max-seconds "$(secs "$LEELA_HOURS")" --ckpt "$CK/leela$TAG.pt" --out "$NETS/leela$TAG-s400.nnue" \
         && variants leela$TAG && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, leela done"
+fi
+if [ "$DEEP_N" != 0 ]; then
+    # Deep labels: fine-tune an existing network on positions relabelled with a ten-times deeper
+    # search, and, as a control, on the very same positions with their original labels.
+    INIT=$(find "$IN" "$CK" -name "${INIT_CK:-self-g5}.pt" 2>/dev/null | head -1)
+    [ -z "$INIT" ] && { echo "no checkpoint ${INIT_CK:-self-g5}.pt among the inputs"; ls -R "$IN" | head -40; }
+    for KIND in deep orig; do
+        [ -z "$INIT" ] && break
+        echo "=== $KIND: fine-tune of $(basename "$INIT") on $KIND-* positions"
+        cp "$INIT" "$CK/$KIND$TAG.pt"
+        python3 tools/train_gpu.py --data "$IN/**/$KIND-*.bin" --init "$INIT" \
+            --passes "${DEEP_PASSES:-6}" --lr 0.0003 --lr-end 0.00002 --max-seconds "$(secs "${DEEP_HOURS:-3}")" \
+            --ckpt "$CK/$KIND$TAG.pt" --out "$NETS/$KIND$TAG-s400.nnue" \
+            && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, $KIND done"
+    done
 fi
 if [ "$SELF_N" != 0 ] && [ -f "$CK/leela$TAG.pt" ]; then
     echo "=== mix: leela network fine-tuned on self-play data"

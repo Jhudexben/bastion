@@ -272,6 +272,64 @@ static void filterData(const std::string& in, const std::string& out, int margin
               << " in-check " << checks << " noisy " << noisy << std::endl;
 }
 
+// Relabels training records with a deeper search ("bastion relabel in out nodes [min_gap] [start] [count]").
+// With min_gap > 0 only records whose stored score and the network's static evaluation differ by
+// at least min_gap are searched and written: the positions the network gets most wrong.
+static void relabelData(const std::string& in, const std::string& out, U64 nodes, int minGap, U64 start, U64 count) {
+    FILE* fi = std::fopen(in.c_str(), "rb");
+    FILE* fo = std::fopen(out.c_str(), "ab");
+    // The same positions with their original labels go to a twin file (deep-* -> orig-*), so a
+    // control network can be trained on exactly the same positions.
+    std::string twin = out;
+    size_t at = twin.rfind("deep-");
+    if (at != std::string::npos) twin.replace(at, 5, "orig-"); else twin += ".orig";
+    FILE* fw = std::fopen(twin.c_str(), "ab");
+    if (!fi || !fo || !fw) { std::cout << "cannot open files" << std::endl; return; }
+    std::fseek(fi, long(start * sizeof(DataRec)), SEEK_SET);
+    Searcher s(16);
+    DataRec r;
+    U64 seen = 0, done = 0, skipped = 0, moved = 0;
+    double absDiff = 0;
+    auto t0 = std::chrono::steady_clock::now();
+    while ((count == 0 || seen < count) && std::fread(&r, sizeof(r), 1, fi) == 1) {
+        seen++;
+        bool bad = false;
+        std::string fen = recToFen(r, bad);
+        if (bad) { skipped++; continue; }
+        Position p;
+        p.setFen(fen);
+        if (popcount(p.bb(WHITE, KING)) != 1 || popcount(p.bb(BLACK, KING)) != 1 || p.inCheck()
+            || p.attacked(p.kingSq(p.stm ^ 1), p.stm)) { skipped++; continue; }
+        if (minGap > 0 && std::abs(int(r.score) - evaluate(p)) < minGap) { skipped++; continue; }
+        Limits lim;
+        lim.nodes = nodes;
+        s.gameKeys = {p.key};
+        s.think(p, lim, true);
+        int sc = s.lastScore;
+        if (std::abs(sc) >= 3000) { skipped++; continue; }
+        absDiff += std::abs(sc - r.score);
+        moved += std::abs(sc - r.score) >= 50;
+        std::fwrite(&r, sizeof(r), 1, fw);
+        r.score = int16_t(sc);
+        std::fwrite(&r, sizeof(r), 1, fo);
+        done++;
+        if (done % 20000 == 0) {
+            double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+            std::cout << "relabel: seen " << seen << " written " << done << " (" << int(done / sec) << "/s)"
+                      << " mean change " << int(absDiff / done) << " moved 50+ " << moved * 100 / done << "%" << std::endl;
+            std::fflush(fo);
+            std::fflush(fw);
+        }
+    }
+    double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    std::cout << "relabel done: seen " << seen << " written " << done << " skipped " << skipped
+              << " mean change " << (done ? int(absDiff / done) : 0) << " moved 50+ " << (done ? moved * 100 / done : 0)
+              << "% in " << int(sec) << " s" << std::endl;
+    std::fclose(fi);
+    std::fclose(fo);
+    std::fclose(fw);
+}
+
 int main(int argc, char** argv) {
     initBitboards();
     initZobrist();
@@ -290,6 +348,11 @@ int main(int argc, char** argv) {
     }
     if (argc > 3 && std::string(argv[1]) == "filter") {
         filterData(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 80);
+        return 0;
+    }
+    if (argc > 4 && std::string(argv[1]) == "relabel") {
+        relabelData(argv[2], argv[3], std::strtoull(argv[4], nullptr, 10), argc > 5 ? std::atoi(argv[5]) : 0,
+                    argc > 6 ? std::strtoull(argv[6], nullptr, 10) : 0, argc > 7 ? std::strtoull(argv[7], nullptr, 10) : 0);
         return 0;
     }
     if (argc > 5 && std::string(argv[1]) == "datagen") {

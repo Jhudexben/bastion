@@ -615,6 +615,7 @@ const TTEntry* Searcher::ttFind(U64 key) const {
 }
 
 TTEntry* Searcher::ttSlot(U64 key, int depth) {
+    (void)depth;
 #ifdef IDEA_TT2
     // Two-tier bucket: slot a holds the deepest recent result, slot b always takes the newest.
     TTEntry* a = &ttp[key & ttMask & ~1ULL];

@@ -147,3 +147,9 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
 - 2026-11-29: opening-book data check: 407 standard bot games, 369 distinct 16-ply lines, only 2 of
   367 same-opponent pairs repeated 16 plies, no repeated losses. A self-learning book has almost
   nothing to learn yet and no opponent is exploiting determinism, so it is parked.
+- 2026-11-29: label quality of the pure data. Self-play labels come from 3,000-node searches.
+  Re-searching the same positions at 3,000 nodes moves the score by 48 cp on average (27% of
+  positions by 50+): the labels carry about 50 cp of noise. At 30,000 nodes the mean change is
+  72 cp (35% by 50+). New "bastion relabel" command and relabel job (pure: p4 net, no outside
+  engine) writes deep-* and twin orig-* files; train.sh then fine-tunes g5 on each (DEEP_N), so the
+  deep-label network has an exact control trained on the same positions.
