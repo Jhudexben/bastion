@@ -42652,3 +42652,207 @@ could not check leftover challenges: HTTPError
                     INFO     Next challenge will be created   matchmaking.py:320
                              after Sat Nov 28 23:13:44 2026                     
                     INFO     Challenge id is None.            matchmaking.py:292
+[11/28/26 23:13:47] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking rapid game with opponent matchmaking.py:211
+                             rating in [2543, 3143] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 475 online bots            matchmaking.py:222
+                    INFO     Choosing from 121 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge little-0 for a    matchmaking.py:290
+                             standard game.                                     
+[11/28/26 23:13:48] INFO     Challenge id is ZGPP1qtQ.        matchmaking.py:292
+                    INFO     --- Process Used. Count: 1. IDs: lichess_bot.py:319
+                             ['ZGPP1qtQ']                                       
+[11/28/26 23:13:49] INFO     +++                              lichess_bot.py:708
+                             https://lichess.org/ZGPP1qtQ/bla                   
+                             ck Rapid vs BOT little-0 (2955)                    
+                             (ZGPP1qtQ)                                         
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/ZGPP1qtQ/bla                   
+                             ck [player] little-0: Hi! I'm                      
+                             little-0. Good luck! Type !help                    
+                             for a list of commands I can                       
+                             respond to.                                        
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/ZGPP1qtQ/bla                   
+                             ck [spectator] little-0: Hi! I'm                   
+                             little-0. Type !help for a list                    
+                             of commands I can respond to.                      
+[11/28/26 23:13:59] INFO     ***                             conversation.py:100
+                             https://lichess.org/ZGPP1qtQ/bl                    
+                             ack [player] BastionEngine: Hi!                    
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/ZGPP1qtQ/bl                    
+                             ack [spectator] BastionEngine:                     
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+[11/28/26 23:14:00] INFO                                      lichess_bot.py:938
+                    INFO     move: 1                          lichess_bot.py:939
+                    INFO     Got move e7e5 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:14:01] INFO     ***                              conversation.py:58
+                             https://lichess.org/ZGPP1qtQ/bla                   
+                             ck [player] BastionEngine: Hi!                     
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/ZGPP1qtQ/bla                   
+                             ck [spectator] BastionEngine:                      
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+[11/28/26 23:14:15] INFO                                      lichess_bot.py:938
+                    INFO     move: 2                          lichess_bot.py:939
+[11/28/26 23:14:16] INFO     Got move g8f6 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:14:35] INFO                                      lichess_bot.py:938
+                    INFO     move: 3                          lichess_bot.py:939
+                    INFO     Got move d7d6 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:14:49] INFO                                      lichess_bot.py:938
+                    INFO     move: 4                          lichess_bot.py:939
+                    INFO     Got move f6e4 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:15:06] INFO                                      lichess_bot.py:938
+                    INFO     move: 5                          lichess_bot.py:939
+                    INFO     Got move d6d5 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:15:19] INFO                                      lichess_bot.py:938
+                    INFO     move: 6                          lichess_bot.py:939
+                    INFO     Got move b8c6 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:15:45] INFO                                      lichess_bot.py:938
+                    INFO     move: 7                          lichess_bot.py:939
+[11/28/26 23:15:46] INFO     Got move f8e7 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:16:16] INFO                                      lichess_bot.py:938
+                    INFO     move: 8                          lichess_bot.py:939
+[11/28/26 23:16:17] INFO     Got move c6b4 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:16:36] INFO                                      lichess_bot.py:938
+                    INFO     move: 9                          lichess_bot.py:939
+[11/28/26 23:16:37] INFO     Got move c8f5 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:17:20] INFO                                      lichess_bot.py:938
+                    INFO     move: 10                         lichess_bot.py:939
+                    INFO     Got move d8d7 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:17:36] INFO                                      lichess_bot.py:938
+                    INFO     move: 11                         lichess_bot.py:939
+                    INFO     Got move f5d7 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:17:46] INFO                                      lichess_bot.py:938
+                    INFO     move: 12                         lichess_bot.py:939
+[11/28/26 23:17:47] INFO     Got move d7f5 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:18:36] INFO                                      lichess_bot.py:938
+                    INFO     move: 13                         lichess_bot.py:939
+                    INFO     Got move b4c2 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:18:49] INFO                                      lichess_bot.py:938
+                    INFO     move: 14                         lichess_bot.py:939
+                    INFO     Got move c2a1 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:19:00] INFO                                      lichess_bot.py:938
+                    INFO     move: 15                         lichess_bot.py:939
+                    INFO     Got move e8d7 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:19:15] INFO                                      lichess_bot.py:938
+                    INFO     move: 16                         lichess_bot.py:939
+[11/28/26 23:19:16] INFO     Got move a1b3 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:19:34] INFO                                      lichess_bot.py:938
+                    INFO     move: 17                         lichess_bot.py:939
+[11/28/26 23:19:35] INFO     Got move f5g6 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:19:47] INFO                                      lichess_bot.py:938
+                    INFO     move: 18                         lichess_bot.py:939
+                    INFO     Got move d7c8 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:20:04] INFO                                      lichess_bot.py:938
+                    INFO     move: 19                         lichess_bot.py:939
+[11/28/26 23:20:05] INFO     Got move h8d8 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:20:15] INFO                                      lichess_bot.py:938
+                    INFO     move: 20                         lichess_bot.py:939
+                    INFO     Got move e4d2 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:20:26] INFO                                      lichess_bot.py:938
+                    INFO     move: 21                         lichess_bot.py:939
+                    INFO     Got move h7g6 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:20:38] INFO                                      lichess_bot.py:938
+                    INFO     move: 22                         lichess_bot.py:939
+[11/28/26 23:20:39] INFO     Got move e7f6 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:20:52] INFO                                      lichess_bot.py:938
+                    INFO     move: 23                         lichess_bot.py:939
+[11/28/26 23:20:53] INFO     Got move b3d2 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:21:09] INFO                                      lichess_bot.py:938
+                    INFO     move: 24                         lichess_bot.py:939
+                    INFO     Got move d8d4 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:21:18] INFO                                      lichess_bot.py:938
+                    INFO     move: 25                         lichess_bot.py:939
+                    INFO     Got move c8b8 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:21:27] INFO                                      lichess_bot.py:938
+                    INFO     move: 26                         lichess_bot.py:939
+[11/28/26 23:21:28] INFO     Got move g6g5 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:22:25] INFO                                      lichess_bot.py:938
+                    INFO     move: 27                         lichess_bot.py:939
+                    INFO     Got move b8a8 from chessdb.cn engine_wrapper.py:872
+                             for game ZGPP1qtQ                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+a newer bot run was requested: stopping this one
+[11/28/26 23:22:34] INFO     Termination requested -         lichess_bot.py:1374
+                             stopping restart cycle                             
+# Lichess session: BastionEngine
+
+Profile: https://lichess.org/@/BastionEngine
+
+| Speed | Rating | Games | Provisional |
+|---|---|---|---|
+| bullet | 2791 | 61 | no |
+| blitz | 2812 | 283 | no |
+| rapid | 2843 | 94 | no |
+| classical | 3000 | 0 | yes |
+
+This session: 9 wins, 30 draws, 3 losses (42 games)
+job exit status: 0
