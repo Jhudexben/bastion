@@ -130,3 +130,7 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   against the current engine: TT +26, TE +9, RZ -44, PC +17, HP 0 (all inside the error); all five
   together -127 over 40 games, so the combination or one part may be wrong. Full SPRTs queued.
   2 threads reached depth 23 against 22 for 1 thread in 8 seconds.
+- 2026-11-28 (full SPRTs, 10+0.1): SMP2 +52 (148 games) ACCEPTED, SMP3 +82 (86 games) ACCEPTED, so the
+  bot now runs 3 threads. TT -32, TE -62, RZ -28 REJECTED. PC -6 and HP +4 inconclusive (neutral,
+  not merged). The quick two-core smoke tests were misleading for TT and TE.
+- 2026-11-28: pure generation 5 trained (self-g5-s400, plain 512, val 0.00764). Tested next.
