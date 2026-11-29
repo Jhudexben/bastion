@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <iostream>
 #include <random>
 #include <sstream>
@@ -17,6 +18,12 @@ static const char* ENGINE_AUTHOR = "Anietie Ben";
 static Position pos;
 static Searcher searcher;
 static std::thread worker;
+
+// Contempt (draw score for the side Bastion plays). With RatingContempt > 0 it also grows by
+// that many centipawns per 100 rating points the opponent is below Bastion (and shrinks when the
+// opponent is stronger): avoid draws against weaker opponents, accept them against stronger ones.
+static int baseContempt = 0, ratingContempt = 0, ownRating = 2800, oppRating = -1;
+static void applyContempt();
 
 static void stopSearch() {
     searcher.stop = true;
@@ -130,7 +137,15 @@ static void bench() {
 struct DataRec { U64 occ; uint8_t pcs[16]; int16_t score; uint8_t result; uint8_t stm; };
 #pragma pack(pop)
 
-static void datagen(int games, U64 nodesPerMove, U64 seed, const std::string& out) {
+static void datagen(int games, U64 nodesPerMove, U64 seed, const std::string& out, const std::string& startFile = "") {
+    // Optional start positions (one FEN per line): each game starts from a random one, plus two
+    // random moves, instead of the opening position plus eight or nine random moves.
+    std::vector<std::string> starts;
+    if (!startFile.empty()) {
+        std::ifstream sf(startFile);
+        for (std::string l; std::getline(sf, l);) if (l.size() > 10) starts.push_back(l);
+        std::cout << "datagen: " << starts.size() << " start positions" << std::endl;
+    }
     std::mt19937_64 rng(seed);
     FILE* f = std::fopen(out.c_str(), "ab");
     if (!f) { std::cout << "cannot open " << out << std::endl; return; }
@@ -139,12 +154,12 @@ static void datagen(int games, U64 nodesPerMove, U64 seed, const std::string& ou
     auto t0 = std::chrono::steady_clock::now();
     for (int g = 0; g < games; g++) {
         Position p;
-        p.setFen(START_FEN);
+        p.setFen(starts.empty() ? START_FEN : starts[rng() % starts.size()]);
         s.clear();
         std::vector<U64> keys{p.key};
         bool ok = true;
         // Random opening moves give every game a different start
-        for (int i = 0, n = 8 + (g & 1); i < n && ok; i++) {
+        for (int i = 0, n = starts.empty() ? 8 + (g & 1) : 2; i < n && ok; i++) {
             MoveList ml;
             genMoves(p, ml, false);
             Move legal[256]; int cnt = 0;
@@ -171,7 +186,7 @@ static void datagen(int games, U64 nodesPerMove, U64 seed, const std::string& ou
             s.gameKeys = keys;
             Move m = s.think(p, lim, true);
             int sc = s.lastScore;
-            if (ply == 0 && std::abs(sc) > 300) { recs.clear(); result = -2; break; }   // lopsided opening
+            if (ply == 0 && std::abs(sc) > (starts.empty() ? 300 : 1000)) { recs.clear(); result = -2; break; }   // lopsided opening
             int ws = p.stm == WHITE ? sc : -sc;
             if (std::abs(sc) >= 1500) { if (++winCnt >= 4) { result = ws > 0 ? 2 : 0; break; } } else winCnt = 0;
             if (ply >= 60 && std::abs(sc) <= 8) { if (++drawCnt >= 12) { result = 1; break; } } else drawCnt = 0;
@@ -313,6 +328,7 @@ static void relabelData(const std::string& in, const std::string& out, U64 nodes
         r.score = int16_t(sc);
         std::fwrite(&r, sizeof(r), 1, fo);
         done++;
+        if (done % 1000 == 0) { std::fflush(fo); std::fflush(fw); }   // a timeout kill loses little
         if (done % 20000 == 0) {
             double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
             std::cout << "relabel: seen " << seen << " written " << done << " (" << int(done / sec) << "/s)"
@@ -351,6 +367,15 @@ static void dumpFens(const std::string& in, U64 start, U64 count) {
     std::fclose(fi);
 }
 
+static void applyContempt() {
+    int c = baseContempt;
+    if (ratingContempt > 0 && oppRating > 0)
+        c += std::clamp((ownRating - oppRating) * ratingContempt / 100, -3 * ratingContempt, 6 * ratingContempt);
+    searcher.contempt = std::clamp(c, -100, 150);
+    if (oppRating > 0 && ratingContempt > 0)
+        std::cout << "info string contempt " << searcher.contempt << " (opponent " << oppRating << ")" << std::endl;
+}
+
 int main(int argc, char** argv) {
     initBitboards();
     initZobrist();
@@ -381,7 +406,8 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (argc > 5 && std::string(argv[1]) == "datagen") {
-        datagen(std::atoi(argv[2]), std::strtoull(argv[3], nullptr, 10), std::strtoull(argv[4], nullptr, 10), argv[5]);
+        datagen(std::atoi(argv[2]), std::strtoull(argv[3], nullptr, 10), std::strtoull(argv[4], nullptr, 10), argv[5],
+                argc > 6 ? argv[6] : "");
         return 0;
     }
 
@@ -396,6 +422,9 @@ int main(int argc, char** argv) {
                       << "\noption name Threads type spin default 1 min 1 max 64"
                       << "\noption name Ponder type check default false"
                       << "\noption name Contempt type spin default 0 min -200 max 200"
+                      << "\noption name RatingContempt type spin default 0 min 0 max 50"
+                      << "\noption name OwnRating type spin default 2800 min 0 max 4000"
+                      << "\noption name UCI_Opponent type string default <empty>"
                       << "\noption name UCI_Chess960 type check default false"
                       << "\noption name UCI_Variant type combo default chess var chess var kingofthehill var 3check";
             for (int i = 0; i < T_COUNT; i++)
@@ -418,7 +447,17 @@ int main(int argc, char** argv) {
                 searcher.clear();            // stored results belong to the other rule set
                 pos.setFen(START_FEN);
             }
-            else if (name == "Contempt") { stopSearch(); searcher.contempt = std::clamp(std::stoi(value), -200, 200); }
+            else if (name == "Contempt") { stopSearch(); baseContempt = std::clamp(std::stoi(value), -200, 200); applyContempt(); }
+            else if (name == "RatingContempt") { stopSearch(); ratingContempt = std::clamp(std::stoi(value), 0, 50); applyContempt(); }
+            else if (name == "OwnRating") { stopSearch(); ownRating = std::stoi(value); applyContempt(); }
+            else if (name == "UCI_Opponent") {
+                // "<title|none> <rating|none> <computer|human> <name>": only the rating is used.
+                stopSearch();
+                std::string rating;
+                ss >> rating;
+                oppRating = (!rating.empty() && std::isdigit((unsigned char)rating[0])) ? std::stoi(rating) : -1;
+                applyContempt();
+            }
             else if (!value.empty() && (std::isdigit((unsigned char)value[0]) || value[0] == '-')
                      && (stopSearch(), setTunable(name.c_str(), std::stoi(value)))) searcher.initLmr();
             else if (name == "EvalFile") {

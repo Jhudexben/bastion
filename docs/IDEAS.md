@@ -164,3 +164,9 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   0.75; static vs Stockfish 20k corr 0.56; Bastion 20k vs Stockfish 20k corr 0.70. New DAgger job:
   positions from Bastion's own games, labelled by Stockfish 17.1 WDL (converted to the 400 scale),
   sfall (all) and sfhard (disagreement >= 0.12 expected score, about 45%). Fine-tune n6 on each.
+- 2026-11-29: rating-based contempt: UCI_Opponent (sent by lichess-bot) gives the opponent's rating;
+  contempt = Contempt + RatingContempt x (OwnRating - opponent) / 100, capped. Bot: 15 + 10 per 100
+  points (55 against a 2400 bot, -15 against 3100). Lichess only; judge it on Lichess results.
+- 2026-11-29: learn_games job: 5,275 critical positions from the bot's 408 standard games (evaluation
+  fell 0.6+ within 3 own moves, or lost games after move 10); short self-play from each (datagen now
+  takes a start-position file); relabelled at 30k nodes; deep-crit with orig-crit control.
