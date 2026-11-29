@@ -48,3 +48,13 @@ threat inputs AD: 10080 features, up to 88 per position
    450.7M seen   75.2%  train 0.01518  val 0.01628  lr 0.000170  125k/s  60 min
    526.1M seen   87.7%  train 0.01547  val 0.01590  lr 0.000066  125k/s  70 min
 finished: 599.6M positions seen, val 0.01573, 80 min
+=== AE
+threat inputs AE: 10752 features, up to 72 per position
+    82.2M seen   13.7%  train 0.01832  val 0.02033  lr 0.000956  137k/s  10 min
+   164.9M seen   27.5%  train 0.01544  val 0.01869  lr 0.000830  137k/s  20 min
+   247.6M seen   41.3%  train 0.01510  val 0.01783  lr 0.000646  137k/s  30 min
+   330.4M seen   55.1%  train 0.01507  val 0.01707  lr 0.000438  138k/s  40 min
+   413.1M seen   68.9%  train 0.01513  val 0.01652  lr 0.000244  138k/s  50 min
+   495.8M seen   82.7%  train 0.01538  val 0.01611  lr 0.000100  138k/s  60 min
+   578.4M seen   96.5%  train 0.01556  val 0.01580  lr 0.000033  138k/s  70 min
+finished: 599.6M positions seen, val 0.01576, 73 min
