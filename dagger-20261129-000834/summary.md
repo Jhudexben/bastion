@@ -1,0 +1,12 @@
+# DAgger 20261129-000854
+- expert Stockfish 17.1 at 20000 nodes, disagreement gap 0.12 (expected score)
+- worker 0: labelled 477270, hard 217122 (45%), 14/s, mean |diff| 0.143
+- labelled 1905776 positions, 864644 disagreements (45%)
+- sfall-20261129-000854-0.bin, 13363560 bytes
+- sfall-20261129-000854-1.bin, 13399652 bytes
+- sfall-20261129-000854-2.bin, 13250160 bytes
+- sfall-20261129-000854-3.bin, 13348356 bytes
+- sfhard-20261129-000854-0.bin, 6079416 bytes
+- sfhard-20261129-000854-1.bin, 6048700 bytes
+- sfhard-20261129-000854-2.bin, 6021232 bytes
+- sfhard-20261129-000854-3.bin, 6060684 bytes
