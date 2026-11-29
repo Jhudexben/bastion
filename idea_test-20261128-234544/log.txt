@@ -1,0 +1,12 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+src/search.cpp: In member function ‘TTEntry* Searcher::ttSlot(U64, int)’:
+src/search.cpp:617:40: warning: unused parameter ‘depth’ [-Wunused-parameter]
+  617 | TTEntry* Searcher::ttSlot(U64 key, int depth) {
+      |                                    ~~~~^~~~~
+cp nets/bastion-n6.nnue bastion.nnue
+tests: TE2 TT2; 18000 seconds each at 10+0.1
+=== TE2
+A vs B: +37 =181 -70  score 44.3% over 288 games
+Elo difference: -40  (95% interval -65 to -16)
+SPRT [0.0, 10.0]: LLR -2.98 (accept above +2.94, reject below -2.94)
+SPRT verdict: REJECTED
