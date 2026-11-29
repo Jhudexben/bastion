@@ -157,7 +157,8 @@ class Chunks:
         nxt = {}
 
         def load(i):
-            nxt[i] = np.concatenate([self.read(self.pieces[j]) for j in groups[i]])
+            raw = np.concatenate([self.read(self.pieces[j]) for j in groups[i]])
+            nxt[i] = (raw,) + threat_arrays(raw) if THREATS else raw   # threats computed while the GPU works
 
         t = threading.Thread(target=load, args=(0,)); t.start()
         for i in range(len(groups)):
@@ -176,6 +177,46 @@ def expand_files(patterns):
     return files
 
 
+# ---------------------------------------------------------------- threat inputs (experimental)
+THREAT_CAP = {"A": 64, "B": 64, "C": 24, "D": 24, "E": 8}
+THREATS = None   # set by setup_threats: dict(lib, mask, count, maxper)
+
+
+def setup_threats(letters):
+    """Loads (building if needed) the C++ threat-feature code shared with the engine."""
+    global THREATS
+    import ctypes
+    mask = sum(1 << "ABCDE".index(c) for c in letters.upper())
+    lib_path = os.environ.get("BASTION_THREATS_LIB", "/tmp/libthreats.so")
+    if not os.path.exists(lib_path):
+        src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+        subprocess.run(["g++", "-O3", "-march=native", "-std=c++17", "-shared", "-fPIC", "-DNDEBUG",
+                        os.path.join(src, "threats.cpp"), os.path.join(src, "bitboard.cpp"), "-o", lib_path], check=True)
+    lib = ctypes.CDLL(lib_path)
+    count = lib.bastion_threat_count(mask)
+    maxper = min(160, sum(THREAT_CAP[c] for c in letters.upper()))
+    THREATS = dict(lib=lib, mask=mask, count=count, maxper=maxper)
+    print(f"threat inputs {letters.upper()}: {count} features, up to {maxper} per position", flush=True)
+
+
+def threat_arrays(raw_np, threads=4):
+    """(N, 28) uint8 records -> White-view and Black-view feature lists (N, maxper) int32."""
+    import ctypes
+    T = THREATS
+    n = len(raw_np)
+    raw_np = np.ascontiguousarray(raw_np)
+    tw = np.empty((n, T["maxper"]), np.int32); tb = np.empty((n, T["maxper"]), np.int32)
+    P = ctypes.POINTER
+    def run(a, b):
+        T["lib"].bastion_threats(raw_np[a:b].ctypes.data_as(P(ctypes.c_uint8)), b - a, T["maxper"], T["mask"],
+                                 tw[a:b].ctypes.data_as(P(ctypes.c_int32)), tb[a:b].ctypes.data_as(P(ctypes.c_int32)))
+    step = (n + threads - 1) // threads
+    ts = [threading.Thread(target=run, args=(i, min(n, i + step))) for i in range(0, n, step)]
+    for t in ts: t.start()
+    for t in ts: t.join()
+    return tw, tb
+
+
 # ---------------------------------------------------------------- torch code
 def build(torch, hidden, buckets, device, seed=1, heads=0):
     g = torch.Generator().manual_seed(seed)
@@ -188,6 +229,8 @@ def build(torch, hidden, buckets, device, seed=1, heads=0):
         "b2": torch.zeros(buckets),
     }
     # Extra outputs: draw chance (logit) and the expected error of the main output.
+    if THREATS:
+        params["wt"] = torch.zeros(THREATS["count"] + 1, hidden)   # starts at zero: the plain net
     if heads >= 1:
         params["wd"] = torch.randn(buckets, 2 * hidden, generator=g) * 0.01
         params["bd"] = torch.zeros(buckets)
@@ -247,10 +290,14 @@ def mirror(torch, idx):
     return torch.where(idx == PAD, idx, flipped)
 
 
-def forward(torch, P, xs, xn, bucket, all_heads=False):
+def forward(torch, P, xs, xn, bucket, all_heads=False, ts=None, tn=None):
     F = torch.nn.functional
     a = F.embedding_bag(xs, P["w1"], mode="sum", padding_idx=PAD) + P["b1"]
     b = F.embedding_bag(xn, P["w1"], mode="sum", padding_idx=PAD) + P["b1"]
+    if ts is not None:
+        pad_t = P["wt"].shape[0] - 1
+        a = a + F.embedding_bag(ts, P["wt"], mode="sum", padding_idx=pad_t)
+        b = b + F.embedding_bag(tn, P["wt"], mode="sum", padding_idx=pad_t)
     a = a.clamp(0, 1); b = b.clamp(0, 1)
     hcat = torch.cat([a * a, b * b], dim=1)
     pick = lambda h, w, bias: (h @ P[w].t() + P[bias]).gather(1, bucket[:, None]).squeeze(1)
@@ -357,6 +404,7 @@ def main():
     ap.add_argument("--scale", type=int, default=400, help="output scale written into the net file")
     ap.add_argument("--export-only", action="store_true", help="write --out from --init and exit")
     ap.add_argument("--selftest", default="", help="path to the engine; run the checks and exit")
+    ap.add_argument("--threats", default="", help="experimental threat inputs: any of A B C D E (see src/threats.h)")
     args = ap.parse_args()
 
     import torch
@@ -365,6 +413,9 @@ def main():
         rows = torch.load(args.init, map_location="cpu")["params"]["w1"].shape[0]
         set_inputs((rows - 1) // 768)
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    if args.threats:
+        setup_threats(args.threats)
+        if args.group == 6: args.group = 2      # the feature lists take host memory
     files = expand_files(args.data)
     if not files:
         print("no data files found for", args.data); sys.exit(1)
@@ -382,8 +433,9 @@ def main():
 
     data = Chunks(files, args.chunk, args.group, args.val, seed=1)
     print(f"{data.total:,} training positions", flush=True)
-    val_raw = np.concatenate([Chunks.read((f, 0, args.val)) for f in files[:8]])
-    val_raw = torch.from_numpy(val_raw.copy()).to(device)
+    val_np = np.concatenate([Chunks.read((f, 0, args.val)) for f in files[:8]])
+    val_raw = torch.from_numpy(val_np.copy()).to(device)
+    val_t = threat_arrays(val_np) if THREATS else None
 
     if args.init:
         ck = torch.load(args.init, map_location=device)
@@ -404,27 +456,42 @@ def main():
             p = max(p, (time.time() - t0) / args.max_seconds)
         return min(p, 1.0)
 
+    def threat_views(raw_rows, tw_np, tb_np):
+        tw = torch.from_numpy(np.ascontiguousarray(tw_np)).to(device).long()
+        tb = torch.from_numpy(np.ascontiguousarray(tb_np)).to(device).long()
+        stm = raw_rows[:, 27].bool()[:, None]
+        return torch.where(stm, tb, tw), torch.where(stm, tw, tb)
+
     def validate():
         tot, n = 0.0, 0
         with torch.no_grad():
             for i in range(0, len(val_raw), 65536):
                 xs, xn, bucket, score, result = decode(torch, val_raw[i:i + 65536], buckets)
-                out = forward(torch, P, xs, xn, bucket)
+                ts = tn = None
+                if val_t is not None:
+                    ts, tn = threat_views(val_raw[i:i + 65536], val_t[0][i:i + 65536], val_t[1][i:i + 65536])
+                out = forward(torch, P, xs, xn, bucket, ts=ts, tn=tn)
                 tot += float(((torch.sigmoid(out) - target_of(torch, score, result, args.wdl)) ** 2).sum())
                 n += len(xs)
         return tot / max(n, 1)
 
     def save():
         W = to_numpy(P)
-        export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale, head_pairs(W))
+        if not THREATS:   # the engine cannot read threat nets yet: checkpoint only
+            export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale, head_pairs(W))
         if args.ckpt:
             torch.save({"params": {k: v.detach().cpu() for k, v in P.items()}}, args.ckpt)
 
     step, seen, run, nrun, last_report, done = 0, 0, 0.0, 0, t0, False
     while not done:
-        for raw_np in data.one_pass():
+        for item in data.one_pass():
+            if THREATS:
+                raw_np, tw_np, tb_np = item
+            else:
+                raw_np = item
             raw = torch.from_numpy(raw_np).to(device)
-            perm = torch.randperm(len(raw), device=device)
+            perm_np = np.random.permutation(len(raw))
+            perm = torch.from_numpy(perm_np).to(device)
             for i in range(0, len(raw) - args.batch + 1, args.batch):
                 p = progress(step)
                 if p >= 1.0:
@@ -433,10 +500,15 @@ def main():
                 lr = args.lr_end + 0.5 * (args.lr - args.lr_end) * (1 + np.cos(np.pi * p))
                 for gr in opt.param_groups:
                     gr["lr"] = lr
-                xs, xn, bucket, score, result = decode(torch, raw[perm[i:i + args.batch]], buckets)
-                if step & 1 and IB == 1:
+                rows = raw[perm[i:i + args.batch]]
+                xs, xn, bucket, score, result = decode(torch, rows, buckets)
+                ts = tn = None
+                if THREATS:
+                    sel = perm_np[i:i + args.batch]
+                    ts, tn = threat_views(rows, tw_np[sel], tb_np[sel])
+                elif step & 1 and IB == 1:
                     xs, xn = mirror(torch, xs), mirror(torch, xn)
-                out, dl, ul = forward(torch, P, xs, xn, bucket, all_heads=True)
+                out, dl, ul = forward(torch, P, xs, xn, bucket, all_heads=True, ts=ts, tn=tn)
                 pr, tg = torch.sigmoid(out), target_of(torch, score, result, args.wdl)
                 loss = ((pr - tg) ** 2).mean()
                 if dl is not None:      # draw chance: was this game drawn?
@@ -447,10 +519,12 @@ def main():
                 loss.backward()
                 opt.step()
                 with torch.no_grad():
-                    for k in ("w1", "w2", "wd", "wu"):
+                    for k in ("w1", "w2", "wd", "wu", "wt"):
                         if k in P:
                             P[k].clamp_(-CLIP, CLIP)
                     P["w1"][PAD] = 0
+                    if "wt" in P:
+                        P["wt"][-1] = 0
                 step += 1; seen += args.batch
                 if step % 50 == 0:
                     run += float(loss); nrun += 1

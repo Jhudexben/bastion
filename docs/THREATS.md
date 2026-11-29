@@ -20,3 +20,14 @@ Steps:
    from scratch first; incremental updates only if the idea passes).
 4. Train a 512 net with threats on the same Leela data as n6 and compare val loss and Elo, with a
    plain 512 net trained the same length as the control.
+
+Update 2026-11-29: five feature groups (src/threats.h), each on its own switch:
+A attacker -> attacked piece on square (9,216); B Stockfish-style full pairs, attacker square
+included, reachable pairs only (90,384); C king zone: empty squares next to a king attacked, by
+piece, direction and king region (768); D pins and x-rays: slider, piece in between, piece behind
+(864); E loose pieces: attacked by a cheaper piece, or attacked and undefended (1,536).
+Measured per middlegame position: A 24 active, B 24, C 7.5, D 7, E 0.5; all together 63 active and
+2.3 us per position on one core. Pin and loose-piece features unit-checked on a hand-made position.
+Trainer: --threats letters adds a zero-initialised table, so a threat net starts as the plain net.
+threat_test job trains plain, A, AB, AC, AD, AE and ABCDE on the same 600M Leela positions with the
+same validation set and compares the losses. Engine support only for the winner.
