@@ -2,3 +2,5 @@ g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread 
 cp nets/bastion-p4.nnue bastion.nnue
 relabel: 8 input files, 4 processes, 30000 nodes, 11 hours, net -rw-r--r-- 1 root root 803888 Nov 29 00:17 bastion.nnue
 progress: 163510 positions relabelled
+results pushed (Progress: relabel 20261129-001757, 163510 positions)
+progress: 328338 positions relabelled
