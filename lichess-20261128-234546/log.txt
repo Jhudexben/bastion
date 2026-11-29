@@ -1,0 +1,2453 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread -DTM_NEW src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+src/search.cpp: In member function ‘TTEntry* Searcher::ttSlot(U64, int)’:
+src/search.cpp:617:40: warning: unused parameter ‘depth’ [-Wunused-parameter]
+  617 | TTEntry* Searcher::ttSlot(U64 key, int depth) {
+      |                                    ~~~~^~~~~
+cp nets/bastion-n6.nnue bastion.nnue
+time management: new
+info string network loaded, hidden size 512
+bench nodes 207395 time 292 nps 710256
+bigframes 2.51.0 requires rich<14,>=12.4.4, but you have rich 15.0.0 which is incompatible.
+colour patch: applied (challenges now ask for a random colour)
+account upgrade: {"error":"You already have games played. Make a new account."}
+opening book: chessdb (first moves only)
+config written (token not shown)
+could not check leftover challenges: HTTPError
+[11/28/26 23:46:11] INFO                                     lichess_bot.py:1297
+                                 .   _/|                                        
+                                 .  // o\                                       
+                                 .  || ._)  lichess-bot                         
+                             2026.11.22.1 on Linux 6.18.55+                     
+                                 .  //__\                                       
+                                 .  )___(   Play on Lichess                     
+                             with a bot                                         
+                                                                                
+                    WARNING  A bot is only allowed to play 100      config.py:76
+                             games per day against other bots.                  
+                             Please check your config file to make              
+                             sure your bot won't use up all its                 
+                             allotted games quickly.                            
+                    INFO     Checking engine configuration   lichess_bot.py:1303
+                             ...                                                
+[11/28/26 23:46:12] INFO     Engine configuration OK         lichess_bot.py:1306
+[11/28/26 23:46:13] INFO     Welcome BastionEngine!          lichess_bot.py:1316
+                    INFO     You're now connected to          lichess_bot.py:258
+                             https://lichess.org/ and                           
+                             awaiting challenges.                               
+[11/28/26 23:46:14] INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sat Nov 28 23:48:14 2026                     
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/28/26 23:46:15] INFO     --- Process Used. Count: 1. IDs: lichess_bot.py:319
+                             ['ZGPP1qtQ']                                       
+                    INFO     Game ZGPP1qtQ is already being   lichess_bot.py:574
+                             played. Not starting it again.                     
+                    INFO     Game ZGPP1qtQ is already being   lichess_bot.py:574
+                             played. Not starting it again.                     
+                    INFO     Game ZGPP1qtQ is already being   lichess_bot.py:574
+                             played. Not starting it again.                     
+                    INFO     +++                              lichess_bot.py:708
+                             https://lichess.org/ZGPP1qtQ/bla                   
+                             ck Rapid vs BOT little-0 (2955)                    
+                             (ZGPP1qtQ)                                         
+                    INFO     Game ZGPP1qtQ is already being   lichess_bot.py:574
+                             played. Not starting it again.                     
+                    WARNING  Game stream ended for            lichess_bot.py:822
+                             https://lichess.org/ZGPP1qtQ/bla                   
+                             ck but the game is still active.                   
+                             Reconnecting.                                      
+Endpoint /api/stream/event is rate limited. Waiting 60 seconds until next request.
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 195, in api_get
+    response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://lichess.org/api/stream/event
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 59 seconds.
+
+[11/28/26 23:46:17] WARNING  Game stream ended for            lichess_bot.py:822
+                             https://lichess.org/ZGPP1qtQ/bla                   
+                             ck but the game is still active.                   
+                             Reconnecting.                                      
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 58 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 57 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 56 seconds.
+
+[11/28/26 23:46:20] INFO                                      lichess_bot.py:938
+                    INFO     move: 98                         lichess_bot.py:939
+                    INFO     Searching for wtime 23750     engine_wrapper.py:728
+                             btime 200650 for game                              
+                             ZGPP1qtQ                                           
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 55 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 54 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 53 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 52 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 51 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 50 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 49 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 48 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 47 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 46 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 45 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 44 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 43 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 42 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 41 seconds.
+
+[11/28/26 23:46:35] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 60                     engine_wrapper.py:335
+                    INFO     Nodes: 30.9M                  engine_wrapper.py:335
+                    INFO     Speed: 2.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 98...Be1                  engine_wrapper.py:335
+                    WARNING  HTTPError (400 Client Error: Bad lichess_bot.py:822
+                             Request for url:                                   
+                             https://lichess.org/api/bot/game                   
+                             /ZGPP1qtQ/move/f2e1?offeringDraw                   
+                             =false) for                                        
+                             https://lichess.org/ZGPP1qtQ/bla                   
+                             ck but the game is still active.                   
+                             Reconnecting.                                      
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 40 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 39 seconds.
+
+[11/28/26 23:46:37] INFO                                      lichess_bot.py:938
+                    INFO     move: 99                         lichess_bot.py:939
+                    INFO     Searching for wtime 20310     engine_wrapper.py:728
+                             btime 197287 for game                              
+                             ZGPP1qtQ                                           
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 38 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 37 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 36 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 35 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 34 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 33 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 32 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 31 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 30 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 29 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 28 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 27 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 26 seconds.
+
+[11/28/26 23:46:50] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 56                     engine_wrapper.py:335
+                    INFO     Nodes: 24.6M                  engine_wrapper.py:335
+                    INFO     Speed: 2.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 99...Bf2+                 engine_wrapper.py:335
+                    WARNING  HTTPError (400 Client Error: Bad lichess_bot.py:822
+                             Request for url:                                   
+                             https://lichess.org/api/bot/game                   
+                             /ZGPP1qtQ/move/e1f2?offeringDraw                   
+                             =false) for                                        
+                             https://lichess.org/ZGPP1qtQ/bla                   
+                             ck but the game is still active.                   
+                             Reconnecting.                                      
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 25 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 24 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 23 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 22 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 21 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 20 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 19 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 18 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 17 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 16 seconds.
+
+[11/28/26 23:47:00] INFO     Game ended in a draw.           lichess_bot.py:1053
+                    INFO     Game drawn by 50-move rule.     lichess_bot.py:1070
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/ZGPP1qtQ/bl                    
+                             ack [player] BastionEngine:                        
+                             Good game!                                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/ZGPP1qtQ/bl                    
+                             ack [spectator] BastionEngine:                     
+                             Thanks for watching!                               
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 15 seconds.
+
+                    INFO     ---                             lichess_bot.py:1024
+                             https://lichess.org/ZGPP1qtQ/bl                    
+                             ack Game over                                      
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sat Nov 28 23:49:00 2026                     
+                    INFO     +++ Process Freed. Count: 0.     lichess_bot.py:319
+                             IDs: None                                          
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 14 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 13 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 12 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 11 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 10 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 9 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 8 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 7 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 6 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 5 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 4 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 3 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 2 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 1 seconds.
+
+[11/28/26 23:49:01] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2512, 3112] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 474 online bots            matchmaking.py:222
+                    INFO     Choosing from 145 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge MrCoachBot for a  matchmaking.py:290
+                             standard game.                                     
+                    ERROR    {'error': 'MrCoachBot played 100 matchmaking.py:131
+                             games against other bots today,                    
+                             please wait until                                  
+                             2026-11-29T07:49:16.111Z to                        
+                             challenge them.', 'ratelimit':                     
+                             {'key': 'bot.vsBot.day',                           
+                             'seconds': 28815},                                 
+                             'bot_is_rate_limited': False,                      
+                             'opponent_is_rate_limited':                        
+                             True, 'rate_limit_timeout':                        
+                             datetime.timedelta(seconds=28815                   
+                             )}                                                 
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sat Nov 28 23:50:01 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/28/26 23:50:04] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2512, 3112] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 474 online bots            matchmaking.py:222
+                    INFO     Choosing from 144 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge incipit_bot for a matchmaking.py:290
+                             standard game.                                     
+                    INFO     Challenge id is 5aTRGBQX.        matchmaking.py:292
+[11/28/26 23:50:32] INFO     Challenge id 5aTRGBQX cancelled.  matchmaking.py:90
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sat Nov 28 23:51:04 2026                     
+                    INFO     +++ Process Freed. Count: 0.     lichess_bot.py:319
+                             IDs: None                                          
+[11/28/26 23:51:07] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking bullet game with         matchmaking.py:211
+                             opponent rating in [2491, 3091]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 475 online bots            matchmaking.py:222
+                    INFO     Choosing from 150 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge DeepSquare-ai for matchmaking.py:290
+                             a standard game.                                   
+                    INFO     Challenge id is dX0fcxTf.        matchmaking.py:292
+[11/28/26 23:51:08] INFO     BOT DeepSquare-ai (3038)         matchmaking.py:377
+                             declined Bullet rated challenge                    
+                             from BOT BastionEngine (2791)                      
+                             (dX0fcxTf): I'm not accepting                      
+                             challenges at the moment.                          
+                    INFO     Will not challenge BOT           matchmaking.py:401
+                             DeepSquare-ai (3038) to another                    
+                             game today.                                        
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sat Nov 28 23:52:07 2026                     
+[11/28/26 23:52:10] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking rapid game with opponent matchmaking.py:211
+                             rating in [2545, 3145] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 476 online bots            matchmaking.py:222
+                    INFO     Choosing from 152 suitable       matchmaking.py:224
+                             opponents                                          
+[11/28/26 23:52:11] INFO     Will challenge Ursus_bot for a   matchmaking.py:290
+                             standard game.                                     
+                    INFO     Challenge id is f255BM51.        matchmaking.py:292
+[11/28/26 23:52:38] INFO     Challenge id f255BM51 cancelled.  matchmaking.py:90
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sat Nov 28 23:53:11 2026                     
+                    INFO     +++ Process Freed. Count: 0.     lichess_bot.py:319
+                             IDs: None                                          
+[11/28/26 23:53:14] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking bullet game with         matchmaking.py:211
+                             opponent rating in [2491, 3091]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 477 online bots            matchmaking.py:222
+                    INFO     Choosing from 150 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge Grandmasters_1    matchmaking.py:290
+                             for a standard game.                               
+                    INFO     Challenge id is TFoJ1jHI.        matchmaking.py:292
+                    INFO     --- Process Used. Count: 1. IDs: lichess_bot.py:319
+                             ['TFoJ1jHI']                                       
+[11/28/26 23:53:15] INFO     +++                              lichess_bot.py:708
+                             https://lichess.org/TFoJ1jHI/bla                   
+                             ck Bullet vs BOT Grandmasters_1                    
+                             (2990) (TFoJ1jHI)                                  
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/TFoJ1jHI/bla                   
+                             ck [player] Grandmasters_1: Hi!                    
+                             I'm Grandmasters_1. Good luck!                     
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/TFoJ1jHI/bla                   
+                             ck [spectator] Grandmasters_1:                     
+                             Hi! I'm Grandmasters_1. Type                       
+                             !help for a list of commands I                     
+                             can respond to.                                    
+[11/28/26 23:53:25] INFO     ***                             conversation.py:100
+                             https://lichess.org/TFoJ1jHI/bl                    
+                             ack [player] BastionEngine: Hi!                    
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/TFoJ1jHI/bl                    
+                             ack [spectator] BastionEngine:                     
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 1                          lichess_bot.py:939
+[11/28/26 23:53:26] INFO     Got move c7c5 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/TFoJ1jHI/bla                   
+                             ck [player] BastionEngine: Hi!                     
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/TFoJ1jHI/bla                   
+                             ck [spectator] BastionEngine:                      
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+[11/28/26 23:53:28] INFO                                      lichess_bot.py:938
+                    INFO     move: 2                          lichess_bot.py:939
+                    INFO     Got move d7d6 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:53:31] INFO                                      lichess_bot.py:938
+                    INFO     move: 3                          lichess_bot.py:939
+                    INFO     Got move g8f6 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:53:34] INFO                                      lichess_bot.py:938
+                    INFO     move: 4                          lichess_bot.py:939
+                    INFO     Got move c5d4 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:53:36] INFO                                      lichess_bot.py:938
+                    INFO     move: 5                          lichess_bot.py:939
+[11/28/26 23:53:37] INFO     Got move b8c6 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:53:39] INFO                                      lichess_bot.py:938
+                    INFO     move: 6                          lichess_bot.py:939
+                    INFO     Got move e7e6 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:53:42] INFO                                      lichess_bot.py:938
+                    INFO     move: 7                          lichess_bot.py:939
+                    INFO     Got move a7a6 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:53:45] INFO                                      lichess_bot.py:938
+                    INFO     move: 8                          lichess_bot.py:939
+                    INFO     Got move c8d7 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:53:54] INFO                                      lichess_bot.py:938
+                    INFO     move: 9                          lichess_bot.py:939
+[11/28/26 23:53:55] INFO     Got move c6d4 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:53:56] INFO                                      lichess_bot.py:938
+                    INFO     move: 10                         lichess_bot.py:939
+                    INFO     Got move f8e7 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:54:00] INFO                                      lichess_bot.py:938
+                    INFO     move: 11                         lichess_bot.py:939
+                    INFO     Got move d8c7 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:54:04] INFO                                      lichess_bot.py:938
+                    INFO     move: 12                         lichess_bot.py:939
+                    INFO     Got move b7b5 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:54:15] INFO                                      lichess_bot.py:938
+                    INFO     move: 13                         lichess_bot.py:939
+                    INFO     Got move h7h5 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:54:17] INFO                                      lichess_bot.py:938
+                    INFO     move: 14                         lichess_bot.py:939
+                    INFO     Got move b5b4 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:54:19] INFO                                      lichess_bot.py:938
+                    INFO     move: 15                         lichess_bot.py:939
+[11/28/26 23:54:20] INFO     Got move h8h5 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:54:49] INFO                                      lichess_bot.py:938
+                    INFO     move: 16                         lichess_bot.py:939
+[11/28/26 23:54:50] INFO     Got move h5h8 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:54:52] INFO                                      lichess_bot.py:938
+                    INFO     move: 17                         lichess_bot.py:939
+                    INFO     Got move g7g6 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:54:55] INFO                                      lichess_bot.py:938
+                    INFO     move: 18                         lichess_bot.py:939
+                    INFO     Got move d6d5 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:54:57] INFO                                      lichess_bot.py:938
+                    INFO     move: 19                         lichess_bot.py:939
+                    INFO     Got move d5e4 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:00] INFO                                      lichess_bot.py:938
+                    INFO     move: 20                         lichess_bot.py:939
+                    INFO     Got move f6e4 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:05] INFO                                      lichess_bot.py:938
+                    INFO     move: 21                         lichess_bot.py:939
+                    INFO     Got move d7c6 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:06] INFO                                      lichess_bot.py:938
+                    INFO     move: 22                         lichess_bot.py:939
+                    INFO     Got move c7b7 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:08] INFO                                      lichess_bot.py:938
+                    INFO     move: 23                         lichess_bot.py:939
+[11/28/26 23:55:09] INFO     Got move e4c5 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:10] INFO                                      lichess_bot.py:938
+                    INFO     move: 24                         lichess_bot.py:939
+[11/28/26 23:55:11] INFO     Got move b7c6 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:12] INFO                                      lichess_bot.py:938
+                    INFO     move: 25                         lichess_bot.py:939
+[11/28/26 23:55:13] INFO     Got move a8d8 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:15] INFO                                      lichess_bot.py:938
+                    INFO     move: 26                         lichess_bot.py:939
+                    INFO     Got move h8h5 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:17] INFO                                      lichess_bot.py:938
+                    INFO     move: 27                         lichess_bot.py:939
+                    INFO     Got move h5g5 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:19] INFO                                      lichess_bot.py:938
+                    INFO     move: 28                         lichess_bot.py:939
+                    INFO     Got move f7f6 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:21] INFO                                      lichess_bot.py:938
+                    INFO     move: 29                         lichess_bot.py:939
+[11/28/26 23:55:22] INFO     Got move f6g5 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:23] INFO                                      lichess_bot.py:938
+                    INFO     move: 30                         lichess_bot.py:939
+[11/28/26 23:55:24] INFO     Got move e8d7 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:26] INFO                                      lichess_bot.py:938
+                    INFO     move: 31                         lichess_bot.py:939
+                    INFO     Got move d7c8 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:28] INFO                                      lichess_bot.py:938
+                    INFO     move: 32                         lichess_bot.py:939
+                    INFO     Got move d8d1 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 33                         lichess_bot.py:939
+[11/28/26 23:55:29] INFO     Got move c6d5 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:35] INFO                                      lichess_bot.py:938
+                    INFO     move: 34                         lichess_bot.py:939
+                    INFO     Got move c8c7 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:36] INFO                                      lichess_bot.py:938
+                    INFO     move: 35                         lichess_bot.py:939
+                    INFO     Got move c7d6 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:39] INFO                                      lichess_bot.py:938
+                    INFO     move: 36                         lichess_bot.py:939
+                    INFO     Got move d5d4 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:42] INFO                                      lichess_bot.py:938
+                    INFO     move: 37                         lichess_bot.py:939
+                    INFO     Got move g5g4 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:47] INFO                                      lichess_bot.py:938
+                    INFO     move: 38                         lichess_bot.py:939
+                    INFO     Got move d6e7 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:50] INFO                                      lichess_bot.py:938
+                    INFO     move: 39                         lichess_bot.py:939
+                    INFO     Got move c5d7 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:51] INFO                                      lichess_bot.py:938
+                    INFO     move: 40                         lichess_bot.py:939
+                    INFO     Got move d4e5 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:54] INFO                                      lichess_bot.py:938
+                    INFO     move: 41                         lichess_bot.py:939
+[11/28/26 23:55:55] INFO     Got move e5d6 from chessdb.cn engine_wrapper.py:872
+                             for game TFoJ1jHI                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/28/26 23:55:57] INFO                                      lichess_bot.py:938
+                    INFO     move: 42                         lichess_bot.py:939
+                    INFO     Searching for wtime 22560     engine_wrapper.py:728
+                             btime 146845 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:03] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -1.1              engine_wrapper.py:335
+                    INFO     Depth: 21                     engine_wrapper.py:335
+                    INFO     Nodes: 11.7M                  engine_wrapper.py:335
+                    INFO     Speed: 2.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 42...Qd1+ 43. Ka2 Qxc2    engine_wrapper.py:335
+                             44. Qxe6+ Kxe6 45. Nd4+ Kd5                        
+                             46. Nxc2 a5 47. Ne1 Kc4 48.                        
+                             Nf3 a4 49. h4 Kd3 50. b3 Ke3                       
+                             51. Ne1 axb3+ 52. Kxb3 Kf2                         
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 43                         lichess_bot.py:939
+                    INFO     Searching for wtime 23230     engine_wrapper.py:728
+                             btime 141717 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:08] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.97             engine_wrapper.py:335
+                    INFO     Depth: 23                     engine_wrapper.py:335
+                    INFO     Nodes: 12.0M                  engine_wrapper.py:335
+                    INFO     Speed: 2.6Mnps                engine_wrapper.py:335
+                    INFO     Pv: 43...Qxc2 44. Qxe6+ Kxe6  engine_wrapper.py:335
+                             45. Nd4+ Kd5 46. Nxc2 a5 47.                       
+                             Ne1 Nc5 48. Kb1 g5 49. Kc2                         
+                             Ke4 50. b4 axb4 51. axb4 Nb7                       
+                             52. Kc3 Nd6 53. Nc2 Kf3 54.                        
+                             Kd4 Kg2                                            
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 44                         lichess_bot.py:939
+                    INFO     Will stop using online        engine_wrapper.py:835
+                             opening books for game                             
+                             TFoJ1jHI.                                          
+                    INFO     Searching for wtime 24110     engine_wrapper.py:728
+                             btime 137768 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:13] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.93             engine_wrapper.py:335
+                    INFO     Depth: 25                     engine_wrapper.py:335
+                    INFO     Nodes: 11.2M                  engine_wrapper.py:335
+                    INFO     Speed: 2.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 44...Kxe6 45. Nd4+ Kd5    engine_wrapper.py:335
+                             46. Nxc2 a5 47. b4 a4 48. b5                       
+                             Kc5 49. Kb2 Kxb5 50. Nd4+ Kc5                      
+                             51. Kc3 Ne5 52. Ne6+ Kd5 53.                       
+                             Nd4                                                
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 45                         lichess_bot.py:939
+                    INFO     Searching for wtime 24940     engine_wrapper.py:728
+                             btime 134289 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:20] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.89             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 17.9M                  engine_wrapper.py:335
+                    INFO     Speed: 2.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 45...Kd5 46. Nxc2 a5 47.  engine_wrapper.py:335
+                             Ne1 Nc5 48. b3 g5 49. Kb2 Ne4                      
+                             50. Kc2 g4 51. Kd3 Nc5+ 52.                        
+                             Ke3 Nxb3 53. Kf4 Nd2 54. Kxg4                      
+                             Ke6 55. Kf4 a4 56. Nc2 Kf7                         
+                             57. h3 Kf6 58. Ke3 Nb1                             
+[11/28/26 23:56:21] INFO                                      lichess_bot.py:938
+                    INFO     move: 46                         lichess_bot.py:939
+                    INFO     Searching for wtime 25700     engine_wrapper.py:728
+                             btime 127929 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:26] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.89             engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 13.0M                  engine_wrapper.py:335
+                    INFO     Speed: 2.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 46...a5 47. Ne1 g5 48.    engine_wrapper.py:335
+                             Kb3 Nc5+ 49. Kc3 Ne4+ 50. Kd3                      
+                             Nc5+ 51. Kd2 Kc4 52. Nf3 Kb3                       
+                             53. Nxg5 Kxb2 54. h4 Kxa3 55.                      
+                             Kc3 Nd7 56. Ne4 Ne5 57. Nd6                        
+                             a4 58. h5 Ng4 59. Nc8                              
+[11/28/26 23:56:28] INFO                                      lichess_bot.py:938
+                    INFO     move: 47                         lichess_bot.py:939
+                    INFO     Searching for wtime 24990     engine_wrapper.py:728
+                             btime 123559 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:31] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.88             engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 11.5M                  engine_wrapper.py:335
+                    INFO     Speed: 3.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 47...g5 48. Kb3 Nc5+ 49.  engine_wrapper.py:335
+                             Kc3 Ne4+ 50. Kd3 Nc5+ 51. Kd2                      
+                             Ke4 52. b4 axb4 53. axb4 Na4                       
+                             54. Ke2 Nc3+ 55. Kf2 Kd5 56.                       
+                             Ke3 Na2 57. b5 Kc4 58. Nf3                         
+                             Kxb5 59. Ke4 Kc6 60. Kf5                           
+[11/28/26 23:56:32] INFO                                      lichess_bot.py:938
+                    INFO     move: 48                         lichess_bot.py:939
+                    INFO     Searching for wtime 25360     engine_wrapper.py:728
+                             btime 121229 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:38] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.86             engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 15.7M                  engine_wrapper.py:335
+                    INFO     Speed: 2.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 48...Nc5+ 49. Kc3 Ne4+    engine_wrapper.py:335
+                             50. Kd3 Nc5+ 51. Kc2 Ke4 52.                       
+                             Kd2 Kd5 53. b4 axb4 54. axb4                       
+                             Ne6 55. Ke3 Nd4 56. Nd3 Nc2+                       
+                             57. Kf3 Kc4 58. Kg4 Kxd3 59.                       
+                             b5 Nd4 60. b6 Ke4 61. Kxg5                         
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 49                         lichess_bot.py:939
+                    INFO     Searching for wtime 26200     engine_wrapper.py:728
+                             btime 115819 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:43] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.74             engine_wrapper.py:335
+                    INFO     Depth: 25                     engine_wrapper.py:335
+                    INFO     Nodes: 12.3M                  engine_wrapper.py:335
+                    INFO     Speed: 2.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 49...Ne4+ 50. Kd3 Nc5+    engine_wrapper.py:335
+                             51. Kc2 Ke4 52. Kd2 Kd5 53.                        
+                             Nd3 Ne4+ 54. Ke3 Nf6 55. Nf2                       
+                             Kc4 56. Kd2 Kd4 57. Kc2 Ke3                        
+                             58. Nd3 Kd4 59. Ne1 Ke3 60.                        
+                             Kc3 Kf2 61. Nc2 Kg2                                
+[11/28/26 23:56:44] INFO                                      lichess_bot.py:938
+                    INFO     move: 50                         lichess_bot.py:939
+                    INFO     Searching for wtime 27080     engine_wrapper.py:728
+                             btime 111619 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:48] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.79             engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 11.2M                  engine_wrapper.py:335
+                    INFO     Speed: 2.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 50...Nc5+ 51. Kc2 Ke4 52. engine_wrapper.py:335
+                             Kd2 Kd5 53. Nd3 Ne4+ 54. Ke3                       
+                             Nf6 55. Kf3 Kc4 56. Nc1 a4                         
+                             57. Kg3 Kb5 58. b3 Nd7 59.                         
+                             bxa4+ Kxa4 60. Nd3 Nf6 61.                         
+                             Nc5+ Kxa3 62. Ne6 Kb4 63.                          
+                             Nxg5                                               
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 51                         lichess_bot.py:939
+                    INFO     Searching for wtime 28000     engine_wrapper.py:728
+                             btime 107849 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:51] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 57                     engine_wrapper.py:335
+                    INFO     Nodes: 6.6M                   engine_wrapper.py:335
+                    INFO     Speed: 2.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 51...Ne4+                 engine_wrapper.py:335
+[11/28/26 23:56:52] INFO                                      lichess_bot.py:938
+                    INFO     move: 52                         lichess_bot.py:939
+                    INFO     Searching for wtime 28700     engine_wrapper.py:728
+                             btime 105969 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:57] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 52                     engine_wrapper.py:335
+                    INFO     Nodes: 12.7M                  engine_wrapper.py:335
+                    INFO     Speed: 2.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 52...Nc5+ 53. Kc2 Ne4 54. engine_wrapper.py:335
+                             Nf3 g4                                             
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 53                         lichess_bot.py:939
+                    INFO     Searching for wtime 29530     engine_wrapper.py:728
+                             btime 101669 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:56:59] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.51             engine_wrapper.py:335
+                    INFO     Depth: 23                     engine_wrapper.py:335
+                    INFO     Nodes: 5.2M                   engine_wrapper.py:335
+                    INFO     Speed: 2.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 53...Kc4 54. Nf3 Kb3 55.  engine_wrapper.py:335
+                             Kd4 Nd7 56. Nd2+ Kxb2 57.                          
+                             Nc4+ Kb3 58. Nxa5+ Kxa3 59.                        
+                             Nc4+ Kb4 60. Ne3 Nf8 61. Nd5+                      
+                             Kb5 62. Ne7 Kb6 63. Ke5 Kc5                        
+                             64. Kf6 g4                                         
+[11/28/26 23:57:00] INFO                                      lichess_bot.py:938
+                    INFO     move: 54                         lichess_bot.py:939
+                    INFO     Searching for wtime 30080     engine_wrapper.py:728
+                             btime 100469 for game                              
+                             TFoJ1jHI                                           
+[11/28/26 23:57:03] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.23             engine_wrapper.py:335
+                    INFO     Depth: 23                     engine_wrapper.py:335
+                    INFO     Nodes: 8.7M                   engine_wrapper.py:335
+                    INFO     Speed: 2.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 54...axb4 55. axb4 Kxb4   engine_wrapper.py:335
+                             56. Nf3 Kc4 57. Nxg5 Kd5 58.                       
+                             Kf4 Kd6 59. Kf5 Ke7 60. Kg6                        
+                             Nd3 61. h4 Kf8 62. Nh7+ Ke7                        
+                             63. Nf6 Nf4+ 64. Kg5 Ne6+ 65.                      
+                             Kf5 Kf7                                            
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 55                         lichess_bot.py:939
+                    INFO     Searching for wtime 30990     engine_wrapper.py:728
+                             btime 97899 for game TFoJ1jHI                      
+[11/28/26 23:57:06] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.23             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 7.0M                   engine_wrapper.py:335
+                    INFO     Speed: 2.7Mnps                engine_wrapper.py:335
+                    INFO     Pv: 55...Kxb4 56. Kd4 Nb3+    engine_wrapper.py:335
+                             57. Ke4 Kc5 58. Kf5 Kd6 59.                        
+                             Nf3 Ke7 60. Kxg5 Kf7 61. Kf5                       
+                             Kg7 62. Ne5 Nd4+ 63. Kf4 Ne6+                      
+                             64. Kg4 Kf6 65. Nd3 Nd4 66.                        
+                             Nf4 Nc6 67. Nd5+ Ke6 68. Kg5                       
+                             Kxd5                                               
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 56                         lichess_bot.py:939
+                    INFO     Searching for wtime 31780     engine_wrapper.py:728
+                             btime 96289 for game TFoJ1jHI                      
+[11/28/26 23:57:10] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 9.3M                   engine_wrapper.py:335
+                    INFO     Speed: 2.8Mnps                engine_wrapper.py:335
+                    INFO     Pv: 56...Nxd3 57. Kxd3 Kc5    engine_wrapper.py:335
+                             58. Ke4 Kd6 59. Kf3 g4+ 60.                        
+                             Kf2 Ke6 61. Kg3 Ke5 62. Kg2                        
+                             Kf6 63. Kf2 Kg7 64. h4 Kh6                         
+                             65. Kg2 Kh5 66. Kg3 Kg6 67.                        
+                             Kxg4 Kg7 68. Kf4 Kg8 69. h5                        
+                             Kg7                                                
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 57                         lichess_bot.py:939
+                    INFO     Searching for wtime 32630     engine_wrapper.py:728
+                             btime 93979 for game TFoJ1jHI                      
+[11/28/26 23:57:12] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 31                     engine_wrapper.py:335
+                    INFO     Nodes: 9.7M                   engine_wrapper.py:335
+                    INFO     Speed: 4.0Mnps                engine_wrapper.py:335
+                    INFO     Pv: 57...Kc5 58. Ke4 Kd6 59.  engine_wrapper.py:335
+                             Kd4 Kc7 60. Ke3 Kd6 61. Kf3                        
+                             Kd7 62. Ke3 Ke7 63. Kd3 Ke6                        
+                             64. h4 gxh4 65. Ke2 h3 66.                         
+                             Kf1 Kd5 67. Kg1 Kc6 68. Kh1                        
+                             Kb7 69. Kg1 Ka8 70. Kf2 h2                         
+                             71. Kg2 h1=R 72. Kxh1                              
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 58                         lichess_bot.py:939
+                    INFO     Searching for wtime 33500     engine_wrapper.py:728
+                             btime 92499 for game TFoJ1jHI                      
+[11/28/26 23:57:15] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 33                     engine_wrapper.py:335
+                    INFO     Nodes: 10.0M                  engine_wrapper.py:335
+                    INFO     Speed: 3.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 58...Kd6 59. Kf5 Ke7 60.  engine_wrapper.py:335
+                             Kg4 Kf6 61. h4 gxh4 62. Kxh4                       
+[11/28/26 23:57:16] INFO                                      lichess_bot.py:938
+                    INFO     move: 59                         lichess_bot.py:939
+                    INFO     Searching for wtime 34340     engine_wrapper.py:728
+                             btime 90319 for game TFoJ1jHI                      
+[11/28/26 23:57:18] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 33                     engine_wrapper.py:335
+                    INFO     Nodes: 8.9M                   engine_wrapper.py:335
+                    INFO     Speed: 4.6Mnps                engine_wrapper.py:335
+                    INFO     Pv: 59...Ke7 60. Ke4 Kd6 61.  engine_wrapper.py:335
+                             Kf5 Ke7 62. Ke4 Kd6 63. Kf5                        
+                             Ke7 64. Ke4 Kd6 65. Kf5 Ke7                        
+                             66. Ke4 Kd6 67. Kf5 Ke7 68.                        
+                             Ke4 Kd6 69. Kf5 Ke7 70. Ke4                        
+                             Kd6 71. Kf5 Ke7 72. Ke4 Kd6                        
+                             73. Kf5 Ke7 74. Ke4 Kd6 75.                        
+                             Kf5 Ke7                                            
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 60                         lichess_bot.py:939
+                    INFO     Searching for wtime 34780     engine_wrapper.py:728
+                             btime 89349 for game TFoJ1jHI                      
+[11/28/26 23:57:21] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: -0.15             engine_wrapper.py:335
+                    INFO     Depth: 38                     engine_wrapper.py:335
+                    INFO     Nodes: 13.7M                  engine_wrapper.py:335
+                    INFO     Speed: 4.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 60...Kf8 61. h4 Kg7 62.   engine_wrapper.py:335
+                             Kf5 Kg8 63. h5 Kh7 64. Kf4                         
+                             Kh6 65. Ke5 Kg7 66. h6+ Kh7                        
+                             67. Kf5 Kh8 68. Ke6 Kh7 69.                        
+                             Ke5 Kg8 70. Kd6 Kh7 71. Kd7                        
+                             Kh8 72. Ke7 Kh7 73. Kd6 Kh8                        
+                             74. Kd5 Kh7 75. Ke5 Kg8 76.                        
+                             Kd6 Kh7 77. Kd7 Kh8 78. Ke7                        
+                             Kh7 79. Kd6                                        
+[11/28/26 23:57:24] INFO     Game adjourned.                 lichess_bot.py:1055
+                    INFO     Game ended by                   lichess_bot.py:1079
+                             insufficientMaterialClaim                          
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/TFoJ1jHI/bl                    
+                             ack [player] BastionEngine:                        
+                             Good game!                                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/TFoJ1jHI/bl                    
+                             ack [spectator] BastionEngine:                     
+                             Thanks for watching!                               
+                    INFO     ---                             lichess_bot.py:1024
+                             https://lichess.org/TFoJ1jHI/bl                    
+                             ack Game over                                      
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sat Nov 28 23:59:24 2026                     
+                    INFO     +++ Process Freed. Count: 0.     lichess_bot.py:319
+                             IDs: None                                          
+[11/28/26 23:59:25] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking bullet game with         matchmaking.py:211
+                             opponent rating in [2495, 3095]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 469 online bots            matchmaking.py:222
+                    INFO     Choosing from 148 suitable       matchmaking.py:224
+                             opponents                                          
+[11/28/26 23:59:26] INFO     Will challenge sxphia for a      matchmaking.py:290
+                             standard game.                                     
+                    ERROR    {'error': 'sxphia played 100     matchmaking.py:131
+                             games against other bots today,                    
+                             please wait until                                  
+                             2026-11-29T07:42:14.041Z to                        
+                             challenge them.', 'ratelimit':                     
+                             {'key': 'bot.vsBot.day',                           
+                             'seconds': 27768},                                 
+                             'bot_is_rate_limited': False,                      
+                             'opponent_is_rate_limited':                        
+                             True, 'rate_limit_timeout':                        
+                             datetime.timedelta(seconds=27768                   
+                             )}                                                 
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 29 00:00:26 2026                     
+                    INFO     Challenge id is None.            matchmaking.py:292
+[11/29/26 00:00:28] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking bullet game with         matchmaking.py:211
+                             opponent rating in [2495, 3095]                    
+                             ...                                                
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+[11/29/26 00:00:29] INFO     Found 469 online bots            matchmaking.py:222
+                    INFO     Choosing from 147 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge LeelaJester for a matchmaking.py:290
+                             standard game.                                     
+                    INFO     Challenge id is aXWVd0Gu.        matchmaking.py:292
+                    INFO     BOT LeelaJester (2765) declined  matchmaking.py:377
+                             Bullet rated challenge from BOT                    
+                             BastionEngine (2795) (aXWVd0Gu):                   
+                             I'm not accepting challenges                       
+                             from bots.                                         
+                    INFO     Will not challenge BOT           matchmaking.py:401
+                             LeelaJester (2765) to another                      
+                             game today.                                        
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 29 00:01:29 2026                     
+[11/29/26 00:01:32] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2512, 3112] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 471 online bots            matchmaking.py:222
+                    INFO     Choosing from 142 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge chill4ce for a    matchmaking.py:290
+                             standard game.                                     
+                    INFO     Challenge id is x5pczguv.        matchmaking.py:292
+                    INFO     BOT chill4ce (2984) declined     matchmaking.py:377
+                             Blitz rated challenge from BOT                     
+                             BastionEngine (2812) (x5pczguv):                   
+                             I'm not accepting challenges at                    
+                             the moment.                                        
+                    INFO     Will not challenge BOT chill4ce  matchmaking.py:401
+                             (2984) to another game today.                      
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 29 00:02:32 2026                     
+[11/29/26 00:02:35] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2512, 3112] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 470 online bots            matchmaking.py:222
+                    INFO     Choosing from 141 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge ChessAI4F for a   matchmaking.py:290
+                             standard game.                                     
+                    INFO     Challenge id is lVInJKDZ.        matchmaking.py:292
+[11/29/26 00:03:03] INFO     Challenge id lVInJKDZ cancelled.  matchmaking.py:90
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 29 00:03:35 2026                     
+                    INFO     +++ Process Freed. Count: 0.     lichess_bot.py:319
+                             IDs: None                                          
+[11/29/26 00:03:38] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2512, 3112] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 469 online bots            matchmaking.py:222
+                    INFO     Choosing from 141 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge SBNovella for a   matchmaking.py:290
+                             standard game.                                     
+                    INFO     Challenge id is ljMlNeIw.        matchmaking.py:292
+[11/29/26 00:04:06] INFO     Challenge id ljMlNeIw cancelled.  matchmaking.py:90
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 29 00:04:38 2026                     
+                    INFO     +++ Process Freed. Count: 0.     lichess_bot.py:319
+                             IDs: None                                          
+[11/29/26 00:04:41] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2512, 3112] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 473 online bots            matchmaking.py:222
+                    INFO     Choosing from 141 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge Casanchess-NNUE   matchmaking.py:290
+                             for a standard game.                               
+                    INFO     Challenge id is xBbOBlJQ.        matchmaking.py:292
+[11/29/26 00:04:42] INFO     BOT Casanchess-NNUE (2532)       matchmaking.py:377
+                             declined Blitz rated challenge                     
+                             from BOT BastionEngine (2812)                      
+                             (xBbOBlJQ): I'm not accepting                      
+                             challenges with this time                          
+                             control.                                           
+                    INFO     Will not challenge BOT           matchmaking.py:401
+                             Casanchess-NNUE (2532) to                          
+                             another game today.                                
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Sun Nov 29 00:05:41 2026                     
+[11/29/26 00:05:44] INFO     Challenging a random bot         matchmaking.py:281
+                    INFO     Using the default matchmaking    matchmaking.py:183
+                             configuration.                                     
+                    INFO     Seeking blitz game with opponent matchmaking.py:211
+                             rating in [2512, 3112] ...                         
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Found 472 online bots            matchmaking.py:222
+                    INFO     Choosing from 140 suitable       matchmaking.py:224
+                             opponents                                          
+                    INFO     Will challenge tomahawkBOT for a matchmaking.py:290
+                             standard game.                                     
+                    INFO     Challenge id is Wfof5lZq.        matchmaking.py:292
+[11/29/26 00:05:45] INFO     --- Process Used. Count: 1. IDs: lichess_bot.py:319
+                             ['Wfof5lZq']                                       
+                    INFO     +++                              lichess_bot.py:708
+                             https://lichess.org/Wfof5lZq/whi                   
+                             te Blitz vs BOT tomahawkBOT                        
+                             (2538) (Wfof5lZq)                                  
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/Wfof5lZq/wh                    
+                             ite [player] BastionEngine: Hi!                    
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                             conversation.py:100
+                             https://lichess.org/Wfof5lZq/wh                    
+                             ite [spectator] BastionEngine:                     
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 1                          lichess_bot.py:939
+[11/29/26 00:05:46] INFO     Got move e2e4 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/Wfof5lZq/whi                   
+                             te [player] BastionEngine: Hi!                     
+                             I'm BastionEngine. Good luck!                      
+                             Type !help for a list of                           
+                             commands I can respond to.                         
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/Wfof5lZq/whi                   
+                             te [spectator] BastionEngine:                      
+                             Hi! I'm BastionEngine. Type                        
+                             !help for a list of commands I                     
+                             can respond to.                                    
+[11/29/26 00:05:47] INFO     ***                              conversation.py:58
+                             https://lichess.org/Wfof5lZq/whi                   
+                             te [player] tomahawkBOT: Hi! I'm                   
+                             tmhkNNUE. Good luck! Type !help                    
+                             for a list of commands I can                       
+                             respond to.                                        
+                    INFO     ***                              conversation.py:58
+                             https://lichess.org/Wfof5lZq/whi                   
+                             te [spectator] tomahawkBOT: Hi!                    
+                             I'm tomahawkNNUE. Type !help for                   
+                             a list of commands I can respond                   
+                             to.                                                
+[11/29/26 00:05:48] INFO                                      lichess_bot.py:938
+                    INFO     move: 2                          lichess_bot.py:939
+[11/29/26 00:05:49] INFO     Got move b1c3 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 3                          lichess_bot.py:939
+                    INFO     Got move g1f3 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/29/26 00:05:50] INFO                                      lichess_bot.py:938
+                    INFO     move: 4                          lichess_bot.py:939
+                    INFO     Got move h2h4 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 5                          lichess_bot.py:939
+[11/29/26 00:05:51] INFO     Got move d2d4 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 6                          lichess_bot.py:939
+                    INFO     Got move f3d4 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/29/26 00:05:52] INFO                                      lichess_bot.py:938
+                    INFO     move: 7                          lichess_bot.py:939
+                    INFO     Got move d1d3 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 8                          lichess_bot.py:939
+[11/29/26 00:05:53] INFO     Got move e4d5 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+                    INFO                                      lichess_bot.py:938
+                    INFO     move: 9                          lichess_bot.py:939
+                    INFO     Got move a2a3 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/29/26 00:06:11] INFO                                      lichess_bot.py:938
+                    INFO     move: 10                         lichess_bot.py:939
+                    INFO     Got move c1g5 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/29/26 00:06:28] INFO                                      lichess_bot.py:938
+                    INFO     move: 11                         lichess_bot.py:939
+                    INFO     Got move g5f6 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/29/26 00:06:44] INFO                                      lichess_bot.py:938
+                    INFO     move: 12                         lichess_bot.py:939
+                    INFO     Got move e1c1 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/29/26 00:07:00] INFO                                      lichess_bot.py:938
+                    INFO     move: 13                         lichess_bot.py:939
+                    INFO     Got move c3e2 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/29/26 00:07:15] INFO                                      lichess_bot.py:938
+                    INFO     move: 14                         lichess_bot.py:939
+                    INFO     Got move d4e6 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/29/26 00:07:29] INFO                                      lichess_bot.py:938
+                    INFO     move: 15                         lichess_bot.py:939
+                    INFO     Got move g2g3 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/29/26 00:07:43] INFO                                      lichess_bot.py:938
+                    INFO     move: 16                         lichess_bot.py:939
+                    INFO     Got move f1h3 from chessdb.cn engine_wrapper.py:872
+                             for game Wfof5lZq                                  
+                    INFO     Source: Engine                engine_wrapper.py:335
+[11/29/26 00:07:56] INFO                                      lichess_bot.py:938
+                    INFO     move: 17                         lichess_bot.py:939
+                    INFO     Searching for wtime 340660    engine_wrapper.py:728
+                             btime 220660 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:08:08] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.21              engine_wrapper.py:335
+                    INFO     Depth: 25                     engine_wrapper.py:335
+                    INFO     Nodes: 18.7M                  engine_wrapper.py:335
+                    INFO     Speed: 1.7Mnps                engine_wrapper.py:335
+                    INFO     Pv: 17. hxg5 hxg5 18. f4 Kb8  engine_wrapper.py:335
+                             19. Kb1 e5 20. fxg5 Qxg5 21.                       
+                             Qb3 e4 22. Qb5 Qe5 23. Bg2                         
+                             Rxh1 24. Bxh1                                      
+[11/29/26 00:08:20] INFO                                      lichess_bot.py:938
+                    INFO     move: 18                         lichess_bot.py:939
+[11/29/26 00:08:21] INFO     Searching for wtime 331979    engine_wrapper.py:728
+                             btime 211050 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:08:29] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.04              engine_wrapper.py:335
+                    INFO     Depth: 29                     engine_wrapper.py:335
+                    INFO     Nodes: 35.3M                  engine_wrapper.py:335
+                    INFO     Speed: 4.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 18. f4 Rh6 19. Kb1 Kb8    engine_wrapper.py:335
+                             20. Bg2 Rxh1 21. Rxh1 Bc7 22.                      
+                             Qe3 Rg8 23. fxg5 Rxg5 24. Rf1                      
+                             Qe5 25. Rf8+ Nd8 26. Qf3 a6                        
+                             27. Re8 Ka7 28. Bh3 Rg6 29.                        
+                             Qf4 Qg7 30. Qd4+ Qxd4 31.                          
+                             Nxd4 Rxg3 32. Bxe6                                 
+[11/29/26 00:08:41] INFO                                      lichess_bot.py:938
+                    INFO     move: 19                         lichess_bot.py:939
+                    INFO     Will stop using online        engine_wrapper.py:835
+                             opening books for game                             
+                             Wfof5lZq.                                          
+                    INFO     Searching for wtime 326489    engine_wrapper.py:728
+                             btime 201950 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:08:50] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.12              engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 14.5M                  engine_wrapper.py:335
+                    INFO     Speed: 1.6Mnps                engine_wrapper.py:335
+                    INFO     Pv: 19. Kb1 Rh6 20. Bg2 Rxh1  engine_wrapper.py:335
+                             21. Rxh1 Bc7 22. Qe3 Rg8                           
+[11/29/26 00:09:02] INFO                                      lichess_bot.py:938
+                    INFO     move: 20                         lichess_bot.py:939
+                    INFO     Searching for wtime 320588    engine_wrapper.py:728
+                             btime 193310 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:09:09] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.28              engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 12.9M                  engine_wrapper.py:335
+                    INFO     Speed: 1.7Mnps                engine_wrapper.py:335
+                    INFO     Pv: 20. Nc3 gxf4 21. Nxd5 Qg5 engine_wrapper.py:335
+                             22. gxf4 exf4 23. Qe4 Rhf8                         
+                             24. Nxb6 axb6 25. Rxd8+ Rxd8                       
+                             26. Bg2 Rd4 27. Qe8+ Rd8 28.                       
+                             Qe2 Qf6 29. Rh7 Qg6 30. Qe4                        
+                             Qxe4 31. Bxe4 Rd4 32. Bg2 Rd2                      
+[11/29/26 00:09:21] INFO                                      lichess_bot.py:938
+                    INFO     move: 21                         lichess_bot.py:939
+                    INFO     Searching for wtime 315969    engine_wrapper.py:728
+                             btime 185090 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:09:29] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.36              engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 15.6M                  engine_wrapper.py:335
+                    INFO     Speed: 1.9Mnps                engine_wrapper.py:335
+                    INFO     Pv: 21. Nxd5 Qd4 22. Qf5 Qe5  engine_wrapper.py:335
+                             23. Qxe5+ Nxe5 24. gxf4 gxf4                       
+                             25. Nxf4 Rxd1+ 26. Rxd1 Rh4                        
+                             27. Re1 Bc7 28. Rg1 Bd8 29.                        
+                             Rg8 Kc7 30. Nd5+ Kc6 31. Rxd8                      
+                             Rxh3 32. Nb4+ Kc7 33. Rd5 Nc6                      
+[11/29/26 00:09:40] INFO                                      lichess_bot.py:938
+                    INFO     move: 22                         lichess_bot.py:939
+                    INFO     Searching for wtime 310599    engine_wrapper.py:728
+                             btime 177290 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:09:48] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.47              engine_wrapper.py:335
+                    INFO     Depth: 28                     engine_wrapper.py:335
+                    INFO     Nodes: 35.0M                  engine_wrapper.py:335
+                    INFO     Speed: 4.4Mnps                engine_wrapper.py:335
+                    INFO     Pv: 22. Qf5 Qe5 23. Qxe5+     engine_wrapper.py:335
+                             Nxe5 24. gxf4 gxf4 25. Nxf4                        
+                             Rxd1+ 26. Rxd1 Rh4 27. Re1                         
+                             Bc7 28. Rg1 a6 29. Rg8+ Ka7                        
+                             30. Rg7 Kb8 31. Ne6 Rxh3 32.                       
+                             Rxc7 Rh1+ 33. Ka2 Rh6 34. Re7                      
+                             Nc6 35. Re8+ Ka7                                   
+[11/29/26 00:09:58] INFO                                      lichess_bot.py:938
+                    INFO     move: 23                         lichess_bot.py:939
+                    INFO     Searching for wtime 305329    engine_wrapper.py:728
+                             btime 169870 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:10:06] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.52              engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 34.2M                  engine_wrapper.py:335
+                    INFO     Speed: 4.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 23. Qxe5+ Nxe5 24. gxf4   engine_wrapper.py:335
+                             gxf4 25. Nxf4 Rxd1+ 26. Rxd1                       
+                             Rh4 27. Re1 Rxf4 28. Rxe5 a6                       
+                             29. Bg2 Rf7 30. Bd5 Rd7 31.                        
+                             c3 Kc7 32. Be4 Kb8 33. Kc2                         
+                             Bd8 34. Re8 Ka7 35. b4 Bg5                         
+                             36. Rg8                                            
+[11/29/26 00:10:16] INFO                                      lichess_bot.py:938
+                    INFO     move: 24                         lichess_bot.py:939
+                    INFO     Searching for wtime 300389    engine_wrapper.py:728
+                             btime 162810 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:10:29] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.54              engine_wrapper.py:335
+                    INFO     Depth: 30                     engine_wrapper.py:335
+                    INFO     Nodes: 41.6M                  engine_wrapper.py:335
+                    INFO     Speed: 3.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 24. gxf4 gxf4 25. Nxf4    engine_wrapper.py:335
+                             Rxd1+ 26. Rxd1 Rh4 27. Re1                         
+                             Rxf4 28. Rxe5 a6 29. Bg2 Rf7                       
+                             30. Bd5 Rd7 31. Rh5 Bd8 32.                        
+                             c3                                                 
+[11/29/26 00:10:39] INFO                                      lichess_bot.py:938
+                    INFO     move: 25                         lichess_bot.py:939
+                    INFO     Searching for wtime 290919    engine_wrapper.py:728
+                             btime 156120 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:10:49] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.54              engine_wrapper.py:335
+                    INFO     Depth: 28                     engine_wrapper.py:335
+                    INFO     Nodes: 36.6M                  engine_wrapper.py:335
+                    INFO     Speed: 3.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 25. Nxf4 Rxd1+ 26. Rxd1   engine_wrapper.py:335
+                             Rh4 27. Re1 Rxf4 28. Rxe5 Rf7                      
+                             29. Re8+ Kc7 30. Rc8+ Kd6 31.                      
+                             c3 a6 32. Rh8 Bg1 33. Rg8 Bb6                      
+                             34. Kc2 Rf2+ 35. Kc1 Rf7 36.                       
+                             Kb1 a5 37. Bg2 Be3 38. Ka2                         
+                             Re7                                                
+[11/29/26 00:10:59] INFO                                      lichess_bot.py:938
+                    INFO     move: 26                         lichess_bot.py:939
+                    INFO     Searching for wtime 283409    engine_wrapper.py:728
+                             btime 149760 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:11:45] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.53              engine_wrapper.py:335
+                    INFO     Depth: 28                     engine_wrapper.py:335
+                    INFO     Nodes: 18.9M                  engine_wrapper.py:335
+                    INFO     Speed: 54.3Mnps               engine_wrapper.py:335
+                    INFO     Pv: 26. Rxd1 Rh4 27. Re1 Rxf4 engine_wrapper.py:335
+                             28. Rxe5 a5 29. c3 Ka7 30.                         
+                             Bg2 Rf7 31. Ka1 Rd7 32. Rf5                        
+                             Rg7 33. Bf3 Rc7 34. Ka2 Rc5                        
+                             35. Bd5 Rc7 36. Rh5 Rg7 37.                        
+                             b4 a4 38. Kb2 Bg1 39. Kc2 Re7                      
+[11/29/26 00:11:54] INFO                                      lichess_bot.py:938
+                    INFO     move: 27                         lichess_bot.py:939
+                    INFO     Searching for wtime 239599    engine_wrapper.py:728
+                             btime 143720 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:12:04] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.55              engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 35.6M                  engine_wrapper.py:335
+                    INFO     Speed: 3.9Mnps                engine_wrapper.py:335
+                    INFO     Pv: 27. Re1 Rxf4 28. Rxe5 Bd8 engine_wrapper.py:335
+                             29. Re8 Kc7 30. Bg2 Bf6 31.                        
+                             Rf8 Be5 32. Ra8 Bd4 33. c3                         
+                             Bc5 34. Rg8 Rf7 35. b4 Bd6                         
+                             36. Ra8 a6 37. Ra7 Kb8 38.                         
+                             Ka2                                                
+[11/29/26 00:12:12] INFO                                      lichess_bot.py:938
+                    INFO     move: 28                         lichess_bot.py:939
+                    INFO     Searching for wtime 233409    engine_wrapper.py:728
+                             btime 137990 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:12:18] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.7               engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 11.6M                  engine_wrapper.py:335
+                    INFO     Speed: 1.9Mnps                engine_wrapper.py:335
+                    INFO     Pv: 28. Rf1 Nd6 29. Be6 Ne4   engine_wrapper.py:335
+                             30. Ng6 Nd2+ 31. Kc1 Nxf1 32.                      
+                             Nxh4 a6 33. c3 Ng3 34. Kc2                         
+                             Ka7 35. Nf3 Ne4 36. Ba2 Nf6                        
+                             37. Kd2 Bd8 38. Kc2 Nd7 39.                        
+                             Nd2 Nf6 40. Bc4 Nd7 41. Bb3                        
+[11/29/26 00:12:27] INFO                                      lichess_bot.py:938
+                    INFO     move: 29                         lichess_bot.py:939
+                    INFO     Searching for wtime 230259    engine_wrapper.py:728
+                             btime 132540 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:12:34] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.68              engine_wrapper.py:335
+                    INFO     Depth: 29                     engine_wrapper.py:335
+[11/29/26 00:12:35] INFO     Nodes: 30.9M                  engine_wrapper.py:335
+                    INFO     Speed: 4.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 29. Be6 Ne4 30. Ng6 Nd2+  engine_wrapper.py:335
+                             31. Kc1 Nxf1 32. Nxh4 a6 33.                       
+                             c3 Bd8 34. Nf3 Ng3 35. Kc2                         
+                             Ne4 36. Nd4 Ka7 37. b4 Be7                         
+[11/29/26 00:12:43] INFO                                      lichess_bot.py:938
+                    INFO     move: 30                         lichess_bot.py:939
+                    INFO     Searching for wtime 225619    engine_wrapper.py:728
+                             btime 127370 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:12:57] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.66              engine_wrapper.py:335
+                    INFO     Depth: 30                     engine_wrapper.py:335
+                    INFO     Nodes: 44.9M                  engine_wrapper.py:335
+                    INFO     Speed: 3.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 30. Ng6 Nd2+ 31. Kc1 Nxf1 engine_wrapper.py:335
+                             32. Nxh4 Ng3 33. c3 Bd8                            
+[11/29/26 00:13:05] INFO                                      lichess_bot.py:938
+                    INFO     move: 31                         lichess_bot.py:939
+                    INFO     Searching for wtime 213849    engine_wrapper.py:728
+                             btime 122470 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:13:13] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.66              engine_wrapper.py:335
+                    INFO     Depth: 29                     engine_wrapper.py:335
+                    INFO     Nodes: 32.6M                  engine_wrapper.py:335
+                    INFO     Speed: 4.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 31. Kc1 Nxf1 32. Nxh4 a6  engine_wrapper.py:335
+                             33. c3 Bd8 34. Nf3 Ng3 35.                         
+                             Kc2 Ne4 36. Nd4 Bf6 37. Bd5                        
+                             Nc5 38. Nf5 Be5 39. Ne3 Ka7                        
+                             40. Bg2 Bb8 41. b4 Nd7 42. c4                      
+                             a5 43. bxa5 Ne5 44. Bd5 Bc7                        
+                             45. c5                                             
+[11/29/26 00:13:21] INFO                                      lichess_bot.py:938
+                    INFO     move: 32                         lichess_bot.py:939
+                    INFO     Searching for wtime 208969    engine_wrapper.py:728
+                             btime 117820 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:13:33] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.67              engine_wrapper.py:335
+                    INFO     Depth: 29                     engine_wrapper.py:335
+                    INFO     Nodes: 42.0M                  engine_wrapper.py:335
+                    INFO     Speed: 3.5Mnps                engine_wrapper.py:335
+                    INFO     Pv: 32. Nxh4 Be3+ 33. Kd1 Bg5 engine_wrapper.py:335
+                             34. Nf3 Bh6 35. c3 Ne3+ 36.                        
+                             Kd2 a6 37. Kd3 Ng2 38. Bb3                         
+                             Ka7 39. a4 Bc1 40. Kc2 Bf4                         
+                             41. Nd4 Ne3+ 42. Kd3 Ng4 43.                       
+                             Bf7 Nf6 44. Be6 Bd6 45. Ke3                        
+                             Kb6                                                
+[11/29/26 00:13:40] INFO                                      lichess_bot.py:938
+                    INFO     move: 33                         lichess_bot.py:939
+                    INFO     Searching for wtime 199909    engine_wrapper.py:728
+                             btime 113380 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:13:45] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.66              engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 10.1M                  engine_wrapper.py:335
+                    INFO     Speed: 2.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 33. c3 Ng3 34. Kc2 Bd8    engine_wrapper.py:335
+                             35. Nf3 Ne4 36. Ba2 Nd6 37.                        
+                             Bd5 Nf5 38. Be6 Nd6 39. Nd4                        
+                             Bf6 40. Kd3 Ka7 41. c4 Kb6                         
+                             42. b4 a5 43. c5+ Kc7 44.                          
+                             cxd6+ Kxd6                                         
+[11/29/26 00:13:52] INFO                                      lichess_bot.py:938
+                    INFO     move: 34                         lichess_bot.py:939
+                    INFO     Searching for wtime 198219    engine_wrapper.py:728
+                             btime 109160 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:14:28] INFO     Source: Engine                engine_wrapper.py:335
+[11/29/26 00:14:35] INFO                                      lichess_bot.py:938
+                    INFO     move: 35                         lichess_bot.py:939
+                    INFO     Searching for wtime 165769    engine_wrapper.py:728
+                             btime 105160 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:14:39] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.66              engine_wrapper.py:335
+                    INFO     Depth: 27                     engine_wrapper.py:335
+                    INFO     Nodes: 9.6M                   engine_wrapper.py:335
+                    INFO     Speed: 2.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 35. Nf3 Ne4 36. Bd5 Nf6   engine_wrapper.py:335
+                             37. Ba2 Ka7 38. Nd2 Nd7 39.                        
+                             Bc4 Nf6 40. Be6 Bf4 41. Nb3                        
+                             Bc7 42. Kd3 Bd8 43. Nd2 Kb8                        
+                             44. Nf3 Ka7 45. Nd4 Bc7 46.                        
+                             c4 Kb8 47. Bh3 Ka7 48. c5                          
+[11/29/26 00:14:46] INFO                                      lichess_bot.py:938
+                    INFO     move: 36                         lichess_bot.py:939
+                    INFO     Searching for wtime 164329    engine_wrapper.py:728
+                             btime 101370 for game                              
+                             Wfof5lZq                                           
+[11/29/26 00:14:58] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.66              engine_wrapper.py:335
+                    INFO     Depth: 30                     engine_wrapper.py:335
+                    INFO     Nodes: 39.7M                  engine_wrapper.py:335
+                    INFO     Speed: 3.3Mnps                engine_wrapper.py:335
+                    INFO     Pv: 36. Bd5 Nf6 37. Ba2 Ka7   engine_wrapper.py:335
+                             38. Bb3 Bd8 39. Be6 Ne4 40.                        
+                             Nd4 Bf6 41. Bd5 Nc5 42. Bc4                        
+                             Na4 43. Bf1 Nb6 44. Bg2 Bd8                        
+                             45. Ne6 Be7 46. Bf3 Nd7 47.                        
+                             c4 a5 48. Nc7 Bf6 49. Nd5 Bh8                      
+                             50. Bg2 Kb8                                        
+[11/29/26 00:15:05] INFO                                      lichess_bot.py:938
+                    INFO     move: 37                         lichess_bot.py:939
+                    INFO     Searching for wtime 155149    engine_wrapper.py:728
+                             btime 97750 for game Wfof5lZq                      
+[11/29/26 00:15:18] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.66              engine_wrapper.py:335
+                    INFO     Depth: 32                     engine_wrapper.py:335
+                    INFO     Nodes: 42.7M                  engine_wrapper.py:335
+                    INFO     Speed: 3.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 37. Ba2 Bd8 38. Nd2 Nd7   engine_wrapper.py:335
+                             39. Be6 Ne5 40. Bh3 Ka7 41.                        
+                             Bf1 Bf6 42. Be2 Nd7 43. Bd1                        
+                             Bd8 44. Bf3 Bf6 45. Ne4 Be7                        
+                             46. Nd2 Bf6 47. Ne4 Be7 48.                        
+                             Nd2 Bf6 49. Ne4 Be7 50. Nd2                        
+                             Bf6 51. Ne4 Be7 52. Nd2 Bf6                        
+[11/29/26 00:15:25] INFO                                      lichess_bot.py:938
+                    INFO     move: 38                         lichess_bot.py:939
+                    INFO     Searching for wtime 144779    engine_wrapper.py:728
+                             btime 94330 for game Wfof5lZq                      
+[11/29/26 00:15:36] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.67              engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 24.5M                  engine_wrapper.py:335
+                    INFO     Speed: 2.2Mnps                engine_wrapper.py:335
+                    INFO     Pv: 38. Nd4 Ne5 39. Bd5 Bd8   engine_wrapper.py:335
+                             40. Ne6 Be7 41. a4 Ka7 42.                         
+                             Nd4 Bd6 43. Kb1 Be7 44. Nf5                        
+                             Bf8 45. Kc2 Nd7 46. Bc4 Kb6                        
+                             47. Be2 Ne5 48. Nd4 Ka7 49.                        
+                             Bf1 Be7 50. Be2 Bf6                                
+[11/29/26 00:15:42] INFO                                      lichess_bot.py:938
+                    INFO     move: 39                         lichess_bot.py:939
+                    INFO     Searching for wtime 136499    engine_wrapper.py:728
+                             btime 91050 for game Wfof5lZq                      
+[11/29/26 00:15:46] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.67              engine_wrapper.py:335
+                    INFO     Depth: 25                     engine_wrapper.py:335
+                    INFO     Nodes: 8.0M                   engine_wrapper.py:335
+                    INFO     Speed: 2.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 39. Be6 Ne5 40. Bd5 Ka7   engine_wrapper.py:335
+                             41. Bg2 Nf7 42. a4 Bc7 43.                         
+                             Ne6 Bd6 44. b4 Ne5 45. Nd4                         
+                             Be7 46. Bf1 Nd7 47. Nb3 Bd8                        
+                             48. a5 Ne5 49. Nd2 b6 50.                          
+                             axb6+ Bxb6 51. Bd3                                 
+[11/29/26 00:15:52] INFO                                      lichess_bot.py:938
+                    INFO     move: 40                         lichess_bot.py:939
+                    INFO     Searching for wtime 135669    engine_wrapper.py:728
+                             btime 87960 for game Wfof5lZq                      
+[11/29/26 00:15:58] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.65              engine_wrapper.py:335
+                    INFO     Depth: 25                     engine_wrapper.py:335
+                    INFO     Nodes: 26.4M                  engine_wrapper.py:335
+                    INFO     Speed: 4.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 40. Bd5 Nd7 41. a4 Bc7    engine_wrapper.py:335
+                             42. Bf3 Ka7 43. b4 Bd6 44.                         
+                             Be2 Be7 45. a5 Ne5 46. Nf5                         
+                             Bf8 47. Ne3 Be7 48. Nd1 Nf7                        
+                             49. Nb2 Ne5 50. Bd3 Bd8 51.                        
+                             Bf1 Kb8 52. Be2                                    
+[11/29/26 00:16:04] INFO                                      lichess_bot.py:938
+                    INFO     move: 41                         lichess_bot.py:939
+                    INFO     Searching for wtime 132219    engine_wrapper.py:728
+                             btime 85030 for game Wfof5lZq                      
+[11/29/26 00:16:11] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.66              engine_wrapper.py:335
+                    INFO     Depth: 23                     engine_wrapper.py:335
+                    INFO     Nodes: 13.6M                  engine_wrapper.py:335
+                    INFO     Speed: 2.1Mnps                engine_wrapper.py:335
+                    INFO     Pv: 41. a4 b6 42. Be4 Kc7 43. engine_wrapper.py:335
+                             Bg2 Kd6 44. Nf5+ Kd7 45. Bf1                       
+                             a5 46. Kc1 Kc6 47. Bb5+ Kc5                        
+                             48. Ng3 Kd5 49. Nf1 Kc5 50.                        
+                             Nd2 Kd5 51. Nb1 Nf7 52. Kc2                        
+[11/29/26 00:16:17] INFO                                      lichess_bot.py:938
+                    INFO     move: 42                         lichess_bot.py:939
+                    INFO     Searching for wtime 128689    engine_wrapper.py:728
+                             btime 82240 for game Wfof5lZq                      
+[11/29/26 00:16:23] INFO     Source: Engine                engine_wrapper.py:335
+                    INFO     Evaluation: 0.67              engine_wrapper.py:335
+                    INFO     Depth: 26                     engine_wrapper.py:335
+                    INFO     Nodes: 10.5M                  engine_wrapper.py:335
+                    INFO     Speed: 1.8Mnps                engine_wrapper.py:335
+                    INFO     Pv: 42. Nf3 Bb6 43. Be6 Nf6   engine_wrapper.py:335
+                             44. Kd3 Bd8 45. Ke3 Kc7 46.                        
+                             Nd4 Kd6 47. Kd3 Bb6 48. Bc8                        
+                             Kc7 49. Bh3 Kd6 50. Kc4 Kc7                        
+                             51. Kd3 Kd6 52. Kc4 Kc7 53.                        
+                             Kd3 Kd6 54. Kc4 Kc7                                
