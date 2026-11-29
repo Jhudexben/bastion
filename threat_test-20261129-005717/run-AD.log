@@ -1,0 +1,15 @@
+threat inputs AD: 10080 features, up to 88 per position
+device cuda, torch 2.11.0+cu130, 12 data files
+1,837,062,295 training positions
+/tmp/bastion/tools/train_gpu.py:530: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+    74.7M seen   12.5%  train 0.01853  val 0.02039  lr 0.000963  124k/s  10 min
+   149.7M seen   25.0%  train 0.01545  val 0.01900  lr 0.000858  125k/s  20 min
+   224.6M seen   37.4%  train 0.01500  val 0.01816  lr 0.000701  125k/s  30 min
+   299.9M seen   50.0%  train 0.01502  val 0.01734  lr 0.000515  125k/s  40 min
+   375.3M seen   62.6%  train 0.01507  val 0.01678  lr 0.000328  125k/s  50 min
+   450.7M seen   75.2%  train 0.01518  val 0.01628  lr 0.000170  125k/s  60 min
+   526.1M seen   87.7%  train 0.01547  val 0.01590  lr 0.000066  125k/s  70 min
+finished: 599.6M positions seen, val 0.01573, 80 min
+saved /tmp/threat-AD.nnue
