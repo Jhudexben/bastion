@@ -1,0 +1,5 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+expert: /tmp/sf/stockfish/stockfish-ubuntu-x86-64-avx2 (Stockfish 17.1 by the Stockfish developers (see AUTHORS file))
+phase 1: 1.5 h of Bastion self-play with the main network (6341752 bytes), 4 processes
+positions: 2456175
