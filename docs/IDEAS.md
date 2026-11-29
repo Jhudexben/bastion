@@ -170,3 +170,5 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
 - 2026-11-29: learn_games job: 5,275 critical positions from the bot's 408 standard games (evaluation
   fell 0.6+ within 3 own moves, or lost games after move 10); short self-play from each (datagen now
   takes a start-position file); relabelled at 30k nodes; deep-crit with orig-crit control.
+- 2026-11-29: threat inputs started (docs/THREATS.md): feature extractor done, 24 active features per
+  middlegame position, 0.57 us per position. Trainer and engine support next.
