@@ -1,0 +1,10 @@
+device cuda, torch 2.11.0+cu130, 12 data files
+1,837,062,295 training positions
+/tmp/bastion/tools/train_gpu.py:530: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+   165.0M seen   27.5%  train 0.01826  val 0.01863  lr 0.000830  275k/s  10 min
+   331.7M seen   55.3%  train 0.01603  val 0.01734  lr 0.000434  276k/s  20 min
+   498.4M seen   83.1%  train 0.01600  val 0.01654  lr 0.000097  277k/s  30 min
+finished: 599.6M positions seen, val 0.01634, 36 min
+saved /tmp/threat-none.nnue
