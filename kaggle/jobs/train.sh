@@ -29,8 +29,9 @@ SELF_N=$(find "$IN" -name 'self-*.bin' 2>/dev/null | wc -l)
 LEELA_N=$(find "$IN" -name 'leela-*.bin' 2>/dev/null | wc -l)
 echo "self-play files: $SELF_N ($(find "$IN" -name 'self-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {printf "%.1f", s/28/1e6}') million positions)"
 echo "leela files: $LEELA_N ($(find "$IN" -name 'leela-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {printf "%.1f", s/28/1e6}') million positions)"
-DEEP_N=$(find "$IN" -name 'deep-*.bin' 2>/dev/null | wc -l)
-echo "deep-relabelled files: $DEEP_N"
+DEEP_KINDS=${DEEP_KINDS:-deep orig}     # fine-tune data kinds: deep/orig (relabel job), sfall/sfhard (dagger job)
+DEEP_N=0; for K in $DEEP_KINDS; do DEEP_N=$(( DEEP_N + $(find "$IN" -name "$K-*.bin" 2>/dev/null | wc -l) )); done
+echo "fine-tune files ($DEEP_KINDS): $DEEP_N"
 if [ "$SELF_N" = 0 ] && [ "$LEELA_N" = 0 ] && [ "$DEEP_N" = 0 ]; then echo "NO DATA: attach the data notebooks as inputs"; exit 1; fi
 # MIN_LEELA_M / MIN_SELF_M: refuse to train if less data than this (millions of positions) was found.
 LEELA_M=$(find "$IN" -name 'leela-*.bin' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {print int(s/28/1e6)}')
@@ -67,14 +68,14 @@ if [ "$DEEP_N" != 0 ]; then
     # search, and, as a control, on the very same positions with their original labels.
     INIT=$(find "$IN" "$CK" -name "${INIT_CK:-self-g5}.pt" 2>/dev/null | head -1)
     [ -z "$INIT" ] && { echo "no checkpoint ${INIT_CK:-self-g5}.pt among the inputs"; ls -R "$IN" | head -40; }
-    for KIND in deep orig; do
+    for KIND in $DEEP_KINDS; do
         [ -z "$INIT" ] && break
         echo "=== $KIND: fine-tune of $(basename "$INIT") on $KIND-* positions"
         cp "$INIT" "$CK/$KIND$TAG.pt"
-        python3 tools/train_gpu.py --data "$IN/**/$KIND-*.bin" --init "$INIT" \
-            --passes "${DEEP_PASSES:-6}" --lr 0.0003 --lr-end 0.00002 --max-seconds "$(secs "${DEEP_HOURS:-3}")" \
+        python3 tools/train_gpu.py --data "$IN/**/$KIND-*.bin" --init "$INIT" --heads "${HEADS:-0}" \
+            --passes "${DEEP_PASSES:-6}" --lr "${DEEP_LR:-0.0003}" --lr-end 0.00002 --max-seconds "$(secs "${DEEP_HOURS:-3}")" \
             --ckpt "$CK/$KIND$TAG.pt" --out "$NETS/$KIND$TAG-s400.nnue" \
-            && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, $KIND done"
+            && variants "$KIND$TAG" && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, $KIND done"
     done
 fi
 if [ "$SELF_N" != 0 ] && [ -f "$CK/leela$TAG.pt" ]; then

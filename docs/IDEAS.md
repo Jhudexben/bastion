@@ -153,3 +153,14 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   72 cp (35% by 50+). New "bastion relabel" command and relabel job (pure: p4 net, no outside
   engine) writes deep-* and twin orig-* files; train.sh then fine-tunes g5 on each (DEEP_N), so the
   deep-label network has an exact control trained on the same positions.
+- 2026-11-29: Stockfish 17.1 (120k nodes) over all 68 standard losses and 60 draws of the bot.
+  47 of 68 losses had no single decisive error (slow squeeze; median opponent 2860 on Lichess).
+  21 had one (18 in the middlegame, median ply 70); in 13 of them Bastion's own score did not see
+  it. In 60 draws Bastion never had a 2-pawn edge (median best edge +0.3): draws are not missed
+  wins. Eval bias against Stockfish: +31 cp optimistic with 21+ pieces, -45 with 11-20, -77 with
+  10 or fewer (scales differ, so treat the sign trend, not the size). Conclusion: the weakness is
+  positional judgement, i.e. the network, not tactics or search.
+- 2026-11-29: on 1,566 main-net self-play positions: static eval vs Bastion 20k-node search corr
+  0.75; static vs Stockfish 20k corr 0.56; Bastion 20k vs Stockfish 20k corr 0.70. New DAgger job:
+  positions from Bastion's own games, labelled by Stockfish 17.1 WDL (converted to the 400 scale),
+  sfall (all) and sfhard (disagreement >= 0.12 expected score, about 45%). Fine-tune n6 on each.

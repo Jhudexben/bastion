@@ -330,6 +330,27 @@ static void relabelData(const std::string& in, const std::string& out, U64 nodes
     std::fclose(fw);
 }
 
+// Prints one line per record ("bastion dumpfen in start count"): "fen|static evaluation on the
+// 400 training scale", or "bad" for a record that does not decode, so lines stay aligned.
+static void dumpFens(const std::string& in, U64 start, U64 count) {
+    FILE* fi = std::fopen(in.c_str(), "rb");
+    if (!fi) { std::cout << "cannot open " << in << std::endl; return; }
+    std::fseek(fi, long(start * sizeof(DataRec)), SEEK_SET);
+    DataRec r;
+    const int sc = std::max(1, NN::outputScale());
+    for (U64 n = 0; (count == 0 || n < count) && std::fread(&r, sizeof(r), 1, fi) == 1; n++) {
+        bool bad = false;
+        std::string fen = recToFen(r, bad);
+        Position p;
+        if (!bad) p.setFen(fen);
+        if (bad || popcount(p.bb(WHITE, KING)) != 1 || popcount(p.bb(BLACK, KING)) != 1 || p.inCheck()
+            || p.attacked(p.kingSq(p.stm ^ 1), p.stm)) { std::cout << "bad\n"; continue; }
+        std::cout << fen << "|" << evaluate(p) * 400 / sc << "\n";
+    }
+    std::cout.flush();
+    std::fclose(fi);
+}
+
 int main(int argc, char** argv) {
     initBitboards();
     initZobrist();
@@ -348,6 +369,10 @@ int main(int argc, char** argv) {
     }
     if (argc > 3 && std::string(argv[1]) == "filter") {
         filterData(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 80);
+        return 0;
+    }
+    if (argc > 2 && std::string(argv[1]) == "dumpfen") {
+        dumpFens(argv[2], argc > 3 ? std::strtoull(argv[3], nullptr, 10) : 0, argc > 4 ? std::strtoull(argv[4], nullptr, 10) : 0);
         return 0;
     }
     if (argc > 4 && std::string(argv[1]) == "relabel") {
