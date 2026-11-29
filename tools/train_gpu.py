@@ -415,7 +415,7 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if args.threats:
         setup_threats(args.threats)
-        if args.group == 6: args.group = 2      # the feature lists take host memory
+        if args.group == 6: args.group = 1 if THREATS["maxper"] > 100 else 2   # the feature lists take host memory
     files = expand_files(args.data)
     if not files:
         print("no data files found for", args.data); sys.exit(1)
