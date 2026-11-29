@@ -1,0 +1,14 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+testing networks from /tmp/res/train-20261128-184029/nets
+=== self-g5-s400
+info string network loaded, hidden size 512
+A vs B: +47 =120 -133  score 35.7% over 300 games
+Elo difference: -102  (95% interval -134 to -72)
+SPRT [0, 15]: LLR -7.71 (accept above +2.94, reject below -2.94)
+# Network test 20261128-232248 (each against the current network, 300 games at 10+0.1)
+
+| Network | Result | Elo difference |
+|---|---|---|
+| self-g5-s400 | +47 =120 -133  score 35.7% over 300 games | -102  (95% interval -134 to -72) |
+job exit status: 0
