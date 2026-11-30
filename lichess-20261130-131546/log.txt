@@ -629,3 +629,31 @@ quiet phase: 5 hours without sending challenges
                              ack Game over                                      
                     INFO     +++ Process Freed. Count: 0.     lichess_bot.py:319
                              IDs: None                                          
+[11/30/26 18:16:20] INFO     Termination requested -         lichess_bot.py:1374
+                             stopping restart cycle                             
+quiet phase over: matchmaking on for the remaining 6 hours
+[11/30/26 18:17:51] INFO                                     lichess_bot.py:1297
+                                 .   _/|                                        
+                                 .  // o\                                       
+                                 .  || ._)  lichess-bot                         
+                             2026.11.22.1 on Linux 6.18.55+                     
+                                 .  //__\                                       
+                                 .  )___(   Play on Lichess                     
+                             with a bot                                         
+                                                                                
+                    WARNING  A bot is only allowed to play 100      config.py:76
+                             games per day against other bots.                  
+                             Please check your config file to make              
+                             sure your bot won't use up all its                 
+                             allotted games quickly.                            
+                    INFO     Checking engine configuration   lichess_bot.py:1303
+                             ...                                                
+[11/30/26 18:17:53] INFO     Engine configuration OK         lichess_bot.py:1306
+[11/30/26 18:17:54] INFO     Welcome BastionEngine!          lichess_bot.py:1316
+                    INFO     You're now connected to          lichess_bot.py:258
+                             https://lichess.org/ and                           
+                             awaiting challenges.                               
+[11/30/26 18:17:54] INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Mon Nov 30 18:19:54 2026                     
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
