@@ -6022,3 +6022,1252 @@ lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 4
                              awaiting challenges.                               
 [12/03/26 12:18:59] INFO     Refreshing 0 online blocklists      blocklist.py:41
                     INFO     Refreshing 0 online blocklists      blocklist.py:41
+[12/03/26 14:34:01] INFO     Termination requested -         lichess_bot.py:1374
+                             stopping restart cycle                             
+quiet phase over: matchmaking on for the remaining 6 hours
+[12/03/26 14:35:31] INFO                                     lichess_bot.py:1297
+                                 .   _/|                                        
+                                 .  // o\                                       
+                                 .  || ._)  lichess-bot                         
+                             2026.11.22.1 on Linux 6.18.55+                     
+                                 .  //__\                                       
+                                 .  )___(   Play on Lichess                     
+                             with a bot                                         
+                                                                                
+                    WARNING  A bot is only allowed to play 100      config.py:76
+                             games per day against other bots.                  
+                             Please check your config file to make              
+                             sure your bot won't use up all its                 
+                             allotted games quickly.                            
+                    INFO     Checking engine configuration   lichess_bot.py:1303
+                             ...                                                
+[12/03/26 14:35:33] INFO     Engine configuration OK         lichess_bot.py:1306
+[12/03/26 14:35:34] INFO     Welcome BastionEngine!          lichess_bot.py:1316
+                    INFO     You're now connected to          lichess_bot.py:258
+                             https://lichess.org/ and                           
+                             awaiting challenges.                               
+[12/03/26 14:35:35] INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Thu Dec  3 14:37:35 2026                     
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+Endpoint /api/stream/event is rate limited. Waiting 60 seconds until next request.
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 195, in api_get
+    response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://lichess.org/api/stream/event
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 59 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 58 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 57 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 56 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 55 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 54 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 53 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 52 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 51 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 50 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 49 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 48 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 47 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 46 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 45 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 44 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 43 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 42 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 41 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 40 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 39 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 38 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 37 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 36 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 35 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 34 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 33 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 32 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 31 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 30 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 29 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 28 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 27 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 26 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 25 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 24 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 23 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 22 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 21 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 20 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 19 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 18 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 17 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 16 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 15 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 14 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 13 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 12 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 11 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 10 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 9 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 8 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 7 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 6 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 5 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 4 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 3 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 2 seconds.
+
+[12/03/26 14:36:35] ERROR    No events or pings from the      lichess_bot.py:451
+                             lichess event stream in the last                   
+                             60 seconds. Restarting                             
+                             lichess-bot.                                       
+[12/03/26 14:36:46] INFO                                     lichess_bot.py:1297
+                                 .   _/|                                        
+                                 .  // o\                                       
+                                 .  || ._)  lichess-bot                         
+                             2026.11.22.1 on Linux 6.18.55+                     
+                                 .  //__\                                       
+                                 .  )___(   Play on Lichess                     
+                             with a bot                                         
+                                                                                
+                    WARNING  A bot is only allowed to play 100      config.py:76
+                             games per day against other bots.                  
+                             Please check your config file to make              
+                             sure your bot won't use up all its                 
+                             allotted games quickly.                            
+                    INFO     Checking engine configuration   lichess_bot.py:1303
+                             ...                                                
+[12/03/26 14:36:47] INFO     Engine configuration OK         lichess_bot.py:1306
+[12/03/26 14:36:48] INFO     Welcome BastionEngine!          lichess_bot.py:1316
+                    INFO     You're now connected to          lichess_bot.py:258
+                             https://lichess.org/ and                           
+                             awaiting challenges.                               
+[12/03/26 14:36:49] INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Next challenge will be created   matchmaking.py:320
+                             after Thu Dec  3 14:38:49 2026                     
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+Endpoint /api/stream/event is rate limited. Waiting 60 seconds until next request.
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 195, in api_get
+    response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://lichess.org/api/stream/event
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 59 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 58 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 57 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 56 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 55 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 54 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 53 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 52 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 51 seconds.
+
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 119, in watch_control_stream
+    with li.get_event_stream() as response:
+         ~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/lichess-bot/lib/lichess.py", line 407, in get_event_stream
+    return self.api_get("stream_event", stream=True, timeout=15)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/backoff/_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "/tmp/lichess-bot/lib/lichess.py", line 187, in api_get
+    path_template = self.get_path_template(endpoint_name)
+  File "/tmp/lichess-bot/lib/lichess.py", line 296, in get_path_template
+    raise RateLimitedError(
+        f"{path_template} is rate-limited. Will retry in {sec_str(time_left)} seconds.", time_left)
+lib.lichess.RateLimitedError: /api/stream/event is rate-limited. Will retry in 50 seconds.
+
