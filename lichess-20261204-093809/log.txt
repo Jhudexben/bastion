@@ -1,0 +1,63 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread -DTM_NEW src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+time management: new
+info string network loaded, hidden size 512
+bench nodes 207395 time 390 nps 531782
+bigframes 2.51.0 requires rich<14,>=12.4.4, but you have rich 15.0.0 which is incompatible.
+colour patch: applied (challenges now ask for a random colour)
+account upgrade: {"error":"You already have games played. Make a new account."}
+opening book: chessdb (first moves only)
+config written (token not shown)
+opening book: chessdb (first moves only)
+matchmaking: off (accepting challenges only)
+config written (token not shown)
+could not check leftover challenges: HTTPError
+quiet phase: 5 hours without sending challenges
+[12/04/26 09:38:39] INFO                                     lichess_bot.py:1297
+                                 .   _/|                                        
+                                 .  // o\                                       
+                                 .  || ._)  lichess-bot                         
+                             2026.11.22.1 on Linux 6.18.55+                     
+                                 .  //__\                                       
+                                 .  )___(   Play on Lichess                     
+                             with a bot                                         
+                                                                                
+                    INFO     Checking engine configuration   lichess_bot.py:1303
+                             ...                                                
+[12/04/26 09:38:40] INFO     Engine configuration OK         lichess_bot.py:1306
+[12/04/26 09:38:41] INFO     Welcome BastionEngine!          lichess_bot.py:1316
+                    INFO     You're now connected to          lichess_bot.py:258
+                             https://lichess.org/ and                           
+                             awaiting challenges.                               
+[12/04/26 09:38:42] INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
+Control stream error, reconnecting:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/dist-packages/requests/models.py", line 937, in generate
+    yield from self.raw.stream(chunk_size, decode_content=True)
+  File "/usr/local/lib/python3.13/dist-packages/urllib3/response.py", line 1284, in stream
+    yield from self.read_chunked(amt, decode_content=decode_content)
+  File "/usr/local/lib/python3.13/dist-packages/urllib3/response.py", line 1459, in read_chunked
+    self._update_chunk_length()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/urllib3/response.py", line 1383, in _update_chunk_length
+    raise ProtocolError("Response ended prematurely") from None
+urllib3.exceptions.ProtocolError: Response ended prematurely
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/lichess-bot/lib/lichess_bot.py", line 121, in watch_control_stream
+    for line in lines:
+                ^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/requests/models.py", line 1008, in iter_lines
+    for chunk in self.iter_content(
+                 ~~~~~~~~~~~~~~~~~^
+        chunk_size=chunk_size, decode_unicode=decode_unicode
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ):
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/requests/models.py", line 939, in generate
+    raise ChunkedEncodingError(e)
+requests.exceptions.ChunkedEncodingError: Response ended prematurely
+
