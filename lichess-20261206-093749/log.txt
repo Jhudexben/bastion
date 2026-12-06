@@ -1,0 +1,33 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread -DTM_NEW src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+time management: new
+info string network loaded, hidden size 512
+bench nodes 207395 time 226 nps 917676
+bigframes 2.51.0 requires rich<14,>=12.4.4, but you have rich 15.0.0 which is incompatible.
+colour patch: applied (challenges now ask for a random colour)
+account upgrade: {"error":"You already have games played. Make a new account."}
+opening book: chessdb (first moves only)
+config written (token not shown)
+opening book: chessdb (first moves only)
+matchmaking: off (accepting challenges only)
+config written (token not shown)
+could not check leftover challenges: HTTPError
+quiet phase: 5 hours without sending challenges
+[12/06/26 09:38:09] INFO                                     lichess_bot.py:1297
+                                 .   _/|                                        
+                                 .  // o\                                       
+                                 .  || ._)  lichess-bot                         
+                             2026.11.22.1 on Linux 6.18.55+                     
+                                 .  //__\                                       
+                                 .  )___(   Play on Lichess                     
+                             with a bot                                         
+                                                                                
+[12/06/26 09:38:10] INFO     Checking engine configuration   lichess_bot.py:1303
+                             ...                                                
+[12/06/26 09:38:11] INFO     Engine configuration OK         lichess_bot.py:1306
+[12/06/26 09:38:12] INFO     Welcome BastionEngine!          lichess_bot.py:1316
+                    INFO     You're now connected to          lichess_bot.py:258
+                             https://lichess.org/ and                           
+                             awaiting challenges.                               
+[12/06/26 09:38:13] INFO     Refreshing 0 online blocklists      blocklist.py:41
+                    INFO     Refreshing 0 online blocklists      blocklist.py:41
