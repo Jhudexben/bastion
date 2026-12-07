@@ -26,3 +26,19 @@ device cuda, torch 2.11.0+cu130, 1 data files
 saved /tmp/bastion/results/train-20261207-205615/nets/deep-lg-s250.nnue scale 250
 device cuda, torch 2.11.0+cu130, 1 data files
 saved /tmp/bastion/results/train-20261207-205615/nets/deep-lg-s160.nnue scale 160
+results pushed (Progress: train 20261207-205615, deep done)
+=== orig: fine-tune of leela-r3.pt on orig-* positions
+device cuda, torch 2.11.0+cu130, 4 data files
+2,251,168 training positions
+/tmp/bastion/tools/train_gpu.py:530: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+starting from /kaggle/input/notebooks/anietieben/bastion-20261122-1345-train-main-r3/ckpt/leela-r3.pt (hidden 512, buckets 8)
+finished: 9.0M positions seen, val 0.00782, 1 min
+saved /tmp/bastion/results/train-20261207-205615/nets/orig-lg-s400.nnue
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261207-205615/nets/orig-lg-s400.nnue scale 400
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261207-205615/nets/orig-lg-s250.nnue scale 250
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261207-205615/nets/orig-lg-s160.nnue scale 160
