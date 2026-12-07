@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-11-29 00:57 UTC
+# Kaggle inventory 2026-12-07 11:32 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,11 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-20261129-0210-threat-test,bastion-20261129-0210-threat-test,Anietie Ben,2026-11-29 00:57:09.507000,0
+anietieben/bastion-ft-pure,bastion-ft-pure,Anietie Ben,2026-12-07 11:32:29.217000,0
+anietieben/notebook96572e25f1,notebook96572e25f1,Anietie Ben,2026-12-07 01:30:57.330000,0
+anietieben/compnote,compnote,Anietie Ben,2026-12-02 22:51:57.190000,0
+anietieben/gga-lb-0-360,GGA LB[0.360],Anietie Ben,2026-12-07 04:17:04.737000,0
+anietieben/bastion-20261129-0210-threat-test,bastion-20261129-0210-threat-test,Anietie Ben,2026-11-29 00:57:10.733000,0
 ,[Private Notebook],,2010-04-01 00:00:00,0
 anietieben/bastion-20261129-0135-learn-games-main,bastion-20261129-0135-learn-games-main,Anietie Ben,2026-11-29 00:27:07.773000,0
 anietieben/bastion-20261129-0120-relabel-pure-retry,bastion-20261129-0120-relabel-pure-retry,Anietie Ben,2026-11-29 00:17:39.567000,0
@@ -77,7 +81,7 @@ anietieben/bastion-20261115-1545-idea-tm-all,bastion-20261115-1545-idea-tm-all,A
 anietieben/bastion-20261115-1308-train-leela2,bastion-20261115-1308-train-leela2,Anietie Ben,2026-11-15 15:47:28.073000,0
 anietieben/bastion-20261115-1203-lichess,bastion-20261115-1203-lichess,Anietie Ben,2026-11-15 12:02:47.677000,0
 anietieben/bastion-20261115-1145-train-leela2,bastion-20261115-1145-train-leela2,Anietie Ben,2026-11-15 11:42:03.920000,0
-anietieben/bastion-20261115-1035-lichess,bastion-20261115-1035-lichess,Anietie Ben,2026-11-15 11:57:39.263000,0
+anietieben/bastion-20261115-1035-lichess,bastion-20261115-1035-lichess,Anietie Ben,2026-12-07 09:52:45.247000,0
 anietieben/bastion-20261115-0905-lichess,bastion-20261115-0905-lichess,Anietie Ben,2026-11-15 09:00:13.560000,0
 ,[Private Notebook],,2010-04-01 00:00:00,0
 anietieben/bastion-20261115-0850-selfplay-pure,bastion-20261115-0850-selfplay-pure,Anietie Ben,2026-11-15 08:46:07.103000,0
@@ -102,6 +106,7 @@ anietieben/notebook24546b517a,notebook24546b517a,Anietie Ben,2025-06-04 15:40:08
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
 anietieben/bastion-keys,bastion-keys,320,2026-11-15 04:42:08.210000,0,0,0.25
+anietieben/gw-offline,gw-offline,443880586,2026-12-02 23:00:49.493000,0,0,0.1875
 anietieben/klent-rl-training-4,klent_rl_training_4,3155341,2026-02-21 15:50:49.673000,0,0,0.25
 anietieben/klent-rl-training-3,klent_rl_training_3,3159379,2026-02-21 13:23:09.943000,0,0,0.25
 anietieben/klent-rl-training-2,klent_rl_training_2,3158914,2026-02-21 12:00:55.937000,0,0,0.25
@@ -112,16 +117,20 @@ anietieben/eurusd-1m-ask-bid,EURUSD_1M_ask_bid,33412465,2025-07-21 22:54:20.2200
 anietieben/nsa-isong-commentary,nsa_isong_commentary,22678527,2025-06-30 15:20:04.103000,0,0,0.0
 anietieben/checkpoint,Checkpoint,110353593,2025-06-03 14:54:45.263000,0,0,0.25
 anietieben/checkpoint3,checkpoint3,110809092,2025-06-04 13:22:14.367000,0,0,0.125
+anietieben/gamescaling-weights,gamescaling-weights,6089016762,2026-12-07 03:20:56.997000,0,0,0.1875
+anietieben/gga-stack-dev-1,gga_stack_dev_1,52276,2026-12-02 06:58:39.483000,0,0,0.0
+anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-20261129-0210-threat-test: RUNNING
-anietieben/bastion-20261129-0135-learn-games-main: RUNNING
-anietieben/bastion-20261129-0120-relabel-pure-retry: RUNNING
-anietieben/bastion-20261129-0115-dagger-main: RUNNING
+anietieben/bastion-ft-pure: QUEUED
+anietieben/bastion-20261129-0210-threat-test: COMPLETE
+anietieben/bastion-20261129-0135-learn-games-main: COMPLETE
+anietieben/bastion-20261129-0120-relabel-pure-retry: COMPLETE
+anietieben/bastion-20261129-0115-dagger-main: COMPLETE
 anietieben/bastion-20261129-0100-relabel-pure: ERROR
 anietieben/bastion-20261129-0215-lichess-threads: COMPLETE
-anietieben/bastion-20261129-0215-idea-te2-tt2: RUNNING
+anietieben/bastion-20261129-0215-idea-te2-tt2: COMPLETE
 anietieben/bastion-20261129-0030-nettest-pure-g5: COMPLETE
 anietieben/bastion-20261129-0030-lichess-smp: COMPLETE
 anietieben/bastion-20261128-1620-idea-smp: COMPLETE
@@ -129,4 +138,3 @@ anietieben/bastion-20261128-1620-idea-search-group3: COMPLETE
 anietieben/bastion-20261128-1245-train-pure-g5: COMPLETE
 anietieben/bastion-20261128-1245-selfplay-pure-p4: COMPLETE
 anietieben/bastion-20261128-1245-lichess: COMPLETE
-anietieben/bastion-20261123-2050-player-report: COMPLETE
