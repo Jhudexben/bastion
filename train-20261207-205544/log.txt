@@ -11,3 +11,18 @@ selftest decode: ok
 selftest engine vs integer reference: ok
 selftest float model vs engine: median difference 14.73 centipawns ok
 selftest mirror: ok
+=== deep: fine-tune of self-g5.pt on deep-* positions
+device cuda, torch 2.11.0+cu130, 4 data files
+3,167,541 training positions
+/tmp/bastion/tools/train_gpu.py:530: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+starting from /kaggle/input/notebooks/anietieben/bastion-20261128-1245-train-pure-g5/ckpt/self-g5.pt (hidden 512, buckets 8)
+finished: 12.7M positions seen, val 0.00997, 1 min
+saved /tmp/bastion/results/train-20261207-205544/nets/deep-pd-s400.nnue
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261207-205544/nets/deep-pd-s400.nnue scale 400
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261207-205544/nets/deep-pd-s250.nnue scale 250
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261207-205544/nets/deep-pd-s160.nnue scale 160
