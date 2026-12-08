@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-07 11:34 UTC
+# Kaggle inventory 2026-12-08 12:28 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,9 +9,10 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-,[Private Notebook],,2010-04-01 00:00:00,0
-anietieben/bastion-ft-games,bastion-ft-games,Anietie Ben,2026-12-07 11:33:16.173000,0
-anietieben/bastion-ft-pure,bastion-ft-pure,Anietie Ben,2026-12-07 11:32:29.217000,0
+anietieben/bastion-test-pure,bastion-test-pure,Anietie Ben,2026-12-08 12:28:10.973000,0
+anietieben/bastion-ft-dagger,bastion-ft-dagger,Anietie Ben,2026-12-08 12:16:19.927000,0
+anietieben/bastion-ft-games,bastion-ft-games,Anietie Ben,2026-12-07 20:55:41.537000,0
+anietieben/bastion-ft-pure,bastion-ft-pure,Anietie Ben,2026-12-07 20:55:37.560000,0
 anietieben/notebook96572e25f1,notebook96572e25f1,Anietie Ben,2026-12-07 01:30:57.330000,0
 anietieben/compnote,compnote,Anietie Ben,2026-12-02 22:51:57.190000,0
 anietieben/gga-lb-0-360,GGA LB[0.360],Anietie Ben,2026-12-07 04:17:04.737000,0
@@ -101,7 +102,6 @@ anietieben/notebook2d188d7ab9,notebook2d188d7ab9,Anietie Ben,2026-02-21 03:09:40
 anietieben/notebooka9d1bac117,notebooka9d1bac117,Anietie Ben,2025-09-02 14:03:50.897000,0
 anietieben/notebookfcb4dc5a55,notebookfcb4dc5a55,Anietie Ben,2025-07-28 10:55:05.567000,0
 anietieben/notebook4ffb5f821d,notebook4ffb5f821d,Anietie Ben,2025-07-01 09:29:00.787000,0
-anietieben/notebooka284c1046e,notebooka284c1046e,Anietie Ben,2025-06-13 11:41:20.763000,0
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
@@ -123,8 +123,10 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-ft-games: QUEUED
-anietieben/bastion-ft-pure: QUEUED
+anietieben/bastion-test-pure: RUNNING
+anietieben/bastion-ft-dagger: COMPLETE
+anietieben/bastion-ft-games: COMPLETE
+anietieben/bastion-ft-pure: COMPLETE
 anietieben/bastion-20261129-0210-threat-test: COMPLETE
 anietieben/bastion-20261129-0135-learn-games-main: COMPLETE
 anietieben/bastion-20261129-0120-relabel-pure-retry: COMPLETE
@@ -136,5 +138,3 @@ anietieben/bastion-20261129-0030-nettest-pure-g5: COMPLETE
 anietieben/bastion-20261129-0030-lichess-smp: COMPLETE
 anietieben/bastion-20261128-1620-idea-smp: COMPLETE
 anietieben/bastion-20261128-1620-idea-search-group3: COMPLETE
-anietieben/bastion-20261128-1245-train-pure-g5: COMPLETE
-anietieben/bastion-20261128-1245-selfplay-pure-p4: COMPLETE
