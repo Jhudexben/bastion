@@ -26,3 +26,19 @@ device cuda, torch 2.11.0+cu130, 1 data files
 saved /tmp/bastion/results/train-20261208-121627/nets/sfall-dg-s250.nnue scale 250
 device cuda, torch 2.11.0+cu130, 1 data files
 saved /tmp/bastion/results/train-20261208-121627/nets/sfall-dg-s160.nnue scale 160
+results pushed (Progress: train 20261208-121627, sfall done)
+=== sfhard: fine-tune of leela-r3.pt on sfhard-* positions
+device cuda, torch 2.11.0+cu130, 4 data files
+464,644 training positions
+/tmp/bastion/tools/train_gpu.py:530: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+starting from /kaggle/input/notebooks/anietieben/bastion-20261122-1345-train-main-r3/ckpt/leela-r3.pt (hidden 512, buckets 8)
+finished: 1.9M positions seen, val 0.05070, 0 min
+saved /tmp/bastion/results/train-20261208-121627/nets/sfhard-dg-s400.nnue
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261208-121627/nets/sfhard-dg-s400.nnue scale 400
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261208-121627/nets/sfhard-dg-s250.nnue scale 250
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261208-121627/nets/sfhard-dg-s160.nnue scale 160
