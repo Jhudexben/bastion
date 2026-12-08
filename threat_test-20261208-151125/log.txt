@@ -1,0 +1,10 @@
+data: 1838M positions; each network sees 600M (passes 0.3264)
+=== A
+threat inputs A: 9216 features, up to 64 per position
+    88.9M seen   14.8%  train 0.01814  val 0.02007  lr 0.000948  148k/s  10 min
+   178.3M seen   29.7%  train 0.01544  val 0.01860  lr 0.000803  148k/s  20 min
+   267.7M seen   44.7%  train 0.01508  val 0.01780  lr 0.000596  149k/s  30 min
+   357.3M seen   59.6%  train 0.01507  val 0.01705  lr 0.000371  149k/s  40 min
+   446.8M seen   74.5%  train 0.01526  val 0.01640  lr 0.000177  149k/s  50 min
+   536.2M seen   89.4%  train 0.01551  val 0.01596  lr 0.000057  149k/s  60 min
+finished: 599.6M positions seen, val 0.01581, 67 min
