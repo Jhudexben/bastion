@@ -11,3 +11,18 @@ selftest decode: ok
 selftest engine vs integer reference: ok
 selftest float model vs engine: median difference 13.66 centipawns ok
 selftest feature range: ok
+=== sfall: fine-tune of leela-r3.pt on sfall-* positions
+device cuda, torch 2.11.0+cu130, 4 data files
+1,505,776 training positions
+/tmp/bastion/tools/train_gpu.py:530: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+starting from /kaggle/input/notebooks/anietieben/bastion-20261122-1345-train-main-r3/ckpt/leela-r3.pt (hidden 512, buckets 8)
+finished: 6.0M positions seen, val 0.02740, 0 min
+saved /tmp/bastion/results/train-20261208-121627/nets/sfall-dg-s400.nnue
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261208-121627/nets/sfall-dg-s400.nnue scale 400
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261208-121627/nets/sfall-dg-s250.nnue scale 250
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261208-121627/nets/sfall-dg-s160.nnue scale 160
