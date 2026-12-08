@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-08 12:28 UTC
+# Kaggle inventory 2026-12-08 15:11 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,8 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-test-dagger,bastion-test-dagger,Anietie Ben,2026-12-08 12:28:56.430000,0
+anietieben/bastion-threat-rerun,bastion-threat-rerun,Anietie Ben,2026-12-08 15:11:15.663000,0
+anietieben/bastion-test-dagger,bastion-test-dagger,Anietie Ben,2026-12-08 12:28:58.210000,0
 anietieben/bastion-test-games,bastion-test-games,Anietie Ben,2026-12-08 12:28:36.170000,0
 anietieben/bastion-test-pure,bastion-test-pure,Anietie Ben,2026-12-08 12:28:12.210000,0
 anietieben/bastion-ft-dagger,bastion-ft-dagger,Anietie Ben,2026-12-08 12:16:19.927000,0
@@ -101,7 +102,6 @@ anietieben/bastion-done-0440-ping,bastion-done-0440-ping,Anietie Ben,2026-11-15 
 anietieben/notebook8bd7ad591d,notebook8bd7ad591d,Anietie Ben,2026-02-21 11:51:18.227000,0
 anietieben/notebook77b664e60a,notebook77b664e60a,Anietie Ben,2026-02-21 11:14:17.453000,0
 anietieben/notebook2d188d7ab9,notebook2d188d7ab9,Anietie Ben,2026-02-21 03:09:40.903000,0
-anietieben/notebooka9d1bac117,notebooka9d1bac117,Anietie Ben,2025-09-02 14:03:50.897000,0
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
@@ -123,9 +123,10 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-test-dagger: RUNNING
-anietieben/bastion-test-games: RUNNING
-anietieben/bastion-test-pure: RUNNING
+anietieben/bastion-threat-rerun: RUNNING
+anietieben/bastion-test-dagger: COMPLETE
+anietieben/bastion-test-games: COMPLETE
+anietieben/bastion-test-pure: COMPLETE
 anietieben/bastion-ft-dagger: COMPLETE
 anietieben/bastion-ft-games: COMPLETE
 anietieben/bastion-ft-pure: COMPLETE
@@ -137,4 +138,3 @@ anietieben/bastion-20261129-0100-relabel-pure: ERROR
 anietieben/bastion-20261129-0215-lichess-threads: COMPLETE
 anietieben/bastion-20261129-0215-idea-te2-tt2: COMPLETE
 anietieben/bastion-20261129-0030-nettest-pure-g5: COMPLETE
-anietieben/bastion-20261129-0030-lichess-smp: COMPLETE
