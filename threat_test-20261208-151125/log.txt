@@ -30,3 +30,11 @@ threat inputs ACDE: 12384 features, up to 120 per position
    512.7M seen   85.5%  train 0.01536  val 0.01581  lr 0.000079  107k/s  80 min
    577.1M seen   96.2%  train 0.01540  val 0.01562  lr 0.000033  107k/s  90 min
 finished: 599.6M positions seen, val 0.01559, 94 min
+# Threat inputs: validation loss after 600M positions (hidden 512, input buckets 8)
+
+| Features | Validation loss | Speed | Minutes |
+|---|---|---|---|
+| A | 0.01581 | 149k/s | 67 |
+| AC | 0.01570 | 127k/s | 79 |
+| ACDE | 0.01559 | 107k/s | 94 |
+job exit status: 0
