@@ -1,0 +1,15 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+testing networks from /tmp/res/train-20261207-205544/nets
+=== deep-pd-s400
+info string network loaded, hidden size 512
+A vs B: +136 =611 -157  score 48.8% over 904 games
+Elo difference: -8  (95% interval -21 to +5)
+SPRT [0.0, 10.0]: LLR -3.02 (accept above +2.94, reject below -2.94)
+SPRT verdict: REJECTED
+# Network test 20261208-122818 (each against the current network, 6000 games at 10+0.1)
+
+| Network | Result | Elo difference |
+|---|---|---|
+| deep-pd-s400 | +136 =611 -157  score 48.8% over 904 games | -8  (95% interval -21 to +5) |
+job exit status: 0
