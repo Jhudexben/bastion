@@ -18,3 +18,80 @@ selftest decode: ok
 selftest engine vs integer reference: ok
 selftest float model vs engine: median difference 10.62 centipawns ok
 selftest feature range: ok
+=== leela: Leela data only
+threat inputs ACDE: 12384 features, up to 120 per position
+device cuda, torch 2.11.0+cu130, 12 data files
+1,837,062,295 training positions
+/tmp/bastion/tools/train_gpu.py:541: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+    62.6M seen    1.7%  train 0.01855  val 0.02061  lr 0.000999  104k/s  10 min
+   125.4M seen    3.3%  train 0.01536  val 0.01926  lr 0.000997  104k/s  20 min
+   188.3M seen    5.0%  train 0.01497  val 0.01855  lr 0.000994  104k/s  30 min
+   251.2M seen    6.7%  train 0.01480  val 0.01833  lr 0.000989  105k/s  40 min
+   314.1M seen    8.3%  train 0.01466  val 0.01787  lr 0.000983  105k/s  50 min
+   377.1M seen   10.0%  train 0.01454  val 0.01782  lr 0.000976  105k/s  60 min
+   440.1M seen   11.7%  train 0.01452  val 0.01755  lr 0.000968  105k/s  70 min
+   503.1M seen   13.3%  train 0.01451  val 0.01728  lr 0.000958  105k/s  80 min
+   566.1M seen   15.0%  train 0.01448  val 0.01710  lr 0.000947  105k/s  90 min
+   628.9M seen   16.7%  train 0.01456  val 0.01705  lr 0.000935  105k/s  100 min
+   691.9M seen   18.3%  train 0.01443  val 0.01700  lr 0.000922  105k/s  110 min
+   754.8M seen   20.0%  train 0.01442  val 0.01676  lr 0.000907  105k/s  120 min
+   817.7M seen   21.7%  train 0.01438  val 0.01680  lr 0.000892  105k/s  130 min
+   880.7M seen   23.3%  train 0.01432  val 0.01659  lr 0.000875  105k/s  140 min
+   943.6M seen   25.0%  train 0.01440  val 0.01665  lr 0.000858  105k/s  150 min
+  1006.4M seen   26.7%  train 0.01435  val 0.01643  lr 0.000839  105k/s  160 min
+  1069.3M seen   28.3%  train 0.01439  val 0.01632  lr 0.000820  105k/s  170 min
+  1132.2M seen   30.0%  train 0.01445  val 0.01637  lr 0.000800  105k/s  180 min
+  1195.2M seen   31.7%  train 0.01435  val 0.01622  lr 0.000779  105k/s  190 min
+  1258.1M seen   33.3%  train 0.01440  val 0.01614  lr 0.000757  105k/s  200 min
+  1321.0M seen   35.0%  train 0.01432  val 0.01606  lr 0.000735  105k/s  210 min
+  1384.0M seen   36.7%  train 0.01440  val 0.01604  lr 0.000712  105k/s  220 min
+  1447.0M seen   38.3%  train 0.01434  val 0.01596  lr 0.000689  105k/s  230 min
+  1510.0M seen   40.0%  train 0.01428  val 0.01597  lr 0.000665  105k/s  240 min
+  1572.8M seen   41.7%  train 0.01427  val 0.01588  lr 0.000640  105k/s  250 min
+  1635.8M seen   43.3%  train 0.01433  val 0.01577  lr 0.000616  105k/s  260 min
+  1698.7M seen   45.0%  train 0.01439  val 0.01576  lr 0.000591  105k/s  270 min
+  1761.7M seen   46.7%  train 0.01430  val 0.01576  lr 0.000566  105k/s  280 min
+  1824.6M seen   48.3%  train 0.01426  val 0.01565  lr 0.000540  105k/s  290 min
+  1887.4M seen   50.0%  train 0.01401  val 0.01564  lr 0.000515  105k/s  300 min
+  1950.5M seen   51.7%  train 0.01416  val 0.01560  lr 0.000490  105k/s  310 min
+  2013.4M seen   53.3%  train 0.01404  val 0.01549  lr 0.000464  105k/s  320 min
+  2076.3M seen   55.0%  train 0.01411  val 0.01541  lr 0.000439  105k/s  330 min
+  2139.3M seen   56.7%  train 0.01411  val 0.01533  lr 0.000414  105k/s  340 min
+  2202.2M seen   58.3%  train 0.01417  val 0.01535  lr 0.000389  105k/s  350 min
+  2265.1M seen   60.0%  train 0.01418  val 0.01529  lr 0.000365  105k/s  360 min
+  2328.1M seen   61.7%  train 0.01411  val 0.01519  lr 0.000341  105k/s  370 min
+  2391.0M seen   63.3%  train 0.01423  val 0.01519  lr 0.000318  105k/s  380 min
+  2453.9M seen   65.0%  train 0.01406  val 0.01510  lr 0.000295  105k/s  390 min
+  2516.8M seen   66.7%  train 0.01415  val 0.01510  lr 0.000272  105k/s  400 min
+  2579.7M seen   68.3%  train 0.01417  val 0.01501  lr 0.000251  105k/s  410 min
+  2642.7M seen   70.0%  train 0.01419  val 0.01499  lr 0.000230  105k/s  420 min
+  2705.4M seen   71.7%  train 0.01420  val 0.01494  lr 0.000210  105k/s  430 min
+  2768.3M seen   73.3%  train 0.01420  val 0.01491  lr 0.000190  105k/s  440 min
+  2831.3M seen   75.0%  train 0.01416  val 0.01483  lr 0.000172  105k/s  450 min
+  2894.1M seen   76.7%  train 0.01425  val 0.01480  lr 0.000154  105k/s  460 min
+  2957.0M seen   78.3%  train 0.01424  val 0.01474  lr 0.000138  105k/s  470 min
+  3019.9M seen   80.0%  train 0.01432  val 0.01472  lr 0.000123  105k/s  480 min
+  3082.6M seen   81.7%  train 0.01421  val 0.01471  lr 0.000108  105k/s  490 min
+  3145.7M seen   83.3%  train 0.01429  val 0.01466  lr 0.000095  105k/s  500 min
+  3208.6M seen   85.0%  train 0.01425  val 0.01461  lr 0.000083  105k/s  510 min
+  3271.7M seen   86.7%  train 0.01429  val 0.01459  lr 0.000072  105k/s  520 min
+  3334.7M seen   88.3%  train 0.01436  val 0.01455  lr 0.000062  105k/s  530 min
+  3397.5M seen   90.0%  train 0.01436  val 0.01452  lr 0.000054  105k/s  540 min
+  3460.4M seen   91.7%  train 0.01440  val 0.01451  lr 0.000046  105k/s  550 min
+  3523.4M seen   93.3%  train 0.01436  val 0.01448  lr 0.000041  105k/s  560 min
+  3586.4M seen   95.0%  train 0.01437  val 0.01448  lr 0.000036  105k/s  570 min
+  3649.4M seen   96.7%  train 0.01438  val 0.01446  lr 0.000033  105k/s  580 min
+  3712.1M seen   98.3%  train 0.01408  val 0.01447  lr 0.000031  105k/s  590 min
+finished: 3774.7M positions seen, val 0.01446, 600 min
+saved /tmp/bastion/results/train_threats-20261211-014611/nets/leela-tr-s400.nnue
+threat inputs ACDE: 12384 features, up to 120 per position
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train_threats-20261211-014611/nets/leela-tr-s400.nnue scale 400
+threat inputs ACDE: 12384 features, up to 120 per position
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train_threats-20261211-014611/nets/leela-tr-s250.nnue scale 250
+threat inputs ACDE: 12384 features, up to 120 per position
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train_threats-20261211-014611/nets/leela-tr-s160.nnue scale 160
