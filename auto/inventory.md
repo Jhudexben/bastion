@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-11 16:08 UTC
+# Kaggle inventory 2026-12-11 16:41 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,7 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-threat-test-time,bastion-threat-test-time,Anietie Ben,2026-12-11 16:08:49.437000,0
+anietieben/bastion-threat-test-time,bastion-threat-test-time,Anietie Ben,2026-12-11 16:08:51.207000,0
 anietieben/bastion-threat-test-nodes,bastion-threat-test-nodes,Anietie Ben,2026-12-11 16:08:49.533000,0
 anietieben/bastion-bot-threads-3,bastion-bot-threads-3,Anietie Ben,2026-12-11 16:05:35.080000,0
 anietieben/bastion-threat-train,bastion-threat-train,Anietie Ben,2026-12-11 01:46:05.180000,0
@@ -123,8 +123,8 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-threat-test-time: RUNNING
-anietieben/bastion-threat-test-nodes: RUNNING
+anietieben/bastion-threat-test-time: ERROR
+anietieben/bastion-threat-test-nodes: ERROR
 anietieben/bastion-bot-threads-3: RUNNING
 anietieben/bastion-threat-train: COMPLETE
 anietieben/bastion-rating-mt: COMPLETE
