@@ -59,6 +59,8 @@ void Position::put(int piece, int sq) {
     pieces[pieceType(piece)] |= bit(sq);
     colors[pieceColor(piece)] |= bit(sq);
     key ^= ZPiece[piece][sq];
+    if (pieceType(piece) == PAWN) pawnKey ^= ZPiece[piece][sq];
+    else nonPawnKey[pieceColor(piece)] ^= ZPiece[piece][sq];
     if (NN::loaded) {
         if (accOk) { accOk = false; accParent = nullptr; nChanges = 0; }   // rebuilt when needed
         else if (accParent) changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 1};
@@ -71,11 +73,29 @@ void Position::remove(int sq) {
     pieces[pieceType(piece)] &= ~bit(sq);
     colors[pieceColor(piece)] &= ~bit(sq);
     key ^= ZPiece[piece][sq];
+    if (pieceType(piece) == PAWN) pawnKey ^= ZPiece[piece][sq];
+    else nonPawnKey[pieceColor(piece)] ^= ZPiece[piece][sq];
     if (NN::loaded) {
         if (accOk) { accOk = false; accParent = nullptr; nChanges = 0; }
         else if (accParent) changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 0};
     }
 }
+
+#ifdef ACC_CHECK
+void Position::checkKeys() const {
+    U64 pk = 0, npk[2] = {0, 0};
+    for (int sq = 0; sq < 64; sq++) {
+        int p = board[sq];
+        if (p == NO_PIECE) continue;
+        if (pieceType(p) == PAWN) pk ^= ZPiece[p][sq];
+        else npk[pieceColor(p)] ^= ZPiece[p][sq];
+    }
+    if (pk != pawnKey || npk[0] != nonPawnKey[0] || npk[1] != nonPawnKey[1]) {
+        std::fprintf(stderr, "KEY_CHECK mismatch at %s\n", fen().c_str());
+        std::abort();
+    }
+}
+#endif
 
 void Position::ensureAcc() const {
     if (accOk) return;
@@ -135,6 +155,7 @@ void Position::ensureAcc() const {
         std::abort();
     }
     if (ThreatNet::loaded) ThreatNet::verify(const_cast<Position&>(*this));
+    checkKeys();
 #endif
 }
 
@@ -158,6 +179,8 @@ void Position::setFen(const std::string& fen) {
     colors[0] = colors[1] = 0;
     for (auto& b : board) b = NO_PIECE;
     key = 0;
+    pawnKey = 0;
+    nonPawnKey[0] = nonPawnKey[1] = 0;
     accOk = true; accParent = nullptr; nChanges = 0;
     if (NN::loaded) accOk = false;   // views are built on first use
     std::istringstream ss(fen);
@@ -406,6 +429,9 @@ U64 perft(const Position& pos, int depth) {
     for (int i = 0; i < ml.n; i++) {
         Position c = pos;
         if (!c.makeMove(ml.moves[i])) continue;
+#ifdef ACC_CHECK
+        c.checkKeys();
+#endif
         nodes += depth <= 1 ? 1 : perft(c, depth - 1);
     }
     return nodes;

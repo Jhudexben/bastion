@@ -18,6 +18,8 @@ struct Board {
     uint8_t board[64];
     int stm, castling, epSq, halfmove, fullmove;
     U64 key;
+    U64 pawnKey = 0;
+    U64 nonPawnKey[2] = {0, 0};
     uint8_t checks[2];   // three-check only: checks given so far by White and by Black
 };
 
@@ -60,6 +62,9 @@ struct Position : Board {
     // variable of the function that received the parent by reference).
     Position(const Position& parent, LazyTag) : Board(parent), accOk(!NN::loaded), accParent(&parent) {}
     void ensureAcc() const;
+#ifdef ACC_CHECK
+    void checkKeys() const;
+#endif
 
     U64 occ() const { return colors[WHITE] | colors[BLACK]; }
     U64 bb(int c, int pt) const { return colors[c] & pieces[pt]; }

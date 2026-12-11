@@ -53,7 +53,8 @@ void Searcher::clearHistories() {
 #ifdef EXP
     std::memset(contHist, 0, sizeof(contHist));
     std::memset(capHist, 0, sizeof(capHist));
-    std::memset(corrHist, 0, sizeof(corrHist));
+    std::memset(corrPawn, 0, sizeof(corrPawn));
+    std::memset(corrNonPawn, 0, sizeof(corrNonPawn));
 #ifdef IDEA_S2
     std::memset(threatHist, 0, sizeof(threatHist));
 #endif
@@ -75,10 +76,6 @@ static inline void histUpdate(int16_t& h, int bonus) { h = int16_t(h + bonus - h
 static inline int capVictim(const Position& pos, Move m) {
     if (moveFlag(m) == EP_CAPTURE) return PAWN;
     return isCapture(m) ? pieceType(pos.board[moveTo(m)]) : KING;   // KING slot = promotion without capture
-}
-static inline int pawnIndex(const Position& pos) {
-    U64 wp = pos.bb(WHITE, PAWN), bp = pos.bb(BLACK, PAWN);
-    return int(((wp * 0x9E3779B97F4A7C15ULL) ^ (bp * 0xC2B2AE3D27D4EB4FULL)) >> 50);
 }
 #endif
 
@@ -305,11 +302,17 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     // Margin added to pruning when the network says its own score is unsure (UncertK, default off).
     const int unc = inCheck ? 0 : LastUncert * TV(T_UNC_K) / 100;
 #ifdef EXP
-    // Correction history: positions with this pawn structure have been misjudged by about
-    // this much before, so adjust the evaluation the pruning decisions rely on.
-    const int rawEval = staticEval;
-    const int pIdx = pawnIndex(pos);
-    if (!inCheck) staticEval += corrHist[pos.stm][pIdx] / TV(T_CORR_DIV);
+    // Correction history: adjust staticEval using learned errors for pawn and non-pawn structures.
+    const int pIdx = int(pos.pawnKey >> 50);
+    const int wIdx = int(pos.nonPawnKey[WHITE] >> 50);
+    const int bIdx = int(pos.nonPawnKey[BLACK] >> 50);
+    if (!inCheck) {
+        int corr = corrPawn[pos.stm][pIdx]
+                 + corrNonPawn[pos.stm][WHITE][wIdx]
+                 + corrNonPawn[pos.stm][BLACK][bIdx];
+        staticEval = std::clamp(staticEval + corr / TV(T_CORR_DIV), -MATE_BOUND + 1, MATE_BOUND - 1);
+    }
+    const int corrEval = staticEval;
 #endif
 #ifdef IDEA_S2
     const int tIdx = inCheck ? 0 : threatIndex(pos);
@@ -545,15 +548,20 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     if (skip != MOVE_NONE) return best;   // a singular test must not write to the hash table
 
 #ifdef EXP
-    // Teach the correction history how far the search result was from the static evaluation.
+    // Teach the correction history how far the search result was from the corrected static evaluation.
     if (!inCheck && std::abs(best) < MATE_BOUND && (bestMove == MOVE_NONE || !isCapture(bestMove))
-        && !(best >= beta && best <= rawEval) && !(best <= origAlpha && best >= rawEval)) {
+        && !(best >= beta && best <= corrEval) && !(best <= origAlpha && best >= corrEval)) {
         int w = std::min(depth + 1, 16);
-        int diff = std::clamp(best - rawEval, -512, 512);
-        int v = (corrHist[pos.stm][pIdx] * (256 - w) + diff * 256 * w) / 256;
-        corrHist[pos.stm][pIdx] = int16_t(std::clamp(v, -12000, 12000));
+        int diff = std::clamp(best - corrEval, -512, 512) * 256;
+        auto updCorr = [&](int16_t& entry) {
+            int v = (entry * (256 - w) + diff * w) / 256;
+            entry = int16_t(std::clamp(v, -12000, 12000));
+        };
+        updCorr(corrPawn[pos.stm][pIdx]);
+        updCorr(corrNonPawn[pos.stm][WHITE][wIdx]);
+        updCorr(corrNonPawn[pos.stm][BLACK][bIdx]);
 #ifdef IDEA_S2
-        int t = (threatHist[pos.stm][tIdx] * (256 - w) + diff * 256 * w) / 256;
+        int t = (threatHist[pos.stm][tIdx] * (256 - w) + diff * w) / 256;
         threatHist[pos.stm][tIdx] = int16_t(std::clamp(t, -12000, 12000));
 #endif
     }

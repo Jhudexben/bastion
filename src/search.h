@@ -83,7 +83,8 @@ private:
     // Search bundle added in 0.5 (on by default through -DEXP in the Makefile; passed SPRT).
     int16_t contHist[12][64][12][64];   // how well a quiet move did after a given earlier move
     int16_t capHist[12][64][6];         // how well a capture did: moving piece, target square, victim
-    int16_t corrHist[2][16384];         // learned error of the static evaluation, by pawn structure
+    int16_t corrPawn[2][16384];         // learned error of the static evaluation, by pawn structure
+    int16_t corrNonPawn[2][2][16384];   // learned error by side's non-pawn piece configuration
     int stPiece[MAX_PLY + 4], stTo[MAX_PLY + 4];   // move played at each ply (index ply + 2), -1 if none
     Move excluded[MAX_PLY + 4];         // move left out during a singular-extension test
     int rootDepth = 0;
