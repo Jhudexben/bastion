@@ -37,6 +37,8 @@ public:
     Move think(const Position& root, const Limits& lim, bool quiet = false);
     // Quiescence score of a position (captures resolved), for data filtering.
     int quiesce(const Position& pos);
+    // Walks the TT principal variation up to maxLen plies and returns the terminal quiet-friendly leaf.
+    Position pvLeaf(Position pos, int maxLen) const;
 
     // Contempt: a drawn outcome counts as this many points bad for the side Bastion plays,
     // so it avoids repetitions and dead-level lines while it is not worse. 0 = off.

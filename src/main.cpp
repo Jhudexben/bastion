@@ -1,11 +1,13 @@
 // Bastion chess engine - UCI front end
 #include "eval.h"
+#include "policy.h"
 #include "search.h"
 #include "smallnn.h"
 #include "threatnet.h"
 #include "tune.h"
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -349,6 +351,90 @@ static void relabelData(const std::string& in, const std::string& out, U64 nodes
     std::fclose(fw);
 }
 
+static DataRec packRec(const Position& p, int16_t score, uint8_t result) {
+    DataRec r{};
+    r.occ = p.occ();
+    U64 b = r.occ; int i = 0;
+    while (b) { int sq = popLsb(b); r.pcs[i / 2] |= uint8_t(p.board[sq] << (4 * (i & 1))); i++; }
+    r.score = score;
+    r.result = result;
+    r.stm = uint8_t(p.stm);
+    return r;
+}
+
+// PV-leaf harvesting + hybrid MCTS/alpha-beta WDL filtering & blending:
+//   bastion harvest in.bin out.bin [harvestNodes=8000] [relabelNodes=25000] [maxGap=0.35] [start=0] [count=0]
+static void harvestData(const std::string& in, const std::string& out, U64 harvestNodes,
+                        U64 relabelNodes, double maxGap, U64 start, U64 count) {
+    FILE* fi = std::fopen(in.c_str(), "rb");
+    FILE* fo = std::fopen(out.c_str(), "ab");
+    if (!fi || !fo) { std::cout << "cannot open files" << std::endl; return; }
+    std::fseek(fi, long(start * sizeof(DataRec)), SEEK_SET);
+    Searcher s(16);
+    DataRec r;
+    const int scScale = std::max(1, NN::outputScale());
+    U64 seen = 0, written = 0, skipped = 0, disagreed = 0;
+    auto t0 = std::chrono::steady_clock::now();
+    while ((count == 0 || seen < count) && std::fread(&r, sizeof(r), 1, fi) == 1) {
+        seen++;
+        bool bad = false;
+        std::string fen = recToFen(r, bad);
+        if (bad) { skipped++; continue; }
+        Position p;
+        p.setFen(fen);
+        if (popcount(p.bb(WHITE, KING)) != 1 || popcount(p.bb(BLACK, KING)) != 1 || p.inCheck()
+            || p.attacked(p.kingSq(p.stm ^ 1), p.stm)) { skipped++; continue; }
+
+        Limits lim;
+        lim.nodes = harvestNodes;
+        s.gameKeys = {p.key};
+        s.think(p, lim, true);
+        int scRoot400 = s.lastScore * 400 / scScale;
+        if (std::abs(scRoot400) >= 3000) { skipped++; continue; }
+
+        const double wdlLc0 = 1.0 / (1.0 + std::exp(-double(r.score) / 400.0));
+        const double wdlSearchRoot = 1.0 / (1.0 + std::exp(-double(scRoot400) / 400.0));
+        if (std::abs(wdlLc0 - wdlSearchRoot) > maxGap) { disagreed++; continue; }
+
+        Position leaf = s.pvLeaf(p, s.lastDepth);
+        if (popcount(leaf.bb(WHITE, KING)) != 1 || popcount(leaf.bb(BLACK, KING)) != 1 || leaf.inCheck()
+            || leaf.attacked(leaf.kingSq(leaf.stm ^ 1), leaf.stm)) { skipped++; continue; }
+
+        int scLeaf400 = scRoot400;
+        const U64 targetNodes = popcount(leaf.occ()) <= 12 ? relabelNodes * 2 : relabelNodes;
+        if (leaf.key != p.key || targetNodes > harvestNodes) {
+            lim.nodes = targetNodes;
+            s.gameKeys = {leaf.key};
+            s.think(leaf, lim, true);
+            scLeaf400 = s.lastScore * 400 / scScale;
+            if (std::abs(scLeaf400) >= 3000) { skipped++; continue; }
+        }
+
+        const double wdlLc0Leaf = (leaf.stm == p.stm) ? wdlLc0 : (1.0 - wdlLc0);
+        const double wdlSearchLeaf = 1.0 / (1.0 + std::exp(-double(scLeaf400) / 400.0));
+        if (std::abs(wdlLc0Leaf - wdlSearchLeaf) > maxGap) { disagreed++; continue; }
+
+        const double wdlBlend = std::clamp(0.65 * wdlSearchLeaf + 0.35 * wdlLc0Leaf, 0.002, 0.998);
+        const int16_t blendScore = int16_t(std::clamp<long>(
+            std::lround(400.0 * std::log(wdlBlend / (1.0 - wdlBlend))), -2999, 2999));
+        const uint8_t leafRes = uint8_t(leaf.stm == p.stm ? r.result : (2 - r.result));
+        DataRec outRec = packRec(leaf, blendScore, leafRes);
+        std::fwrite(&outRec, sizeof(DataRec), 1, fo);
+        written++;
+        if (written % 1000 == 0) std::fflush(fo);
+        if (written % 10000 == 0) {
+            double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+            std::cout << "harvest: seen " << seen << " written " << written
+                      << " (" << int(written / std::max(0.01, sec)) << "/s) disagreed " << disagreed << std::endl;
+        }
+    }
+    double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    std::cout << "harvest done: seen " << seen << " written " << written
+              << " skipped " << skipped << " disagreed " << disagreed << " in " << int(sec) << " s" << std::endl;
+    std::fclose(fi);
+    std::fclose(fo);
+}
+
 // Prints one line per record ("bastion dumpfen in start count"): "fen|static evaluation on the
 // 400 training scale", or "bad" for a record that does not decode, so lines stay aligned.
 static void dumpFens(const std::string& in, U64 start, U64 count) {
@@ -388,6 +474,8 @@ int main(int argc, char** argv) {
         std::cout << "info string network loaded, hidden size " << NN::hidden << std::endl;
     if (SmallNN::load(std::string(argv[0]) + ".small.nnue"))
         std::cout << "info string small network loaded, hidden size " << SmallNN::hidden << std::endl;
+    if (Policy::load(std::string(argv[0]) + ".policy"))
+        std::cout << "info string policy table loaded" << std::endl;
     pos.setFen(START_FEN);
     searcher.gameKeys = {pos.key};
 
@@ -408,6 +496,15 @@ int main(int argc, char** argv) {
     if (argc > 4 && std::string(argv[1]) == "relabel") {
         relabelData(argv[2], argv[3], std::strtoull(argv[4], nullptr, 10), argc > 5 ? std::atoi(argv[5]) : 0,
                     argc > 6 ? std::strtoull(argv[6], nullptr, 10) : 0, argc > 7 ? std::strtoull(argv[7], nullptr, 10) : 0);
+        return 0;
+    }
+    if (argc > 3 && std::string(argv[1]) == "harvest") {
+        harvestData(argv[2], argv[3],
+                    argc > 4 ? std::strtoull(argv[4], nullptr, 10) : 8000,
+                    argc > 5 ? std::strtoull(argv[5], nullptr, 10) : 25000,
+                    argc > 6 ? std::atof(argv[6]) : 0.35,
+                    argc > 7 ? std::strtoull(argv[7], nullptr, 10) : 0,
+                    argc > 8 ? std::strtoull(argv[8], nullptr, 10) : 0);
         return 0;
     }
     if (argc > 5 && std::string(argv[1]) == "datagen") {
@@ -439,6 +536,7 @@ int main(int argc, char** argv) {
             std::cout
                       << "\noption name EvalFile type string default <none>"
                       << "\noption name SmallEvalFile type string default <none>"
+                      << "\noption name PolicyFile type string default <none>"
                       << "\nuciok" << std::endl;
         } else if (cmd == "isready") {
             std::cout << "readyok" << std::endl;
@@ -481,6 +579,11 @@ int main(int argc, char** argv) {
                 bool ok = SmallNN::load(value);
                 pos.setFen(fen);
                 std::cout << "info string " << (ok ? "small network loaded" : "could not load small network") << std::endl;
+            }
+            else if (name == "PolicyFile") {
+                stopSearch();
+                bool ok = Policy::load(value);
+                std::cout << "info string " << (ok ? "policy table loaded" : "could not load policy table") << std::endl;
             }
         } else if (cmd == "ucinewgame") {
             stopSearch();

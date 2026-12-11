@@ -1,6 +1,7 @@
 // Bastion chess engine - alpha-beta search
 #include "search.h"
 #include "eval.h"
+#include "policy.h"
 #include "tune.h"
 #include <algorithm>
 #include <cmath>
@@ -166,7 +167,10 @@ void Searcher::scoreMoves(const Position& pos, MoveList& ml, Move ttMove, int pl
         else if (m == killers[ply][0]) s = 900000;
         else if (m == killers[ply][1]) s = 800000;
         else {
-            s = history[pos.stm][moveFrom(m)][moveTo(m)];
+            int pt = pieceType(pos.board[moveFrom(m)]);
+            int rfrom = pos.stm == WHITE ? moveFrom(m) : (moveFrom(m) ^ 56);
+            int rto = pos.stm == WHITE ? moveTo(m) : (moveTo(m) ^ 56);
+            s = history[pos.stm][moveFrom(m)][moveTo(m)] + Policy::bonus(pt, rfrom, rto);
 #ifdef EXP
             if (useCont) s += contScore(ply, pos.board[moveFrom(m)], moveTo(m));
 #endif
@@ -611,6 +615,25 @@ std::string Searcher::pvString(Position pos, int maxLen) const {
         pos.makeMove(m);
     }
     return s;
+}
+
+Position Searcher::pvLeaf(Position pos, int maxLen) const {
+    std::vector<U64> seen{pos.key};
+    Position lastQuiet = pos;
+    for (int i = 0; i < maxLen; i++) {
+        const TTEntry* ep = ttFind(pos.key);
+        if (!ep || ep->move == MOVE_NONE) break;
+        Move m = parseMove(pos, moveToStr(ep->move));
+        if (m == MOVE_NONE) break;
+        bool quietMove = !isCapture(m) && !isPromo(m);
+        Position next = pos;
+        if (!next.makeMove(m)) break;
+        if (std::find(seen.begin(), seen.end(), next.key) != seen.end()) break;
+        seen.push_back(next.key);
+        pos = next;
+        if (quietMove && !pos.inCheck()) lastQuiet = pos;
+    }
+    return (!pos.inCheck()) ? pos : lastQuiet;
 }
 
 const TTEntry* Searcher::ttFind(U64 key) const {

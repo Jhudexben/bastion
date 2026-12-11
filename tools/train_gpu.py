@@ -134,8 +134,8 @@ class Chunks:
     """Yields shuffled groups of raw records. Each group mixes several chunks taken from
     different places in the data, so one batch never comes from a single stretch of games."""
 
-    def __init__(self, files, chunk, group, skip_head, seed):
-        self.files, self.chunk, self.group = files, chunk, group
+    def __init__(self, files, chunk, group, skip_head, seed, eg_oversample=1):
+        self.files, self.chunk, self.group, self.eg_oversample = files, chunk, group, eg_oversample
         self.rng = np.random.default_rng(seed)
         self.pieces = []
         for f in files:
@@ -159,7 +159,16 @@ class Chunks:
 
         def load(i):
             raw = np.concatenate([self.read(self.pieces[j]) for j in groups[i]])
-            nxt[i] = (raw,) + threat_arrays(raw) if THREATS else raw   # threats computed while the GPU works
+            if THREATS:
+                tw, tb = threat_arrays(raw)
+            if self.eg_oversample > 1:
+                eg = np.unpackbits(raw[:, :8], axis=1).sum(axis=1) <= 12
+                if eg.any():
+                    raw = np.concatenate([raw] + [raw[eg]] * (self.eg_oversample - 1))
+                    if THREATS:
+                        tw = np.concatenate([tw] + [tw[eg]] * (self.eg_oversample - 1))
+                        tb = np.concatenate([tb] + [tb[eg]] * (self.eg_oversample - 1))
+            nxt[i] = (raw, tw, tb) if THREATS else raw   # threats computed while the GPU works
 
         t = threading.Thread(target=load, args=(0,)); t.start()
         for i in range(len(groups)):
@@ -454,6 +463,7 @@ def main():
     ap.add_argument("--thr2", action="store_true", help="export threat table as int8 (THR2) instead of int16 (THR1)")
     ap.add_argument("--no-factorize", action="store_true", help="disable virtual threat feature factorization")
     ap.add_argument("--loss-pow", type=float, default=2.6, help="WDL loss exponent (default 2.6; 2.0 = MSE)")
+    ap.add_argument("--eg-oversample", type=int, default=1, help="repeat low-piece endgame records (<=12 pcs) N times")
     args = ap.parse_args()
 
     import torch
@@ -482,7 +492,7 @@ def main():
         print("saved", args.out, "scale", args.scale, ("THR2" if args.thr2 else ""))
         return
 
-    data = Chunks(files, args.chunk, args.group, args.val, seed=1)
+    data = Chunks(files, args.chunk, args.group, args.val, seed=1, eg_oversample=args.eg_oversample)
     print(f"{data.total:,} training positions", flush=True)
     val_np = np.concatenate([Chunks.read((f, 0, args.val)) for f in files[:8]])
     val_raw = torch.from_numpy(val_np.copy()).to(device)
