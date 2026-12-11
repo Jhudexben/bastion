@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-11 21:18 UTC
+# Kaggle inventory 2026-12-11 21:36 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,8 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-20261211-2215-sprt-corr-nonpawn,bastion-20261211-2215-sprt-corr-nonpawn,Anietie Ben,2026-12-11 21:18:44.120000,0
+anietieben/bastion-20261211-2235-train-small128,bastion-20261211-2235-train-small128,Anietie Ben,2026-12-11 21:36:47.933000,0
+anietieben/bastion-20261211-2215-sprt-corr-nonpawn,bastion-20261211-2215-sprt-corr-nonpawn,Anietie Ben,2026-12-11 21:18:45.683000,0
 anietieben/bastion-20261211-2130-threat-test-s160-time,bastion-20261211-2130-threat-test-s160-time,Anietie Ben,2026-12-11 20:32:50.437000,0
 anietieben/bastion-threat-test-time,bastion-threat-test-time,Anietie Ben,2026-12-11 16:47:11.720000,0
 anietieben/bastion-threat-test-nodes,bastion-threat-test-nodes,Anietie Ben,2026-12-11 16:47:48.263000,0
@@ -101,7 +102,6 @@ anietieben/bastion-20261115-0905-lichess,bastion-20261115-0905-lichess,Anietie B
 anietieben/bastion-20261115-0850-selfplay-pure,bastion-20261115-0850-selfplay-pure,Anietie Ben,2026-11-15 08:46:07.103000,0
 anietieben/bastion-20261115-0538-lichess,bastion-20261115-0538-lichess,Anietie Ben,2026-11-15 05:35:41.957000,0
 anietieben/bastion-20261115-0530-lichess,bastion-20261115-0530-lichess,Anietie Ben,2026-11-15 05:29:04.740000,0
-anietieben/bastion-20261115-0510-tune,bastion-20261115-0510-tune,Anietie Ben,2026-11-15 04:58:08.867000,0
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
@@ -123,6 +123,7 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
+anietieben/bastion-20261211-2235-train-small128: RUNNING
 anietieben/bastion-20261211-2215-sprt-corr-nonpawn: RUNNING
 anietieben/bastion-20261211-2130-threat-test-s160-time: COMPLETE
 anietieben/bastion-threat-test-time: COMPLETE
@@ -137,4 +138,3 @@ anietieben/bastion-test-games: COMPLETE
 anietieben/bastion-test-pure: COMPLETE
 anietieben/bastion-ft-dagger: COMPLETE
 anietieben/bastion-ft-games: COMPLETE
-anietieben/bastion-ft-pure: COMPLETE
