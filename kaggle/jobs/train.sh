@@ -45,8 +45,10 @@ FIRST=$(find "$IN" -name '*-*.bin' -size +1M 2>/dev/null | head -1)
 python3 tools/train_gpu.py --selftest ./bastion --data "$FIRST" --hidden "$HIDDEN" --in-buckets "$IN_BUCKETS" || { echo "SELF-TEST FAILED: not training"; exit 1; }
 bash kaggle/push.sh "$OUT" "Progress: train $STAMP, data found and self-test passed" > /dev/null
 
-variants() {   # name: write the net at three output scales
-    for S in 400 250 160; do
+variants() {   # name: write the net at output scales suited to plain vs threat nets
+    local scales="400 250 160"
+    [ -n "${THREATS:-}" ] && scales="110 130 145 160"
+    for S in $scales; do
         python3 tools/train_gpu.py --data "$FIRST" --init "$CK/$1.pt" --export-only --scale "$S" --out "$NETS/$1-s$S.nnue"
     done
 }
