@@ -1,0 +1,27 @@
+patched: Makefile: 'src/nnue.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp'
+patched: src/eval.cpp: '#include "eval.h"\n#include "threatnet.h"'
+patched: src/eval.cpp: 'NN::evaluate(ThreatNet::acc(pos)'
+patched: src/eval.cpp: 'NN::evaluateHead(ThreatNet::acc(pos)'
+patched: src/main.cpp: '#include "eval.h"\n#include "threatnet.h"'
+patched: src/main.cpp: 'ThreatNet::load('
+patched: src/main.cpp: 'NN::evaluate(ThreatNet::acc(p)'
+patched: src/main.cpp: 'NN::evaluateHead(ThreatNet::acc(p)'
+patched: src/threats.cpp: 'if (!KnightAttacks[0]) initBitboards();\n    int n = 0;'
+patched: src/main.cpp: 'static Searcher searcher;\nstatic U64 fixedNodes = 0;   // Fi'
+patched: src/main.cpp: 'option name Ponder type check default false"\n               '
+patched: src/main.cpp: 'else if (name == "FixedNodes") { stopSearch(); fixedNodes = '
+patched: src/main.cpp: 'if (fixedNodes) { lim.nodes = fixedNodes; lim.softMs = lim.h'
+patched: tools/train_gpu.py: 'def append_threat_table(path, wt, count, mask):\n    """Appen'
+patched: tools/train_gpu.py: 'export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], arg'
+patched: tools/train_gpu.py: 'export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], arg'
+patched: kaggle/jobs/train.sh: '--heads "${HEADS:-0}" ${THREATS:+--threats $THREATS}'
+patched: kaggle/jobs/train.sh: '--export-only ${THREATS:+--threats $THREATS}'
+patched: kaggle/jobs/net_test.sh: '${AOPTS:+--a-options "$AOPTS"} ${BOPTS:+--b-options "$BOPTS"'
+patched: tools/match.py: 'ap.add_argument("--a-options", default="", help="UCI options'
+patched: tools/match.py: 'args.a_opts = dict(kv.split("=", 1) for kv in args.a_options'
+patched: tools/match.py: 'b_opts = {"Hash": 32, **args.b_opts}'
+overlay applied
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+no trained networks found on the results branch
+job exit status: 1
