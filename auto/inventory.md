@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-11 01:40 UTC
+# Kaggle inventory 2026-12-11 01:46 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,8 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-rating-mt,bastion-rating-mt,Anietie Ben,2026-12-11 01:40:24.407000,0
+anietieben/bastion-threat-train,bastion-threat-train,Anietie Ben,2026-12-11 01:46:03.937000,0
+anietieben/bastion-rating-mt,bastion-rating-mt,Anietie Ben,2026-12-11 01:40:25.443000,0
 anietieben/bastion-threat-engine-check,bastion-threat-engine-check,Anietie Ben,2026-12-11 01:39:06.457000,0
 anietieben/bastion-threat-rerun,bastion-threat-rerun,Anietie Ben,2026-12-08 15:11:17.180000,0
 anietieben/bastion-test-dagger,bastion-test-dagger,Anietie Ben,2026-12-08 12:28:58.210000,0
@@ -101,7 +102,6 @@ anietieben/bastion-20261115-0452-lichess,bastion-20261115-0452-lichess,Anietie B
 anietieben/bastion-20261115-0452-idea-test,bastion-20261115-0452-idea-test,Anietie Ben,2026-11-15 04:47:09.267000,0
 anietieben/bastion-20261115-0452-baseline,bastion-20261115-0452-baseline,Anietie Ben,2026-11-15 04:47:08.110000,0
 anietieben/bastion-done-0440-ping,bastion-done-0440-ping,Anietie Ben,2026-11-15 04:43:11.640000,0
-anietieben/notebook8bd7ad591d,notebook8bd7ad591d,Anietie Ben,2026-02-21 11:51:18.227000,0
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
@@ -123,8 +123,9 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
+anietieben/bastion-threat-train: RUNNING
 anietieben/bastion-rating-mt: RUNNING
-anietieben/bastion-threat-engine-check: RUNNING
+anietieben/bastion-threat-engine-check: COMPLETE
 anietieben/bastion-threat-rerun: COMPLETE
 anietieben/bastion-test-dagger: COMPLETE
 anietieben/bastion-test-games: COMPLETE
@@ -137,4 +138,3 @@ anietieben/bastion-20261129-0135-learn-games-main: COMPLETE
 anietieben/bastion-20261129-0120-relabel-pure-retry: COMPLETE
 anietieben/bastion-20261129-0115-dagger-main: COMPLETE
 anietieben/bastion-20261129-0100-relabel-pure: ERROR
-anietieben/bastion-20261129-0215-lichess-threads: COMPLETE
