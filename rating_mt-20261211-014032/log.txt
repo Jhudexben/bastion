@@ -1,0 +1,56 @@
+patched: tools/match.py: 'ap.add_argument("--a-options", default="", help="UCI options'
+patched: tools/match.py: 'args.a_opts = dict(kv.split("=", 1) for kv in args.a_options'
+patched: tools/match.py: 'b_opts = {"Hash": 32, **args.b_opts}'
+overlay applied
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+Note: switching to '369eff437cc081eb4b8ab5f519cf3f86b79e87d0'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Note: switching to 'c3483fa9a7d7c0ffa9fcc32b467ca844cfb63790'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+threads 2 each side, 2 games at a time, 400 games per anchor at 10+0.1
+A vs B: +191 =141 -68  score 65.4% over 400 games
+Elo difference: +110  (95% interval +83 to +139)
+SPRT [0, 15]: LLR +8.92 (accept above +2.94, reject below -2.94)
+A vs B: +102 =182 -116  score 48.2% over 400 games
+Elo difference: -12  (95% interval -37 to +13)
+SPRT [0, 15]: LLR -1.80 (accept above +2.94, reject below -2.94)
+| Opponent | Result | Score | Implied rating | Scale |
+|---|---|---|---|---|
+| Stockfish 11 limited to 2700 | not played | | | SF11 scale |
+| Stockfish 11 limited to 2850 | not played | | | SF11 scale |
+| Stockfish 8, full strength | +191 =141 -68 of 400 | 65.4% | 3470 | CCRL 40/15 |
+| Stockfish 11, full strength | +102 =182 -116 of 400 | 48.2% | 3481 | CCRL 40/15 |
+
+Implied ratings from scores under 10% or over 90% are unreliable.
+job exit status: 0
