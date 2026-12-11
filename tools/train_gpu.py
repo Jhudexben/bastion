@@ -20,6 +20,7 @@ import os
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -182,6 +183,31 @@ THREAT_CAP = {"A": 64, "B": 64, "C": 24, "D": 24, "E": 8}
 THREATS = None   # set by setup_threats: dict(lib, mask, count, maxper)
 
 
+def append_threat_table(path, wt, count, mask, thr2=False):
+    """Appends the threat rows and a footer to a network file; the engine finds the table by the footer."""
+    clipped = np.clip(wt[:count], -CLIP, CLIP)
+    if thr2:
+        q = np.round(clipped * (QA / 4.0)).astype("<i1")
+        magic = b"THR2"
+    else:
+        q = np.round(clipped * QA).astype("<i2")
+        magic = b"THR1"
+    with open(path, "ab") as f:
+        f.write(q.tobytes())
+        f.write(magic + struct.pack("<iii", int(mask), int(count), int(wt.shape[1])))
+
+
+def fold_wt(W):
+    """Folds virtual threat factorization tables (if present) into the concrete wt matrix."""
+    wt = W["wt"].copy()
+    if "wt_a_type" in W:
+        wt[:9216] = (wt[:9216].reshape(12, 12, 64, -1) + W["wt_a_type"][:, :, None, :]).reshape(9216, -1)
+    if "wt_e_type" in W and THREATS and THREATS["hasE"]:
+        e_off = THREATS["offE"]
+        wt[e_off:e_off + 1536] = (wt[e_off:e_off + 1536].reshape(12, 64, 2, -1) + W["wt_e_type"][:, None, :, :]).reshape(1536, -1)
+    return np.clip(wt, -CLIP, CLIP)
+
+
 def setup_threats(letters):
     """Loads (building if needed) the C++ threat-feature code shared with the engine."""
     global THREATS
@@ -195,7 +221,10 @@ def setup_threats(letters):
     lib = ctypes.CDLL(lib_path)
     count = lib.bastion_threat_count(mask)
     maxper = min(160, sum(THREAT_CAP[c] for c in letters.upper()))
-    THREATS = dict(lib=lib, mask=mask, count=count, maxper=maxper)
+    hasA = (mask & 1) != 0
+    hasE = (mask & 16) != 0
+    THREATS = dict(lib=lib, mask=mask, count=count, maxper=maxper,
+                   hasA=hasA, hasE=hasE, offE=(count - 1536 if hasE else -1))
     print(f"threat inputs {letters.upper()}: {count} features, up to {maxper} per position", flush=True)
 
 
@@ -218,7 +247,7 @@ def threat_arrays(raw_np, threads=4):
 
 
 # ---------------------------------------------------------------- torch code
-def build(torch, hidden, buckets, device, seed=1, heads=0):
+def build(torch, hidden, buckets, device, seed=1, heads=0, factorize=True):
     g = torch.Generator().manual_seed(seed)
     w1 = (torch.randn(PAD + 1, hidden, generator=g) * 0.1)
     w1[PAD] = 0
@@ -231,6 +260,11 @@ def build(torch, hidden, buckets, device, seed=1, heads=0):
     # Extra outputs: draw chance (logit) and the expected error of the main output.
     if THREATS:
         params["wt"] = torch.zeros(THREATS["count"] + 1, hidden)   # starts at zero: the plain net
+        if factorize:
+            if THREATS["hasA"]:
+                params["wt_a_type"] = torch.zeros(12, 12, hidden)
+            if THREATS["hasE"]:
+                params["wt_e_type"] = torch.zeros(12, 2, hidden)
     if heads >= 1:
         params["wd"] = torch.randn(buckets, 2 * hidden, generator=g) * 0.01
         params["bd"] = torch.zeros(buckets)
@@ -290,14 +324,27 @@ def mirror(torch, idx):
     return torch.where(idx == PAD, idx, flipped)
 
 
+def effective_wt(torch, P):
+    wt = P["wt"]
+    if "wt_a_type" in P:
+        a = (wt[:9216].view(12, 12, 64, -1) + P["wt_a_type"][:, :, None, :]).reshape(9216, -1)
+        wt = torch.cat([a, wt[9216:]], dim=0)
+    if "wt_e_type" in P and THREATS and THREATS["hasE"]:
+        e_off = THREATS["offE"]
+        e = (wt[e_off:e_off + 1536].view(12, 64, 2, -1) + P["wt_e_type"][:, None, :, :]).reshape(1536, -1)
+        wt = torch.cat([wt[:e_off], e, wt[e_off + 1536:]], dim=0)
+    return wt
+
+
 def forward(torch, P, xs, xn, bucket, all_heads=False, ts=None, tn=None):
     F = torch.nn.functional
     a = F.embedding_bag(xs, P["w1"], mode="sum", padding_idx=PAD) + P["b1"]
     b = F.embedding_bag(xn, P["w1"], mode="sum", padding_idx=PAD) + P["b1"]
     if ts is not None:
-        pad_t = P["wt"].shape[0] - 1
-        a = a + F.embedding_bag(ts, P["wt"], mode="sum", padding_idx=pad_t)
-        b = b + F.embedding_bag(tn, P["wt"], mode="sum", padding_idx=pad_t)
+        wt = effective_wt(torch, P)
+        pad_t = wt.shape[0] - 1
+        a = a + F.embedding_bag(ts, wt, mode="sum", padding_idx=pad_t)
+        b = b + F.embedding_bag(tn, wt, mode="sum", padding_idx=pad_t)
     a = a.clamp(0, 1); b = b.clamp(0, 1)
     hcat = torch.cat([a * a, b * b], dim=1)
     pick = lambda h, w, bias: (h @ P[w].t() + P[bias]).gather(1, bucket[:, None]).squeeze(1)
@@ -346,12 +393,11 @@ def selftest(torch, engine, files, device, hidden=64):
     with torch.no_grad():
         P["bd"] += 0.2; P["wu"] += 0.02
     W = to_numpy(P)
-    export_net("/tmp/selftest.nnue", W["w1"], W["b1"], W["w2"], W["b2"], 400, head_pairs(W))
-    n = 2000
-    out = subprocess.run([engine, "nneval", "/tmp/selftest.nnue", files[0], str(n)],
-                         capture_output=True, text=True).stdout.split()
+    st_path = os.path.join(tempfile.gettempdir(), "selftest.nnue")
+    export_net(st_path, W["w1"], W["b1"], W["w2"], W["b2"], 400, head_pairs(W))
+    n = min(2000, len(recs))
     rows = np.array([[int(v) for v in line.split()] for line in
-                     subprocess.run([engine, "nneval", "/tmp/selftest.nnue", files[0], str(n)],
+                     subprocess.run([engine, "nneval", st_path, files[0], str(n)],
                                     capture_output=True, text=True).stdout.splitlines()
                      if line.strip() and all(v.lstrip("-").isdigit() for v in line.split())][-n:], dtype=np.int64)
     eng = rows[:, 0] if rows.ndim == 2 and rows.shape[1] == 3 else np.zeros(0)
@@ -405,6 +451,9 @@ def main():
     ap.add_argument("--export-only", action="store_true", help="write --out from --init and exit")
     ap.add_argument("--selftest", default="", help="path to the engine; run the checks and exit")
     ap.add_argument("--threats", default="", help="experimental threat inputs: any of A B C D E (see src/threats.h)")
+    ap.add_argument("--thr2", action="store_true", help="export threat table as int8 (THR2) instead of int16 (THR1)")
+    ap.add_argument("--no-factorize", action="store_true", help="disable virtual threat feature factorization")
+    ap.add_argument("--loss-pow", type=float, default=2.6, help="WDL loss exponent (default 2.6; 2.0 = MSE)")
     args = ap.parse_args()
 
     import torch
@@ -428,7 +477,9 @@ def main():
         ck = torch.load(args.init, map_location="cpu")
         W = {k: v.numpy().astype(np.float32) for k, v in ck["params"].items()}
         export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale, head_pairs(W))
-        print("saved", args.out, "scale", args.scale)
+        if THREATS and "wt" in W:
+            append_threat_table(args.out, fold_wt(W), THREATS["count"], THREATS["mask"], thr2=args.thr2)
+        print("saved", args.out, "scale", args.scale, ("THR2" if args.thr2 else ""))
         return
 
     data = Chunks(files, args.chunk, args.group, args.val, seed=1)
@@ -444,7 +495,7 @@ def main():
         print(f"starting from {args.init} (hidden {hidden}, buckets {buckets})")
     else:
         hidden, buckets = args.hidden, args.buckets
-        P = build(torch, hidden, buckets, device, heads=args.heads)
+        P = build(torch, hidden, buckets, device, heads=args.heads, factorize=not args.no_factorize)
     opt = torch.optim.Adam(list(P.values()), lr=args.lr)
 
     total_steps = max(1, int(data.total * args.passes / args.batch))
@@ -477,8 +528,9 @@ def main():
 
     def save():
         W = to_numpy(P)
-        if not THREATS:   # the engine cannot read threat nets yet: checkpoint only
-            export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale, head_pairs(W))
+        export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale, head_pairs(W))
+        if THREATS:
+            append_threat_table(args.out, fold_wt(W), THREATS["count"], THREATS["mask"], thr2=args.thr2)
         if args.ckpt:
             torch.save({"params": {k: v.detach().cpu() for k, v in P.items()}}, args.ckpt)
 
@@ -510,7 +562,8 @@ def main():
                     xs, xn = mirror(torch, xs), mirror(torch, xn)
                 out, dl, ul = forward(torch, P, xs, xn, bucket, all_heads=True, ts=ts, tn=tn)
                 pr, tg = torch.sigmoid(out), target_of(torch, score, result, args.wdl)
-                loss = ((pr - tg) ** 2).mean()
+                diff = (pr - tg).abs()
+                loss = (diff * diff).mean() if args.loss_pow == 2.0 else (diff.clamp(min=1e-6) ** args.loss_pow).mean()
                 if dl is not None:      # draw chance: was this game drawn?
                     loss = loss + 0.1 * torch.nn.functional.binary_cross_entropy_with_logits(dl, (result == 1).float())
                 if ul is not None:      # expected error of the main output, learnt without moving it
@@ -519,7 +572,7 @@ def main():
                 loss.backward()
                 opt.step()
                 with torch.no_grad():
-                    for k in ("w1", "w2", "wd", "wu", "wt"):
+                    for k in ("w1", "w2", "wd", "wu", "wt", "wt_a_type", "wt_e_type"):
                         if k in P:
                             P[k].clamp_(-CLIP, CLIP)
                     P["w1"][PAD] = 0

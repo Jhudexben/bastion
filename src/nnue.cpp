@@ -194,31 +194,31 @@ void apply(Accumulator& dst, const Accumulator& src, int view, int kingSq,
         out[i] = int16_t(in[i] + a0[i] + a1[i] - s0[i] - s1[i]);
 }
 
-static int outputOf(const Accumulator& acc, const int32_t (*tacc)[MAX_HIDDEN], int stm, const int16_t* w, int32_t bias);
+static int outputOf(const Accumulator& acc, const int32_t (*tacc)[MAX_HIDDEN], int tscale, int stm, const int16_t* w, int32_t bias);
 int outputScale() { return outScale; }
 
 int evaluate(const Accumulator& acc, int stm, int pieceCount) {
     // Output bucket by piece count: 2-5 pieces use bucket 0, ..., 30-32 use the last one.
     int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
-    return outputOf(acc, nullptr, stm, W2[k], B2[k]);
+    return outputOf(acc, nullptr, 1, stm, W2[k], B2[k]);
 }
 
-int evaluate(const Accumulator& acc, const int32_t tacc[2][MAX_HIDDEN], int stm, int pieceCount) {
+int evaluate(const Accumulator& acc, const int32_t tacc[2][MAX_HIDDEN], int tscale, int stm, int pieceCount) {
     int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
-    return outputOf(acc, tacc, stm, W2[k], B2[k]);
+    return outputOf(acc, tacc, tscale, stm, W2[k], B2[k]);
 }
 
 int evaluateHead(const Accumulator& acc, int stm, int pieceCount, int head) {
     int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
-    return outputOf(acc, nullptr, stm, W2H[head][k], B2H[head][k]);
+    return outputOf(acc, nullptr, 1, stm, W2H[head][k], B2H[head][k]);
 }
 
-int evaluateHead(const Accumulator& acc, const int32_t tacc[2][MAX_HIDDEN], int stm, int pieceCount, int head) {
+int evaluateHead(const Accumulator& acc, const int32_t tacc[2][MAX_HIDDEN], int tscale, int stm, int pieceCount, int head) {
     int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
-    return outputOf(acc, tacc, stm, W2H[head][k], B2H[head][k]);
+    return outputOf(acc, tacc, tscale, stm, W2H[head][k], B2H[head][k]);
 }
 
-static int outputOf(const Accumulator& acc, const int32_t (*tacc)[MAX_HIDDEN], int stm, const int16_t* w, int32_t bias) {
+static int outputOf(const Accumulator& acc, const int32_t (*tacc)[MAX_HIDDEN], int tscale, int stm, const int16_t* w, int32_t bias) {
     const int16_t* us = acc.v[stm];
     const int16_t* them = acc.v[stm ^ 1];
     const int32_t* tus = tacc ? tacc[stm] : nullptr;
@@ -249,11 +249,17 @@ static int outputOf(const Accumulator& acc, const int32_t (*tacc)[MAX_HIDDEN], i
         }
     } else {
         const __m256i qa32 = _mm256_set1_epi32(QA);
+        const __m256i tsc = _mm256_set1_epi32(tscale);
+        auto scaleT = [&](__m256i tv) {
+            if (tscale == 1) return tv;
+            if (tscale == 4) return _mm256_slli_epi32(tv, 2);
+            return _mm256_mullo_epi32(tv, tsc);
+        };
         auto loadClamped = [&](const int16_t* p, const int32_t* tp, int idx) {
             __m256i lo = _mm256_add_epi32(_mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i*)(p + idx))),
-                                          _mm256_loadu_si256((const __m256i*)(tp + idx)));
+                                          scaleT(_mm256_loadu_si256((const __m256i*)(tp + idx))));
             __m256i hi = _mm256_add_epi32(_mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i*)(p + idx + 8))),
-                                          _mm256_loadu_si256((const __m256i*)(tp + idx + 8)));
+                                          scaleT(_mm256_loadu_si256((const __m256i*)(tp + idx + 8))));
             lo = _mm256_min_epi32(_mm256_max_epi32(lo, zero), qa32);
             hi = _mm256_min_epi32(_mm256_max_epi32(hi, zero), qa32);
             return _mm256_permute4x64_epi64(_mm256_packs_epi32(lo, hi), 0xD8);
@@ -276,8 +282,8 @@ static int outputOf(const Accumulator& acc, const int32_t (*tacc)[MAX_HIDDEN], i
     for (int k2 = 0; k2 < 8; k2++) sum += lanes[k2];
 #endif
     for (; i < hidden; i++) {
-        int32_t a = std::clamp<int32_t>(tacc ? int32_t(us[i]) + tus[i] : us[i], 0, QA);
-        int32_t b = std::clamp<int32_t>(tacc ? int32_t(them[i]) + tthem[i] : them[i], 0, QA);
+        int32_t a = std::clamp<int32_t>(tacc ? int32_t(us[i]) + tus[i] * tscale : us[i], 0, QA);
+        int32_t b = std::clamp<int32_t>(tacc ? int32_t(them[i]) + tthem[i] * tscale : them[i], 0, QA);
         sum += a * w[i] * a + b * w[hidden + i] * b;
     }
     return int((sum / QA + bias) * outScale / (QA * QB));

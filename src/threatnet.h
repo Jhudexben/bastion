@@ -17,6 +17,7 @@ struct ThreatAcc {
 extern bool loaded;
 extern int mask;
 extern int cap;
+extern int wtScale;
 
 // NN::load, then the threat table if the file has one. False if the file is unusable.
 bool load(const std::string& path);

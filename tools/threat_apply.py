@@ -66,6 +66,9 @@ FUNC = '''def append_threat_table(path, wt, count, mask):
 
 
 def trainer():
+    if "def append_threat_table" in open(os.path.join(ROOT, "tools", "train_gpu.py")).read():
+        print("already applied: trainer integrated in tools/train_gpu.py")
+        return
     edit("tools/train_gpu.py", "def setup_threats(letters):", FUNC + "def setup_threats(letters):", exact=1)
     edit("tools/train_gpu.py",
          '        if not THREATS:   # the engine cannot read threat nets yet: checkpoint only\n'
