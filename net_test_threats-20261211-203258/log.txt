@@ -1,0 +1,25 @@
+already applied: threats integrated in src/ and Makefile
+patched: tools/train_gpu.py: 'def append_threat_table(path, wt, count, mask):\n    """Appen'
+patched: tools/train_gpu.py: 'export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], arg'
+patched: tools/train_gpu.py: 'export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], arg'
+patched: kaggle/jobs/train.sh: '--heads "${HEADS:-0}" ${THREATS:+--threats $THREATS}'
+patched: kaggle/jobs/train.sh: '--export-only ${THREATS:+--threats $THREATS}'
+patched: kaggle/jobs/net_test.sh: '${AOPTS:+--a-options "$AOPTS"} ${BOPTS:+--b-options "$BOPTS"'
+patched: tools/match.py: 'ap.add_argument("--a-options", default="", help="UCI options'
+patched: tools/match.py: 'args.a_opts = dict(kv.split("=", 1) for kv in args.a_options'
+patched: tools/match.py: 'b_opts = {"Hash": 32, **args.b_opts}'
+overlay applied
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+testing networks from /tmp/res/train_threats-20261211-014611/nets
+=== leela-tr-s160
+info string network loaded, hidden size 512
+A vs B: +7 =105 -88  score 29.8% over 200 games
+Elo difference: -149  (95% interval -183 to -118)
+SPRT [0, 15]: LLR -11.84 (accept above +2.94, reject below -2.94)
+# Network test 20261211-203258 (each against the current network, 200 games at 10+0.1)
+
+| Network | Result | Elo difference |
+|---|---|---|
+| leela-tr-s160 | +7 =105 -88  score 29.8% over 200 games | -149  (95% interval -183 to -118) |
+job exit status: 0
