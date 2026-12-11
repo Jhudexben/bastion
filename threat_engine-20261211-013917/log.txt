@@ -1,0 +1,13 @@
+# Threat engine check 20261211-013917
+- normal play unchanged by the overlay (nodes 207395)
+- positions for the check: 2462
+- exactness against the trainer's numbers:
+  - A hidden 512 king buckets 8: 1500 positions, EXACT
+  - ACDE hidden 512 king buckets 8: 1500 positions, EXACT
+  - ABCDE hidden 512 king buckets 8: 1500 positions, EXACT
+  - ACDE hidden 64 king buckets 1: 1500 positions, EXACT
+- search speed, positions per second (the random threat networks make the search wander, so this is a rough guide):
+  - plain: 723280
+  - tA: 44985
+  - tACDE: 31955
+job exit status: 0
