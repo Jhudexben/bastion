@@ -1,0 +1,49 @@
+patched: Makefile: 'src/nnue.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp'
+patched: src/eval.cpp: '#include "eval.h"\n#include "threatnet.h"'
+patched: src/eval.cpp: 'NN::evaluate(ThreatNet::acc(pos)'
+patched: src/eval.cpp: 'NN::evaluateHead(ThreatNet::acc(pos)'
+patched: src/main.cpp: '#include "eval.h"\n#include "threatnet.h"'
+patched: src/main.cpp: 'ThreatNet::load('
+patched: src/main.cpp: 'NN::evaluate(ThreatNet::acc(p)'
+patched: src/main.cpp: 'NN::evaluateHead(ThreatNet::acc(p)'
+patched: src/threats.cpp: 'if (!KnightAttacks[0]) initBitboards();\n    int n = 0;'
+patched: src/main.cpp: 'static Searcher searcher;\nstatic U64 fixedNodes = 0;   // Fi'
+patched: src/main.cpp: 'option name Ponder type check default false"\n               '
+patched: src/main.cpp: 'else if (name == "FixedNodes") { stopSearch(); fixedNodes = '
+patched: src/main.cpp: 'if (fixedNodes) { lim.nodes = fixedNodes; lim.softMs = lim.h'
+patched: tools/train_gpu.py: 'def append_threat_table(path, wt, count, mask):\n    """Appen'
+patched: tools/train_gpu.py: 'export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], arg'
+patched: tools/train_gpu.py: 'export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], arg'
+patched: kaggle/jobs/train.sh: '--heads "${HEADS:-0}" ${THREATS:+--threats $THREATS}'
+patched: kaggle/jobs/train.sh: '--export-only ${THREATS:+--threats $THREATS}'
+patched: kaggle/jobs/net_test.sh: '${AOPTS:+--a-options "$AOPTS"} ${BOPTS:+--b-options "$BOPTS"'
+patched: tools/match.py: 'ap.add_argument("--a-options", default="", help="UCI options'
+patched: tools/match.py: 'args.a_opts = dict(kv.split("=", 1) for kv in args.a_options'
+patched: tools/match.py: 'b_opts = {"Hash": 32, **args.b_opts}'
+overlay applied
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+testing networks from /tmp/res/train_threats-20261211-014611/nets
+=== leela-tr-s160-opts
+info string network loaded, hidden size 512
+A vs B: +96 =102 -42  score 61.3% over 240 games
+Elo difference: +80  (95% interval +47 to +114)
+SPRT [0, 15]: LLR +4.02 (accept above +2.94, reject below -2.94)
+=== leela-tr-s250-opts
+info string network loaded, hidden size 512
+A vs B: +84 =84 -72  score 52.5% over 240 games
+Elo difference: +17  (95% interval -18 to +53)
+SPRT [0, 15]: LLR +0.45 (accept above +2.94, reject below -2.94)
+=== leela-tr-s400-opts
+info string network loaded, hidden size 512
+A vs B: +78 =108 -54  score 55.0% over 240 games
+Elo difference: +35  (95% interval +2 to +68)
+SPRT [0, 15]: LLR +1.50 (accept above +2.94, reject below -2.94)
+# Network test 20261211-164755 (each against the current network, 240 games at 60+0.6)
+
+| Network | Result | Elo difference |
+|---|---|---|
+| leela-tr-s160-opts | +96 =102 -42  score 61.3% over 240 games | +80  (95% interval +47 to +114) |
+| leela-tr-s250-opts | +84 =84 -72  score 52.5% over 240 games | +17  (95% interval -18 to +53) |
+| leela-tr-s400-opts | +78 =108 -54  score 55.0% over 240 games | +35  (95% interval +2 to +68) |
+job exit status: 0
