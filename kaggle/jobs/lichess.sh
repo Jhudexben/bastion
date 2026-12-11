@@ -9,6 +9,17 @@ BOT=/tmp/lichess-bot
 : "${LICHESS_TOKEN:?LICHESS_TOKEN is not set (add it to Kaggle Secrets and to the cell)}"
 
 cd "$ROOT"
+
+cd "$ROOT"
+if [ "${THREATS:-0}" = "1" ]; then
+    python3 tools/threat_apply.py threats || { echo "PATCH FAILED"; exit 1; }
+fi
+if [ -n "${RUN:-}" ] && [ -n "${NET:-}" ]; then
+    rm -rf /tmp/res && git clone -q --depth 1 --branch results "$(git remote get-url origin)" /tmp/res || { echo "cannot read results branch"; exit 1; }
+    cp "/tmp/res/$RUN/nets/$NET.nnue" bastion.nnue || { echo "network not found: $RUN/nets/$NET.nnue"; exit 1; }
+    echo "loaded custom network: $RUN/nets/$NET.nnue"
+fi
+
 # TM=1 (default) plays with the new, not yet proven time management; TM=0 uses the old one.
 if [ "${TM:-1}" = "1" ]; then EXTRA="-DTM_NEW"; else EXTRA=""; fi
 make -j"$(nproc)" EXTRA="$EXTRA" || { echo "BUILD FAILED"; exit 1; }
