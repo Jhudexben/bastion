@@ -83,6 +83,7 @@ void Position::ensureAcc() const {
     if (!accParent) {                       // no parent to update from: build both views
         NN::refresh(acc, 0, board, kw);
         NN::refresh(acc, 1, board, kb);
+        if (ThreatNet::loaded) ThreatNet::refresh(tacc, board, pieces, colors, nThreats);
         accOk = true;
         return;
     }
@@ -101,15 +102,39 @@ void Position::ensureAcc() const {
         if (NN::viewKey(v, k) != NN::viewKey(v, pk)) NN::refresh(acc, v, board, k);
         else NN::apply(acc, accParent->acc, v, k, adds, subs);
     }
+    if (ThreatNet::loaded) {
+        if (nChanges == 0) {
+            ThreatNet::copy(tacc, accParent->tacc);
+            nThreats = accParent->nThreats;
+        } else if (accParent->nThreats >= ThreatNet::cap) {
+            ThreatNet::refresh(tacc, board, pieces, colors, nThreats);
+        } else {
+            U64 touchedSq = 0;
+            for (int i = 0; i < nChanges; i++) touchedSq |= bit(changes[i].sq);
+            const U64 dirtyOcc = accParent->occ() ^ occ();
+            Threats::ThreatDelta d;
+            Threats::diff(accParent->board, accParent->pieces, accParent->colors,
+                          board, pieces, colors, touchedSq, dirtyOcc, ThreatNet::mask, d);
+            const int nextN = accParent->nThreats - d.nSub + d.nAdd;
+            if (d.overflow || nextN >= ThreatNet::cap) {
+                ThreatNet::refresh(tacc, board, pieces, colors, nThreats);
+            } else {
+                ThreatNet::applyDelta(tacc, accParent->tacc, d);
+                nThreats = nextN;
+            }
+        }
+    }
     accOk = true;
 #ifdef ACC_CHECK
     // Debug build only: the updated totals must equal totals built from scratch.
     NN::Accumulator fresh;
     NN::refresh(fresh, 0, board, kw); NN::refresh(fresh, 1, board, kb);
-    if (std::memcmp(fresh.v[0], acc.v[0], 2 * NN::hidden) || std::memcmp(fresh.v[1], acc.v[1], 2 * NN::hidden)) {
+    if (std::memcmp(fresh.v[0], acc.v[0], sizeof(int16_t) * NN::hidden)
+        || std::memcmp(fresh.v[1], acc.v[1], sizeof(int16_t) * NN::hidden)) {
         std::fprintf(stderr, "ACC_CHECK mismatch at %s\n", fen().c_str());
         std::abort();
     }
+    if (ThreatNet::loaded) ThreatNet::verify(const_cast<Position&>(*this));
 #endif
 }
 

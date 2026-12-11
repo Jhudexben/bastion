@@ -27,6 +27,9 @@ def edit(path, old, new, minimum=1, exact=None):
 
 
 def threats():
+    if "src/threatnet.cpp" in open(os.path.join(ROOT, "Makefile")).read():
+        print("already applied: threats integrated in src/ and Makefile")
+        return
     edit("Makefile", "src/nnue.cpp src/tune.cpp", "src/nnue.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp", exact=1)
     edit("src/eval.cpp", '#include "eval.h"\n', '#include "eval.h"\n#include "threatnet.h"\n', exact=1)
     edit("src/eval.cpp", "NN::evaluate(pos.acc", "NN::evaluate(ThreatNet::acc(pos)")

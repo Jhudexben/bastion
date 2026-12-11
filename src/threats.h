@@ -1,4 +1,4 @@
-// Threat features for the evaluation network (experimental, "threat inputs").
+// Threat features for the evaluation network ("threat inputs").
 //
 // Feature groups, chosen with a mask (bit 0 = A ... bit 4 = E). All are seen from one side's
 // point of view: for Black's view colours are swapped and the board is flipped, as for the
@@ -19,10 +19,27 @@
 namespace Threats {
 constexpr int MAX_ACTIVE = 256;
 enum Group { GA = 1, GB = 2, GC = 4, GD = 8, GE = 16 };
+
+struct ThreatDelta {
+    static constexpr int MAX_DELTA = 192;
+    uint32_t subW[MAX_DELTA], subB[MAX_DELTA];
+    uint32_t addW[MAX_DELTA], addB[MAX_DELTA];
+    int nSub = 0, nAdd = 0;
+    bool overflow = false;
+};
+
 void init();
 int count(int mask);   // number of features for this mask (the padding index)
 // board[sq] = piece (0..11) or NO_PIECE. Writes the feature indices for `view`, returns how many.
 int features(const uint8_t board[64], U64 occ, int view, int mask, uint32_t* out);
+// Single-pass extraction for both White (outW) and Black (outB) views, truncated to cap.
+// Returns the total active feature count (before truncation if > cap; caller checks count >= cap).
+int featuresBoth(const uint8_t board[64], const U64 pieces[6], const U64 colors[2],
+                 int mask, int cap, uint32_t* outW, uint32_t* outB);
+// Computes removed (parent) and added (child) threat features for both views in one geometric pass.
+void diff(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
+          const uint8_t cBoard[64], const U64 cPieces[6], const U64 cColors[2],
+          U64 touchedSq, U64 dirtyOcc, int mask, ThreatDelta& out);
 }
 
 // C entry points for the trainer (ctypes).

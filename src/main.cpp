@@ -1,6 +1,7 @@
 // Bastion chess engine - UCI front end
 #include "eval.h"
 #include "search.h"
+#include "threatnet.h"
 #include "tune.h"
 #include <algorithm>
 #include <chrono>
@@ -17,6 +18,7 @@ static const char* ENGINE_AUTHOR = "Anietie Ben";
 
 static Position pos;
 static Searcher searcher;
+static U64 fixedNodes = 0;   // FixedNodes option: nodes per move, ignoring the clock
 static std::thread worker;
 
 // Contempt (draw score for the side Bastion plays). With RatingContempt > 0 it also grows by
@@ -90,6 +92,7 @@ static void go(std::istringstream& ss) {
 #endif
     }
     stopSearch();
+    if (fixedNodes) { lim.nodes = fixedNodes; lim.softMs = lim.hardMs = -1; lim.dynamic = false; }
     Position root = pos;
     searcher.pondering = ponder;
     worker = std::thread([root, lim]() {
@@ -253,9 +256,8 @@ static void nnEval(const std::string& in, int n) {
         Position p;
         p.setFen(recToFen(r, bad));
         p.ensureAcc();
-        int pc = popcount(p.occ());
-        std::cout << NN::evaluate(p.acc, p.stm, pc);
-        for (int h = 0; h < NN::heads; h++) std::cout << " " << NN::evaluateHead(p.acc, p.stm, pc, h);
+        std::cout << ThreatNet::evaluate(p);
+        for (int h = 0; h < NN::heads; h++) std::cout << " " << ThreatNet::evaluateHead(p, h);
         std::cout << "\n";
     }
     std::fclose(fi);
@@ -381,14 +383,14 @@ int main(int argc, char** argv) {
     initZobrist();
     initEval();
     // A network file named after the executable ("bastion.nnue") is loaded if present
-    if (NN::load(std::string(argv[0]) + ".nnue"))
+    if (ThreatNet::load(std::string(argv[0]) + ".nnue"))
         std::cout << "info string network loaded, hidden size " << NN::hidden << std::endl;
     pos.setFen(START_FEN);
     searcher.gameKeys = {pos.key};
 
     if (argc > 1 && std::string(argv[1]) == "bench") { bench(); return 0; }
     if (argc > 3 && std::string(argv[1]) == "nneval") {
-        if (!NN::load(argv[2])) { std::cout << "cannot load network" << std::endl; return 1; }
+        if (!ThreatNet::load(argv[2])) { std::cout << "cannot load network" << std::endl; return 1; }
         nnEval(argv[3], argc > 4 ? std::atoi(argv[4]) : 1000);
         return 0;
     }
@@ -421,6 +423,7 @@ int main(int argc, char** argv) {
                       << "\noption name Hash type spin default 64 min 1 max 65536"
                       << "\noption name Threads type spin default 1 min 1 max 64"
                       << "\noption name Ponder type check default false"
+                      << "\noption name FixedNodes type spin default 0 min 0 max 4000000000"
                       << "\noption name Contempt type spin default 0 min -200 max 200"
                       << "\noption name RatingContempt type spin default 0 min 0 max 50"
                       << "\noption name OwnRating type spin default 2800 min 0 max 4000"
@@ -439,6 +442,7 @@ int main(int argc, char** argv) {
             std::string name, value, tok;
             ss >> tok >> name >> tok >> value;
             if (name == "Hash") { stopSearch(); searcher.setHash(std::max(1, std::stoi(value))); }
+            else if (name == "FixedNodes") { stopSearch(); fixedNodes = std::strtoull(value.c_str(), nullptr, 10); }
             else if (name == "Threads") { stopSearch(); searcher.setThreads(std::clamp(std::stoi(value), 1, 64)); }
             else if (name == "UCI_Chess960") { stopSearch(); Chess960 = (value == "true"); }
             else if (name == "UCI_Variant") {
@@ -463,7 +467,7 @@ int main(int argc, char** argv) {
             else if (name == "EvalFile") {
                 stopSearch();
                 std::string fen = pos.fen();
-                bool ok = NN::load(value);
+                bool ok = ThreatNet::load(value);
                 pos.setFen(fen);
                 std::cout << "info string " << (ok ? "network loaded" : "could not load network") << std::endl;
             }

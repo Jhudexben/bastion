@@ -45,8 +45,10 @@ void apply(Accumulator& dst, const Accumulator& src, int view, int kingSq,
 // Score in centipawns from the side to move's point of view.
 // pieceCount is the number of pieces on the board, kings included.
 int evaluate(const Accumulator& acc, int stm, int pieceCount);
+int evaluate(const Accumulator& acc, const int32_t tacc[2][MAX_HIDDEN], int stm, int pieceCount);
 // The same calculation with an extra output's weights (0 <= head < heads).
 int evaluateHead(const Accumulator& acc, int stm, int pieceCount, int head);
+int evaluateHead(const Accumulator& acc, const int32_t tacc[2][MAX_HIDDEN], int stm, int pieceCount, int head);
 int outputScale();
 
 }

@@ -2,6 +2,7 @@
 #pragma once
 #include "bitboard.h"
 #include "nnue.h"
+#include "threatnet.h"
 
 // Rule variants. The moves are those of chess; only the way a game is won differs.
 enum { VAR_CHESS = 0, VAR_KOTH = 1, VAR_3CHECK = 2 };
@@ -27,6 +28,8 @@ struct Position : Board {
     struct Change { uint8_t piece, sq, add; };
     struct LazyTag {};
     mutable NN::Accumulator acc;
+    mutable ThreatNet::ThreatAcc tacc;
+    mutable int nThreats = 0;
     mutable bool accOk = true;
     const Position* accParent = nullptr;
     int nChanges = 0;
@@ -34,10 +37,20 @@ struct Position : Board {
 
     Position() = default;
     // Ordinary copy: a complete, independent position.
-    Position(const Position& o) : Board(o), accOk(true) { if (NN::loaded) { o.ensureAcc(); acc = o.acc; } }
+    Position(const Position& o) : Board(o), accOk(true) {
+        if (NN::loaded) {
+            o.ensureAcc();
+            acc = o.acc;
+            if (ThreatNet::loaded) { ThreatNet::copy(tacc, o.tacc); nThreats = o.nThreats; }
+        }
+    }
     Position& operator=(const Position& o) {
         if (this != &o) {
-            if (NN::loaded) { o.ensureAcc(); acc = o.acc; }
+            if (NN::loaded) {
+                o.ensureAcc();
+                acc = o.acc;
+                if (ThreatNet::loaded) { ThreatNet::copy(tacc, o.tacc); nThreats = o.nThreats; }
+            }
             Board::operator=(o);
             accOk = true; accParent = nullptr; nChanges = 0;
         }
