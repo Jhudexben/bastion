@@ -18,7 +18,7 @@ constexpr int MAX_BUCKETS = 8;
 constexpr int MAX_IN_BUCKETS = 8;
 
 struct Accumulator {
-    alignas(32) int16_t v[2][MAX_HIDDEN];
+    int16_t v[2][MAX_HIDDEN];
 };
 
 extern bool loaded;

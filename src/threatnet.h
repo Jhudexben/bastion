@@ -11,7 +11,7 @@ struct Position;
 namespace ThreatNet {
 
 struct ThreatAcc {
-    alignas(32) int32_t v[2][NN::MAX_HIDDEN];
+    int32_t v[2][NN::MAX_HIDDEN];
 };
 
 extern bool loaded;
