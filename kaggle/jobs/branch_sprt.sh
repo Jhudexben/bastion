@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPRT test: compares a candidate git branch (BRANCH) against main (or BASE) at TC.
 # Optional: RUN + NET (e.g. RUN=train_threats-... NET=leela-tr-s160) to test with a net from results.
+# Optional: SMALL_RUN + SMALL_NET (e.g. SMALL_RUN=train-... SMALL_NET=leela-small-s160) for dual-net gating.
 set -uo pipefail
 OUT=$1
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -15,21 +16,36 @@ HOURS=${HOURS:-10.5}
 cd "$ROOT"
 python3 -m pip -q install chess 2>&1 | tail -1
 
+clone_res() {
+    [ -d /tmp/res ] && return 0
+    git clone -q --depth 1 --branch results "$(git remote get-url origin)" /tmp/res || { echo "cannot read results branch"; exit 1; }
+}
+
 MAKE_NET=""
 if [ -n "${RUN:-}" ] && [ -n "${NET:-}" ]; then
-    rm -rf /tmp/res && git clone -q --depth 1 --branch results "$(git remote get-url origin)" /tmp/res || { echo "cannot read results branch"; exit 1; }
+    clone_res
     [ -f "/tmp/res/$RUN/nets/$NET.nnue" ] || { echo "network not found: $RUN/nets/$NET.nnue"; exit 1; }
     MAKE_NET="NET=/tmp/res/$RUN/nets/$NET.nnue"
     echo "using network: $RUN/nets/$NET.nnue"
 fi
 
+SMALL_FILE=""
+if [ -n "${SMALL_RUN:-}" ] && [ -n "${SMALL_NET:-}" ]; then
+    clone_res
+    SMALL_FILE="/tmp/res/$SMALL_RUN/nets/$SMALL_NET.nnue"
+    [ -f "$SMALL_FILE" ] || { echo "small network not found: $SMALL_RUN/nets/$SMALL_NET.nnue"; exit 1; }
+    echo "using small network: $SMALL_RUN/nets/$SMALL_NET.nnue"
+fi
+
 mkdir -p /tmp/sprt
 make -j"$(nproc)" $MAKE_NET || { echo "BUILD FAILED (base: $BASE)"; exit 1; }
 cp bastion /tmp/sprt/base; cp bastion.nnue /tmp/sprt/base.nnue
+[ -n "$SMALL_FILE" ] && [ "${SMALL_BASE:-0}" = "1" ] && cp "$SMALL_FILE" /tmp/sprt/base.small.nnue
 
 rm -rf /tmp/cand && git clone -q --depth 1 --branch "$BRANCH" "$(git remote get-url origin)" /tmp/cand || { echo "cannot clone branch: $BRANCH"; exit 1; }
 (cd /tmp/cand && make -j"$(nproc)" $MAKE_NET) || { echo "BUILD FAILED (cand: $BRANCH)"; exit 1; }
 cp /tmp/cand/bastion /tmp/sprt/cand; cp /tmp/cand/bastion.nnue /tmp/sprt/cand.nnue
+[ -n "$SMALL_FILE" ] && cp "$SMALL_FILE" /tmp/sprt/cand.small.nnue
 
 echo "=== Base ($BASE) bench ==="
 /tmp/sprt/base bench | tail -1
@@ -38,7 +54,7 @@ echo "=== Candidate ($BRANCH) bench ==="
 
 python3 tools/match.py --a /tmp/sprt/cand --b /tmp/sprt/base --games "$GAMES" --tc "$TC" --concurrency "$(nproc)" \
     --sprt --elo0 "$ELO0" --elo1 "$ELO1" --state "$OUT/state.json" --max-seconds "$(python3 -c "print(int(float('$HOURS') * 3600))")" \
-    | tee "$OUT/match.txt"
+    ${AOPTS:+--a-options "$AOPTS"} | tee "$OUT/match.txt"
 
 {
     echo "# Branch SPRT $STAMP ($BRANCH vs $BASE at $TC)"
