@@ -10,8 +10,13 @@ python3 -m pip -q install chess 2>&1 | tail -1
 make -j"$(nproc)" || { echo "BUILD FAILED"; exit 1; }
 
 rm -rf /tmp/res && git clone -q --depth 1 --branch results "$(git remote get-url origin)" /tmp/res || { echo "cannot read results branch"; exit 1; }
-RUN=${RUN:-$(ls -d /tmp/res/train-*/nets 2>/dev/null | sort | tail -1)}
+if [ -n "${RUN:-}" ]; then
+    [[ "$RUN" != /* ]] && RUN="/tmp/res/$RUN/nets"
+else
+    RUN=$(ls -d /tmp/res/train[-_]*/nets 2>/dev/null | sort | tail -1)
+fi
 [ -d "$RUN" ] || { echo "no trained networks found on the results branch"; exit 1; }
+
 echo "testing networks from $RUN"
 
 mkdir -p /tmp/nt
