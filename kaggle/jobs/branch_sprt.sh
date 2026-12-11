@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# SPRT test: compares a candidate git branch (BRANCH) against main (or BASE) at TC.
+# Optional: RUN + NET (e.g. RUN=train_threats-... NET=leela-tr-s160) to test with a net from results.
+set -uo pipefail
+OUT=$1
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+BRANCH=${BRANCH:?BRANCH is required (e.g. feat/corr-nonpawn)}
+BASE=${BASE:-main}
+GAMES=${GAMES:-5000}
+TC=${TC:-10+0.1}
+ELO0=${ELO0:-0}
+ELO1=${ELO1:-10}
+HOURS=${HOURS:-10.5}
+
+cd "$ROOT"
+python3 -m pip -q install chess 2>&1 | tail -1
+
+MAKE_NET=""
+if [ -n "${RUN:-}" ] && [ -n "${NET:-}" ]; then
+    rm -rf /tmp/res && git clone -q --depth 1 --branch results "$(git remote get-url origin)" /tmp/res || { echo "cannot read results branch"; exit 1; }
+    [ -f "/tmp/res/$RUN/nets/$NET.nnue" ] || { echo "network not found: $RUN/nets/$NET.nnue"; exit 1; }
+    MAKE_NET="NET=/tmp/res/$RUN/nets/$NET.nnue"
+    echo "using network: $RUN/nets/$NET.nnue"
+fi
+
+mkdir -p /tmp/sprt
+make -j"$(nproc)" $MAKE_NET || { echo "BUILD FAILED (base: $BASE)"; exit 1; }
+cp bastion /tmp/sprt/base; cp bastion.nnue /tmp/sprt/base.nnue
+
+rm -rf /tmp/cand && git clone -q --depth 1 --branch "$BRANCH" "$(git remote get-url origin)" /tmp/cand || { echo "cannot clone branch: $BRANCH"; exit 1; }
+(cd /tmp/cand && make -j"$(nproc)" $MAKE_NET) || { echo "BUILD FAILED (cand: $BRANCH)"; exit 1; }
+cp /tmp/cand/bastion /tmp/sprt/cand; cp /tmp/cand/bastion.nnue /tmp/sprt/cand.nnue
+
+echo "=== Base ($BASE) bench ==="
+/tmp/sprt/base bench | tail -1
+echo "=== Candidate ($BRANCH) bench ==="
+/tmp/sprt/cand bench | tail -1
+
+python3 tools/match.py --a /tmp/sprt/cand --b /tmp/sprt/base --games "$GAMES" --tc "$TC" --concurrency "$(nproc)" \
+    --sprt --elo0 "$ELO0" --elo1 "$ELO1" --state "$OUT/state.json" --max-seconds "$(python3 -c "print(int(float('$HOURS') * 3600))")" \
+    | tee "$OUT/match.txt"
+
+{
+    echo "# Branch SPRT $STAMP ($BRANCH vs $BASE at $TC)"
+    echo
+    echo "- Result: $(grep 'score' "$OUT/match.txt" | tail -1 | sed 's/^A vs B: //')"
+    echo "- Elo difference: $(grep 'Elo difference' "$OUT/match.txt" | tail -1 | sed 's/^Elo difference: //')"
+    echo "- Verdict: $(grep 'SPRT verdict' "$OUT/match.txt" | tail -1 | sed 's/^SPRT verdict: //')"
+} | tee "$OUT/summary.md"
