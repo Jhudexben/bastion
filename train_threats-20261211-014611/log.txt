@@ -95,3 +95,16 @@ saved /tmp/bastion/results/train_threats-20261211-014611/nets/leela-tr-s250.nnue
 threat inputs ACDE: 12384 features, up to 120 per position
 device cuda, torch 2.11.0+cu130, 1 data files
 saved /tmp/bastion/results/train_threats-20261211-014611/nets/leela-tr-s160.nnue scale 160
+results pushed (Progress: train 20261211-014611, leela done)
+# Training 20261211-014611
+
+- hidden 512, output buckets 8, input buckets 8
+- networks written:
+  - leela-tr-s160.nnue
+  - leela-tr-s250.nnue
+  - leela-tr-s400.nnue
+
+Final lines of each run:
+    === leela: Leela data only
+    finished: 3774.7M positions seen, val 0.01446, 600 min
+job exit status: 0
