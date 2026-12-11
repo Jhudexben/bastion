@@ -61,9 +61,12 @@ void Position::put(int piece, int sq) {
     key ^= ZPiece[piece][sq];
     if (pieceType(piece) == PAWN) pawnKey ^= ZPiece[piece][sq];
     else nonPawnKey[pieceColor(piece)] ^= ZPiece[piece][sq];
-    if (NN::loaded) {
-        if (accOk) { accOk = false; accParent = nullptr; nChanges = 0; }   // rebuilt when needed
-        else if (accParent) changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 1};
+    if (NN::loaded || SmallNN::loaded) {
+        if (!accParent || (NN::loaded && accOk) || (SmallNN::loaded && smallOk)) {
+            accOk = !NN::loaded; smallOk = !SmallNN::loaded; accParent = nullptr; nChanges = 0;
+        } else {
+            changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 1};
+        }
     }
 }
 
@@ -75,9 +78,12 @@ void Position::remove(int sq) {
     key ^= ZPiece[piece][sq];
     if (pieceType(piece) == PAWN) pawnKey ^= ZPiece[piece][sq];
     else nonPawnKey[pieceColor(piece)] ^= ZPiece[piece][sq];
-    if (NN::loaded) {
-        if (accOk) { accOk = false; accParent = nullptr; nChanges = 0; }
-        else if (accParent) changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 0};
+    if (NN::loaded || SmallNN::loaded) {
+        if (!accParent || (NN::loaded && accOk) || (SmallNN::loaded && smallOk)) {
+            accOk = !NN::loaded; smallOk = !SmallNN::loaded; accParent = nullptr; nChanges = 0;
+        } else {
+            changes[nChanges++] = {uint8_t(piece), uint8_t(sq), 0};
+        }
     }
 }
 
@@ -155,6 +161,43 @@ void Position::ensureAcc() const {
         std::abort();
     }
     if (ThreatNet::loaded) ThreatNet::verify(const_cast<Position&>(*this));
+    if (SmallNN::loaded) ensureSmallAcc();
+    checkKeys();
+#endif
+}
+
+void Position::ensureSmallAcc() const {
+    if (smallOk) return;
+    const int kw = bb(WHITE, KING) ? kingSq(WHITE) : 4, kb = bb(BLACK, KING) ? kingSq(BLACK) : 60;
+    if (!accParent) {
+        SmallNN::refresh(smallAcc, 0, board, kw);
+        SmallNN::refresh(smallAcc, 1, board, kb);
+        smallOk = true;
+        return;
+    }
+    accParent->ensureSmallAcc();
+    const int pkw = accParent->bb(WHITE, KING) ? accParent->kingSq(WHITE) : 4;
+    const int pkb = accParent->bb(BLACK, KING) ? accParent->kingSq(BLACK) : 60;
+    int adds[2] = {-1, -1}, subs[2] = {-1, -1}, na = 0, ns = 0;
+    for (int i = 0; i < nChanges; i++) {
+        int code = changes[i].piece * 64 + changes[i].sq;
+        if (changes[i].add) adds[na++] = code; else subs[ns++] = code;
+    }
+    for (int v = 0; v < 2; v++) {
+        int k = v == 0 ? kw : kb, pk = v == 0 ? pkw : pkb;
+        if (SmallNN::viewKey(v, k) != SmallNN::viewKey(v, pk)) SmallNN::refresh(smallAcc, v, board, k);
+        else SmallNN::apply(smallAcc, accParent->smallAcc, v, k, adds, subs);
+    }
+    smallOk = true;
+#ifdef ACC_CHECK
+    SmallNN::Accumulator freshS;
+    SmallNN::refresh(freshS, 0, board, kw);
+    SmallNN::refresh(freshS, 1, board, kb);
+    if (std::memcmp(freshS.v[0], smallAcc.v[0], sizeof(int16_t) * SmallNN::hidden)
+        || std::memcmp(freshS.v[1], smallAcc.v[1], sizeof(int16_t) * SmallNN::hidden)) {
+        std::fprintf(stderr, "SMALL ACC_CHECK mismatch at %s\n", fen().c_str());
+        std::abort();
+    }
     checkKeys();
 #endif
 }
@@ -181,8 +224,10 @@ void Position::setFen(const std::string& fen) {
     key = 0;
     pawnKey = 0;
     nonPawnKey[0] = nonPawnKey[1] = 0;
-    accOk = true; accParent = nullptr; nChanges = 0;
-    if (NN::loaded) accOk = false;   // views are built on first use
+    accOk = !NN::loaded;
+    smallOk = !SmallNN::loaded;
+    accParent = nullptr;
+    nChanges = 0;
     std::istringstream ss(fen);
     std::string brd, side, cast, ep;
     halfmove = 0; fullmove = 1;

@@ -1,6 +1,7 @@
 // Bastion chess engine - UCI front end
 #include "eval.h"
 #include "search.h"
+#include "smallnn.h"
 #include "threatnet.h"
 #include "tune.h"
 #include <algorithm>
@@ -385,6 +386,8 @@ int main(int argc, char** argv) {
     // A network file named after the executable ("bastion.nnue") is loaded if present
     if (ThreatNet::load(std::string(argv[0]) + ".nnue"))
         std::cout << "info string network loaded, hidden size " << NN::hidden << std::endl;
+    if (SmallNN::load(std::string(argv[0]) + ".small.nnue"))
+        std::cout << "info string small network loaded, hidden size " << SmallNN::hidden << std::endl;
     pos.setFen(START_FEN);
     searcher.gameKeys = {pos.key};
 
@@ -435,6 +438,7 @@ int main(int argc, char** argv) {
                           << " min " << TUNE[i].lo << " max " << TUNE[i].hi;
             std::cout
                       << "\noption name EvalFile type string default <none>"
+                      << "\noption name SmallEvalFile type string default <none>"
                       << "\nuciok" << std::endl;
         } else if (cmd == "isready") {
             std::cout << "readyok" << std::endl;
@@ -470,6 +474,13 @@ int main(int argc, char** argv) {
                 bool ok = ThreatNet::load(value);
                 pos.setFen(fen);
                 std::cout << "info string " << (ok ? "network loaded" : "could not load network") << std::endl;
+            }
+            else if (name == "SmallEvalFile") {
+                stopSearch();
+                std::string fen = pos.fen();
+                bool ok = SmallNN::load(value);
+                pos.setFen(fen);
+                std::cout << "info string " << (ok ? "small network loaded" : "could not load small network") << std::endl;
             }
         } else if (cmd == "ucinewgame") {
             stopSearch();

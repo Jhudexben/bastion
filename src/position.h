@@ -2,6 +2,7 @@
 #pragma once
 #include "bitboard.h"
 #include "nnue.h"
+#include "smallnn.h"
 #include "threatnet.h"
 
 // Rule variants. The moves are those of chess; only the way a game is won differs.
@@ -30,20 +31,26 @@ struct Position : Board {
     struct Change { uint8_t piece, sq, add; };
     struct LazyTag {};
     mutable NN::Accumulator acc;
+    mutable SmallNN::Accumulator smallAcc;
     mutable ThreatNet::ThreatAcc tacc;
     mutable int nThreats = 0;
     mutable bool accOk = true;
+    mutable bool smallOk = true;
     const Position* accParent = nullptr;
     int nChanges = 0;
     Change changes[4];
 
     Position() = default;
     // Ordinary copy: a complete, independent position.
-    Position(const Position& o) : Board(o), accOk(true) {
+    Position(const Position& o) : Board(o), accOk(true), smallOk(true) {
         if (NN::loaded) {
             o.ensureAcc();
             acc = o.acc;
             if (ThreatNet::loaded) { ThreatNet::copy(tacc, o.tacc); nThreats = o.nThreats; }
+        }
+        if (SmallNN::loaded) {
+            o.ensureSmallAcc();
+            smallAcc = o.smallAcc;
         }
     }
     Position& operator=(const Position& o) {
@@ -53,15 +60,21 @@ struct Position : Board {
                 acc = o.acc;
                 if (ThreatNet::loaded) { ThreatNet::copy(tacc, o.tacc); nThreats = o.nThreats; }
             }
+            if (SmallNN::loaded) {
+                o.ensureSmallAcc();
+                smallAcc = o.smallAcc;
+            }
             Board::operator=(o);
-            accOk = true; accParent = nullptr; nChanges = 0;
+            accOk = true; smallOk = true; accParent = nullptr; nChanges = 0;
         }
         return *this;
     }
     // Search copy: the parent must outlive this position (it does: the child is a local
     // variable of the function that received the parent by reference).
-    Position(const Position& parent, LazyTag) : Board(parent), accOk(!NN::loaded), accParent(&parent) {}
+    Position(const Position& parent, LazyTag)
+        : Board(parent), accOk(!NN::loaded), smallOk(!SmallNN::loaded), accParent(&parent) {}
     void ensureAcc() const;
+    void ensureSmallAcc() const;
 #ifdef ACC_CHECK
     void checkKeys() const;
 #endif

@@ -204,7 +204,7 @@ int Searcher::qsearch(const Position& pos, int alpha, int beta, int ply) {
     bool inCheck = pos.inCheck();
     int best = -INF, stand = -INF;
     if (!inCheck) {
-        stand = best = evaluate(pos);
+        stand = best = evaluate(pos, alpha, beta);
         if (best >= beta) return best;
         if (best > alpha) alpha = best;
     }
@@ -298,7 +298,10 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         }
     }
 
-    int staticEval = inCheck ? -INF : evaluate(pos);
+    bool usedFast = false;
+    int staticEval = inCheck ? -INF
+                   : ((!pvNode && depth <= 3) ? evaluate(pos, alpha, beta, &usedFast)
+                                              : evaluate(pos));
     // Margin added to pruning when the network says its own score is unsure (UncertK, default off).
     const int unc = inCheck ? 0 : LastUncert * TV(T_UNC_K) / 100;
 #ifdef EXP
@@ -306,7 +309,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     const int pIdx = int(pos.pawnKey >> 50);
     const int wIdx = int(pos.nonPawnKey[WHITE] >> 50);
     const int bIdx = int(pos.nonPawnKey[BLACK] >> 50);
-    if (!inCheck) {
+    if (!inCheck && !usedFast) {
         int corr = corrPawn[pos.stm][pIdx]
                  + corrNonPawn[pos.stm][WHITE][wIdx]
                  + corrNonPawn[pos.stm][BLACK][bIdx];
@@ -549,7 +552,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
 
 #ifdef EXP
     // Teach the correction history how far the search result was from the corrected static evaluation.
-    if (!inCheck && std::abs(best) < MATE_BOUND && (bestMove == MOVE_NONE || !isCapture(bestMove))
+    if (!usedFast && !inCheck && std::abs(best) < MATE_BOUND && (bestMove == MOVE_NONE || !isCapture(bestMove))
         && !(best >= beta && best <= corrEval) && !(best <= origAlpha && best >= corrEval)) {
         int w = std::min(depth + 1, 16);
         int diff = std::clamp(best - corrEval, -512, 512) * 256;

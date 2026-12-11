@@ -163,7 +163,13 @@ static int variantBonus(const Position& pos) {
 int RootSide = WHITE;
 thread_local int LastUncert = 0;
 
-int evaluate(const Position& pos) {
+static inline int scaleDraw(const Position& pos, int s) {
+    if (TV(T_EVAL_SCALE) != 100) s = s * TV(T_EVAL_SCALE) / 100;
+    return s * drawScale(pos, s >= 0 ? pos.stm : pos.stm ^ 1) / 64;
+}
+
+int evaluate(const Position& pos, int alpha, int beta, bool* usedFast) {
+    if (usedFast) *usedFast = false;
     LastUncert = 0;
     if (Variant) {
         if (!NN::loaded) return variantBonus(pos);
@@ -177,10 +183,18 @@ int evaluate(const Position& pos) {
         return 0;
 
     if (NN::loaded) {
+        if (SmallNN::loaded && alpha > -MATE_BOUND && beta < MATE_BOUND) {
+            pos.ensureSmallAcc();
+            int fs = scaleDraw(pos, SmallNN::evaluate(pos.smallAcc, pos.stm, popcount(pos.occ())));
+            fs = fs * (200 - std::min(pos.halfmove, 100)) / 200;
+            const int margin = TV(T_SMALL_MARGIN);
+            if (fs >= beta + margin || fs <= alpha - margin) {
+                if (usedFast) *usedFast = true;
+                return fs;
+            }
+        }
         // Network score, then the same draw knowledge as the hand-written evaluation
-        int s = ThreatNet::evaluate(pos);
-        if (TV(T_EVAL_SCALE) != 100) s = s * TV(T_EVAL_SCALE) / 100;
-        s = s * drawScale(pos, s >= 0 ? pos.stm : pos.stm ^ 1) / 64;
+        int s = scaleDraw(pos, ThreatNet::evaluate(pos));
         if (NN::heads) {
             if (TV(T_DRAW_AV) && std::abs(s) < 300) {
                 // Steer away from lines the network expects to be drawn, from Bastion's side only.

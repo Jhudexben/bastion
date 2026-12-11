@@ -1,0 +1,207 @@
+// Fast secondary NNUE (H <= 128, plain PSQT) for dual-net search gating.
+#include "smallnn.h"
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
+#include <vector>
+#ifdef __AVX2__
+#include <immintrin.h>
+#endif
+
+namespace SmallNN {
+
+bool loaded = false;
+int hidden = 0;
+int buckets = 1;
+int inBuckets = 1;
+
+static int16_t W1[MAX_IN_BUCKETS * 768][MAX_HIDDEN];
+static int16_t B1[MAX_HIDDEN];
+static int16_t W2[MAX_BUCKETS][2 * MAX_HIDDEN];
+static int32_t B2[MAX_BUCKETS];
+static int32_t outScale = 400;
+
+struct CacheEntry {
+    int16_t acc[MAX_HIDDEN];
+    uint64_t pieces[12];
+    bool valid;
+};
+static thread_local CacheEntry cache[2][2 * MAX_IN_BUCKETS];
+
+constexpr int QA = 255, QB = 64;
+
+static int bucketOf(int ks) {
+    int f = ks & 7, r = ks >> 3;
+    if (r == 0) return f;
+    if (r == 1) return f < 2 ? 4 : 5;
+    return r < 4 ? 6 : 7;
+}
+
+bool loadMemory(const unsigned char* d, size_t size) {
+    int32_t h = 0, nb = 1, sc = 400, ib = 1, nh = 0;
+    size_t head = 8;
+    if (size < 16) return false;
+    if (std::memcmp(d, "BST4", 4) == 0) {
+        if (size < 24) return false;
+        std::memcpy(&h, d + 4, 4); std::memcpy(&nb, d + 8, 4); std::memcpy(&sc, d + 12, 4);
+        std::memcpy(&ib, d + 16, 4); std::memcpy(&nh, d + 20, 4);
+        head = 24;
+    } else if (std::memcmp(d, "BST3", 4) == 0) {
+        if (size < 20) return false;
+        std::memcpy(&h, d + 4, 4); std::memcpy(&nb, d + 8, 4); std::memcpy(&sc, d + 12, 4);
+        std::memcpy(&ib, d + 16, 4);
+        head = 20;
+    } else if (std::memcmp(d, "BST2", 4) == 0) {
+        std::memcpy(&h, d + 4, 4); std::memcpy(&nb, d + 8, 4); std::memcpy(&sc, d + 12, 4);
+        head = 16;
+    } else if (std::memcmp(d, "BSTN", 4) == 0) {
+        std::memcpy(&h, d + 4, 4);
+    } else return false;
+    if (h <= 0 || h > MAX_HIDDEN || h % 16 || nb <= 0 || nb > MAX_BUCKETS || sc <= 0 || sc > 4000
+        || (ib != 1 && ib != 8) || nh < 0 || nh > 2) return false;
+    size_t rows = size_t(768) * ib;
+    size_t need = head + rows * h * 2 + size_t(h) * 2 + size_t(1 + nh) * (size_t(nb) * h * 4 + size_t(nb) * 4);
+    if (size < need) return false;
+    const unsigned char* p = d + head;
+    for (size_t i = 0; i < rows; i++) { std::memcpy(W1[i], p, size_t(h) * 2); p += size_t(h) * 2; }
+    std::memcpy(B1, p, size_t(h) * 2); p += size_t(h) * 2;
+    for (int k = 0; k < nb; k++) { std::memcpy(W2[k], p, size_t(h) * 4); p += size_t(h) * 4; }
+    std::memcpy(B2, p, size_t(nb) * 4);
+    hidden = h; buckets = nb; outScale = sc; inBuckets = ib;
+    std::memset(cache, 0, sizeof(cache));
+    loaded = true;
+    return true;
+}
+
+bool load(const std::string& path) {
+    loaded = false;
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return false;
+    std::vector<unsigned char> buf;
+    unsigned char chunk[65536];
+    size_t n;
+    while ((n = std::fread(chunk, 1, sizeof(chunk), f)) > 0) buf.insert(buf.end(), chunk, chunk + n);
+    std::fclose(f);
+    return loadMemory(buf.data(), buf.size());
+}
+
+int viewKey(int view, int kingSq) {
+    if (inBuckets == 1) return 0;
+    int ks = view == 0 ? kingSq : (kingSq ^ 56);
+    int mirror = (ks & 7) >= 4;
+    if (mirror) ks ^= 7;
+    return bucketOf(ks) * 2 + mirror;
+}
+
+static inline int feature(int view, int key, int piece, int sq) {
+    int p = view == 0 ? piece : (piece + 6) % 12;
+    int s = view == 0 ? sq : (sq ^ 56);
+    if (inBuckets == 1) return p * 64 + s;
+    if (key & 1) s ^= 7;
+    return (key >> 1) * 768 + p * 64 + s;
+}
+
+static inline void addRow(int16_t* out, const int16_t* w) {
+    int i = 0;
+#ifdef __AVX2__
+    for (; i + 16 <= hidden; i += 16) {
+        __m256i v = _mm256_loadu_si256((const __m256i*)(out + i));
+        __m256i d = _mm256_loadu_si256((const __m256i*)(w + i));
+        _mm256_storeu_si256((__m256i*)(out + i), _mm256_add_epi16(v, d));
+    }
+#endif
+    for (; i < hidden; i++) out[i] += w[i];
+}
+
+static inline void subRow(int16_t* out, const int16_t* w) {
+    int i = 0;
+#ifdef __AVX2__
+    for (; i + 16 <= hidden; i += 16) {
+        __m256i v = _mm256_loadu_si256((const __m256i*)(out + i));
+        __m256i d = _mm256_loadu_si256((const __m256i*)(w + i));
+        _mm256_storeu_si256((__m256i*)(out + i), _mm256_sub_epi16(v, d));
+    }
+#endif
+    for (; i < hidden; i++) out[i] -= w[i];
+}
+
+void refresh(Accumulator& acc, int view, const uint8_t board[64], int kingSq) {
+    int key = viewKey(view, kingSq);
+    CacheEntry& e = cache[view][key];
+    uint64_t cur[12] = {};
+    for (int sq = 0; sq < 64; sq++)
+        if (board[sq] < 12) cur[board[sq]] |= 1ULL << sq;
+    if (!e.valid) {
+        std::memcpy(e.acc, B1, sizeof(int16_t) * hidden);
+        std::memset(e.pieces, 0, sizeof(e.pieces));
+        e.valid = true;
+    }
+    for (int p = 0; p < 12; p++) {
+        for (uint64_t b = cur[p] & ~e.pieces[p]; b; b &= b - 1)
+            addRow(e.acc, W1[feature(view, key, p, __builtin_ctzll(b))]);
+        for (uint64_t b = e.pieces[p] & ~cur[p]; b; b &= b - 1)
+            subRow(e.acc, W1[feature(view, key, p, __builtin_ctzll(b))]);
+        e.pieces[p] = cur[p];
+    }
+    std::memcpy(acc.v[view], e.acc, sizeof(int16_t) * hidden);
+}
+
+static const int16_t ZERO_ROW[MAX_HIDDEN] = {};
+
+void apply(Accumulator& dst, const Accumulator& src, int view, int kingSq,
+           const int adds[2], const int subs[2]) {
+    int key = viewKey(view, kingSq);
+    const int16_t* row[4];
+    for (int j = 0; j < 4; j++) {
+        int code = j < 2 ? adds[j] : subs[j - 2];
+        row[j] = code < 0 ? ZERO_ROW : W1[feature(view, key, code >> 6, code & 63)];
+    }
+    const int16_t* in = src.v[view];
+    int16_t* out = dst.v[view];
+    const int16_t *a0 = row[0], *a1 = row[1], *s0 = row[2], *s1 = row[3];
+    int i = 0;
+#ifdef __AVX2__
+    for (; i + 16 <= hidden; i += 16) {
+        __m256i v = _mm256_loadu_si256((const __m256i*)(in + i));
+        v = _mm256_add_epi16(v, _mm256_loadu_si256((const __m256i*)(a0 + i)));
+        v = _mm256_add_epi16(v, _mm256_loadu_si256((const __m256i*)(a1 + i)));
+        v = _mm256_sub_epi16(v, _mm256_loadu_si256((const __m256i*)(s0 + i)));
+        v = _mm256_sub_epi16(v, _mm256_loadu_si256((const __m256i*)(s1 + i)));
+        _mm256_storeu_si256((__m256i*)(out + i), v);
+    }
+#endif
+    for (; i < hidden; i++)
+        out[i] = int16_t(in[i] + a0[i] + a1[i] - s0[i] - s1[i]);
+}
+
+int evaluate(const Accumulator& acc, int stm, int pieceCount) {
+    int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
+    const int16_t* us = acc.v[stm];
+    const int16_t* them = acc.v[stm ^ 1];
+    const int16_t* w = W2[k];
+    int64_t sum = 0;
+    int i = 0;
+#ifdef __AVX2__
+    const __m256i zero = _mm256_setzero_si256(), qa = _mm256_set1_epi16(QA);
+    __m256i acc32 = _mm256_setzero_si256();
+    int32_t lanes[8];
+    for (; i + 16 <= hidden; i += 16) {
+        __m256i a = _mm256_min_epi16(_mm256_max_epi16(_mm256_loadu_si256((const __m256i*)(us + i)), zero), qa);
+        __m256i b = _mm256_min_epi16(_mm256_max_epi16(_mm256_loadu_si256((const __m256i*)(them + i)), zero), qa);
+        __m256i wa = _mm256_loadu_si256((const __m256i*)(w + i));
+        __m256i wb = _mm256_loadu_si256((const __m256i*)(w + hidden + i));
+        acc32 = _mm256_add_epi32(acc32, _mm256_madd_epi16(_mm256_mullo_epi16(a, wa), a));
+        acc32 = _mm256_add_epi32(acc32, _mm256_madd_epi16(_mm256_mullo_epi16(b, wb), b));
+    }
+    _mm256_storeu_si256((__m256i*)lanes, acc32);
+    for (int k2 = 0; k2 < 8; k2++) sum += lanes[k2];
+#endif
+    for (; i < hidden; i++) {
+        int32_t a = std::clamp<int32_t>(us[i], 0, QA);
+        int32_t b = std::clamp<int32_t>(them[i], 0, QA);
+        sum += a * w[i] * a + b * w[hidden + i] * b;
+    }
+    return int((sum / QA + B2[k]) * outScale / (QA * QB));
+}
+
+}

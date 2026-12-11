@@ -17,6 +17,7 @@ enum {
     T_CORR_DIV,                  // correction history divisor
     T_DRAW_AV,                   // draw aversion: centipawns per unit of predicted draw chance (needs a BST4 net)
     T_UNC_K,                     // pruning margins widened by this percent of predicted uncertainty
+    T_SMALL_MARGIN,              // dual-net gate margin around [alpha, beta] to skip big net eval
     T_COUNT
 };
 

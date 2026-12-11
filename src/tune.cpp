@@ -18,6 +18,7 @@ Tunable TUNE[T_COUNT] = {
     {"CorrDiv",   256, 256,  100,   800, 30},
     {"DrawAversion", 0, 0,    0,   100,  6},
     {"UncertK",    0,   0,    0,   300, 20},
+    {"SmallGateMargin", 180, 180, 50, 500, 20},
 };
 
 bool setTunable(const char* name, int value) {
