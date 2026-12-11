@@ -232,11 +232,11 @@ static int outputOf(const Accumulator& acc, const int32_t (*tacc)[MAX_HIDDEN], i
     // emptied into the 64-bit total every 512 neurons. The result is identical to the plain loop.
     const __m256i zero = _mm256_setzero_si256(), qa = _mm256_set1_epi16(QA);
     __m256i acc32 = _mm256_setzero_si256();
-    alignas(32) int32_t lanes[8];
+    int32_t lanes[8];
     if (!tacc) {
         for (; i + 16 <= hidden; i += 16) {
             if (i && (i & 511) == 0) {
-                _mm256_store_si256((__m256i*)lanes, acc32);
+                _mm256_storeu_si256((__m256i*)lanes, acc32);
                 for (int k2 = 0; k2 < 8; k2++) sum += lanes[k2];
                 acc32 = _mm256_setzero_si256();
             }
@@ -260,7 +260,7 @@ static int outputOf(const Accumulator& acc, const int32_t (*tacc)[MAX_HIDDEN], i
         };
         for (; i + 16 <= hidden; i += 16) {
             if (i && (i & 511) == 0) {
-                _mm256_store_si256((__m256i*)lanes, acc32);
+                _mm256_storeu_si256((__m256i*)lanes, acc32);
                 for (int k2 = 0; k2 < 8; k2++) sum += lanes[k2];
                 acc32 = _mm256_setzero_si256();
             }
@@ -272,7 +272,7 @@ static int outputOf(const Accumulator& acc, const int32_t (*tacc)[MAX_HIDDEN], i
             acc32 = _mm256_add_epi32(acc32, _mm256_madd_epi16(_mm256_mullo_epi16(b, wb), b));
         }
     }
-    _mm256_store_si256((__m256i*)lanes, acc32);
+    _mm256_storeu_si256((__m256i*)lanes, acc32);
     for (int k2 = 0; k2 < 8; k2++) sum += lanes[k2];
 #endif
     for (; i < hidden; i++) {
