@@ -26,22 +26,22 @@ clone_res() {
     git clone -q --depth 1 --branch results "$(git remote get-url origin)" /tmp/res || { echo "cannot read results branch"; exit 1; }
 }
 
-CAND_MAKE=""
+CAND_MAKE="NET=nets/bastion-n6.nnue SMALL_NET="
 if [ -n "${RUN:-}" ] && [ -n "${NET:-}" ]; then
     clone_res
     [ -f "/tmp/res/$RUN/nets/$NET.nnue" ] || { echo "network not found: $RUN/nets/$NET.nnue"; exit 1; }
-    CAND_MAKE="NET=/tmp/res/$RUN/nets/$NET.nnue"
+    CAND_MAKE="NET=/tmp/res/$RUN/nets/$NET.nnue SMALL_NET="
     echo "candidate network: $RUN/nets/$NET.nnue"
 fi
 
 BASE_MAKE="$CAND_MAKE"
 if [ "${BASE_NET:-}" = "default" ]; then
-    BASE_MAKE=""
+    BASE_MAKE="NET=nets/bastion-n6.nnue SMALL_NET="
     echo "base network: repo default"
 elif [ -n "${BASE_RUN:-}" ] && [ -n "${BASE_NET:-}" ]; then
     clone_res
     [ -f "/tmp/res/$BASE_RUN/nets/$BASE_NET.nnue" ] || { echo "base network not found: $BASE_RUN/nets/$BASE_NET.nnue"; exit 1; }
-    BASE_MAKE="NET=/tmp/res/$BASE_RUN/nets/$BASE_NET.nnue"
+    BASE_MAKE="NET=/tmp/res/$BASE_RUN/nets/$BASE_NET.nnue SMALL_NET="
     echo "base network: $BASE_RUN/nets/$BASE_NET.nnue"
 fi
 
