@@ -11,3 +11,32 @@ selftest decode: ok
 selftest engine vs integer reference: ok
 selftest float model vs engine: median difference 5.36 centipawns ok
 selftest feature range: ok
+=== leela: Leela data only
+device cuda, torch 2.11.0+cu130, 12 data files
+1,837,062,295 training positions
+/tmp/bastion/tools/train_gpu.py:530: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+   343.8M seen    6.2%  train 0.01794  val 0.01811  lr 0.000991  573k/s  10 min
+   689.0M seen   12.5%  train 0.01629  val 0.01763  lr 0.000963  574k/s  20 min
+  1034.6M seen   18.8%  train 0.01599  val 0.01737  lr 0.000918  575k/s  30 min
+  1379.6M seen   25.0%  train 0.01590  val 0.01712  lr 0.000858  575k/s  40 min
+  1724.6M seen   31.3%  train 0.01577  val 0.01704  lr 0.000784  575k/s  50 min
+  2068.9M seen   37.5%  train 0.01568  val 0.01687  lr 0.000700  575k/s  60 min
+  2414.8M seen   43.8%  train 0.01567  val 0.01670  lr 0.000609  575k/s  70 min
+  2760.4M seen   50.1%  train 0.01562  val 0.01658  lr 0.000514  575k/s  80 min
+  3105.9M seen   56.4%  train 0.01565  val 0.01646  lr 0.000419  575k/s  90 min
+  3451.1M seen   62.6%  train 0.01567  val 0.01626  lr 0.000328  575k/s  100 min
+  3796.0M seen   68.9%  train 0.01566  val 0.01621  lr 0.000244  575k/s  110 min
+  4142.1M seen   75.2%  train 0.01563  val 0.01606  lr 0.000170  575k/s  120 min
+  4488.1M seen   81.4%  train 0.01569  val 0.01596  lr 0.000110  575k/s  130 min
+  4833.7M seen   87.7%  train 0.01575  val 0.01589  lr 0.000066  575k/s  140 min
+  5179.5M seen   94.0%  train 0.01578  val 0.01582  lr 0.000039  575k/s  150 min
+finished: 5511.2M positions seen, val 0.01580, 160 min
+saved /tmp/bastion/results/train-20261211-213655/nets/leela-small-s400.nnue
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261211-213655/nets/leela-small-s400.nnue scale 400
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261211-213655/nets/leela-small-s250.nnue scale 250
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261211-213655/nets/leela-small-s160.nnue scale 160
