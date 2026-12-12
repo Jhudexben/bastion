@@ -1,0 +1,21 @@
+candidate network: train_threats-20261211-014611/nets/leela-tr-s160.nnue
+base network: repo default
+using small network: train-20261211-213655/nets/leela-small-s160.nnue
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp /tmp/res/train_threats-20261211-014611/nets/leela-tr-s160.nnue bastion.nnue
+=== Base (main) bench ===
+bench nodes 207395 time 315 nps 658396
+=== Candidate (feat/dual-net-gate) bench ===
+bench nodes 167429 time 628 nps 266606
+A vs B: +2 =22 -24  score 27.1% over 48 games
+Elo difference: -172  (95% interval -253 to -106)
+SPRT [0.0, 15.0]: LLR -3.00 (accept above +2.94, reject below -2.94)
+SPRT verdict: REJECTED
+# Branch SPRT 20261212-005825 (feat/dual-net-gate vs main at 10+0.1)
+
+- Result: +2 =22 -24  score 27.1% over 48 games
+- Elo difference: -172  (95% interval -253 to -106)
+- Verdict: REJECTED
+job exit status: 0
