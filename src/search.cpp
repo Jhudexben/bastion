@@ -687,7 +687,7 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
     RootSide = root.stm;
     if (!helper) ttAge++;
     startMs = nowMs();
-    stop = false;
+    if (!helper) stop = false;
     nodes = 0;
     std::memset(killers, 0, sizeof(killers));
 
@@ -713,6 +713,8 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
     // depths so that they spread over different parts of the tree. Only this thread reports.
     std::vector<std::thread> pool;
     if (!helper && threads > 1) {
+        if (NN::loaded) root.ensureAcc();
+        if (SmallNN::loaded) root.ensureSmallAcc();
         while (int(helpers.size()) < threads - 1) helpers.push_back(std::make_unique<Searcher>(HelperTag{}, int(helpers.size()) + 1));
         Limits hl;
         hl.depth = limits.depth;
