@@ -1,0 +1,5 @@
+device cpu, torch 2.11.0+cpu, 1 data files
+selftest decode: ok
+selftest engine vs integer reference: ok
+selftest float model vs engine: median difference 4.46 centipawns ok
+selftest feature range: ok
