@@ -1,0 +1,18 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+=== Base (main) bench ===
+bench nodes 207395 time 321 nps 646090
+=== Candidate (feat/corr-nonpawn) bench ===
+bench nodes 192602 time 328 nps 587201
+A vs B: +218 =1037 -229  score 49.6% over 1484 games
+Elo difference: -3  (95% interval -12 to +7)
+SPRT [0.0, 10.0]: LLR -3.09 (accept above +2.94, reject below -2.94)
+SPRT verdict: REJECTED
+# Branch SPRT 20261211-211854 (feat/corr-nonpawn vs main at 10+0.1)
+
+- Result: +218 =1037 -229  score 49.6% over 1484 games
+- Elo difference: -3  (95% interval -12 to +7)
+- Verdict: REJECTED
+job exit status: 0
