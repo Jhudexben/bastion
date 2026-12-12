@@ -1,0 +1,13 @@
+candidate network: train_threats-20261211-014611/nets/leela-tr-s160.nnue
+waiting for train-20261211-213655/nets/leela-small-s160.nnue on results branch...
+waited 1080s for small network
+using small network: train-20261211-213655/nets/leela-small-s160.nnue
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp /tmp/res/train_threats-20261211-014611/nets/leela-tr-s160.nnue bastion.nnue
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp /tmp/res/train_threats-20261211-014611/nets/leela-tr-s160.nnue bastion.nnue
+cp leela-small-s160 bastion.small.nnue
+cp: cannot stat 'leela-small-s160': No such file or directory
+make: *** [Makefile:28: all] Error 1
+BUILD FAILED (cand: feat/dual-net-gate)
+job exit status: 1
