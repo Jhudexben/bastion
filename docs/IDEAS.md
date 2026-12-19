@@ -172,3 +172,19 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   takes a start-position file); relabelled at 30k nodes; deep-crit with orig-crit control.
 - 2026-11-29: threat inputs started (docs/THREATS.md): feature extractor done, 24 active features per
   middlegame position, 0.57 us per position. Trainer and engine support next.
+- 2026-12-19: results branch review. feat/dual-net-gate SPRT ACCEPTED at 10+0.1 (+23, +8..+38,
+  784 games) but REJECTED at 30+0.3 (-144 on only 56 games; the run was cut short, so that number
+  is noise-level evidence, not a verdict). Three re-runs are RUNNING in Kaggle as of 2026-12-12:
+  sprt-dual-net-10s, sprt-dual-net-vs-n6-10s, sprt-dual-net-vs-n6-30s. Do not merge or touch the
+  bot until those finish.
+- 2026-12-19: threat-train (ACDE, full length) finished: 3,774.7M seen, val 0.01446, best loss to
+  date. Timed test vs n6: -149 Elo (the 22x slow recomputation path eats everything). Equal-node
+  tests with FixedNodes: s160 +80 (+47..+114), s250 +17, s400 +35. The network is stronger per node;
+  the incremental accumulator update is the gate. branch_check THR2 numbers: tACDE bench nps
+  206k vs plain 536k (2.6x cost); if incremental brings it near parity, +80 equal-node becomes a
+  real timed gain.
+- 2026-12-19: feat/corr-nonpawn SPRT REJECTED (-3, -12..+7, 1484 games). Policy distill inconclusive
+  (+3, -7..+12, 1456 games). rating_mt at 2 threads: SF8 65.4% (unchanged from 1 thread), SF11
+  48.2% (up from ~36% at 1 thread) - Bastion scales better than SF11 at 2 threads. Bot threads-3
+  restart queue file was CANCEL_ACKNOWLEDGED, never ran; the bot is still on the old setting and
+  likely offline (last lichess run 2026-12-11-160543).
