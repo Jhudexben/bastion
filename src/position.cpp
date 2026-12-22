@@ -168,6 +168,7 @@ void Position::ensureAcc() const {
                 ThreatNet::applyDelta(tacc, accParent->tacc, d);
                 nThreats = nextN;
                 thrDeltaKey = threatDeltaFingerprint(d);
+                thrDeltaCnt = uint8_t(std::min(255, d.nAdd + d.nSub));
                 thrDeltaOk = true;
             }
         }

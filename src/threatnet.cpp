@@ -244,8 +244,32 @@ static void applyViewDeltaT(int32_t* dst, const int32_t* src, const T* tbl,
     }
     int i = 0;
 #ifdef __AVX2__
+    const T *p1[MAX_UNIQUE], *pm[MAX_UNIQUE], *px[MAX_UNIQUE];
+    int16_t cx[MAX_UNIQUE];
+    int n1 = 0, nm = 0, nx = 0;
+    for (int k = 0; k < un; k++) {
+        const T* row = tbl + size_t(uidx[k]) * h;
+        const int c = ucnt[k];
+        if (c == 1) p1[n1++] = row;
+        else if (c == -1) pm[nm++] = row;
+        else { px[nx] = row; cx[nx] = int16_t(c); nx++; }
+    }
     constexpr int BLOCK = 64;
     for (; i + BLOCK <= h; i += BLOCK) {
+        if (i + BLOCK < h) {
+            for (int k = 0; k < n1; k++) {
+                _mm_prefetch((const char*)(p1[k] + i + BLOCK), _MM_HINT_T0);
+                if constexpr (sizeof(T) == 2) _mm_prefetch((const char*)(p1[k] + i + BLOCK + 32), _MM_HINT_T0);
+            }
+            for (int k = 0; k < nm; k++) {
+                _mm_prefetch((const char*)(pm[k] + i + BLOCK), _MM_HINT_T0);
+                if constexpr (sizeof(T) == 2) _mm_prefetch((const char*)(pm[k] + i + BLOCK + 32), _MM_HINT_T0);
+            }
+            for (int k = 0; k < nx; k++) {
+                _mm_prefetch((const char*)(px[k] + i + BLOCK), _MM_HINT_T0);
+                if constexpr (sizeof(T) == 2) _mm_prefetch((const char*)(px[k] + i + BLOCK + 32), _MM_HINT_T0);
+            }
+        }
         __m256i r0 = _mm256_loadu_si256((const __m256i*)(src + i +  0));
         __m256i r1 = _mm256_loadu_si256((const __m256i*)(src + i +  8));
         __m256i r2 = _mm256_loadu_si256((const __m256i*)(src + i + 16));
@@ -254,9 +278,31 @@ static void applyViewDeltaT(int32_t* dst, const int32_t* src, const T* tbl,
         __m256i r5 = _mm256_loadu_si256((const __m256i*)(src + i + 40));
         __m256i r6 = _mm256_loadu_si256((const __m256i*)(src + i + 48));
         __m256i r7 = _mm256_loadu_si256((const __m256i*)(src + i + 56));
-        for (int k = 0; k < un; k++) {
-            const T* w = tbl + size_t(uidx[k]) * h + i;
-            const int c = ucnt[k];
+        for (int k = 0; k < n1; k++) {
+            const T* w = p1[k] + i;
+            r0 = _mm256_add_epi32(r0, load8x32(w +  0));
+            r1 = _mm256_add_epi32(r1, load8x32(w +  8));
+            r2 = _mm256_add_epi32(r2, load8x32(w + 16));
+            r3 = _mm256_add_epi32(r3, load8x32(w + 24));
+            r4 = _mm256_add_epi32(r4, load8x32(w + 32));
+            r5 = _mm256_add_epi32(r5, load8x32(w + 40));
+            r6 = _mm256_add_epi32(r6, load8x32(w + 48));
+            r7 = _mm256_add_epi32(r7, load8x32(w + 56));
+        }
+        for (int k = 0; k < nm; k++) {
+            const T* w = pm[k] + i;
+            r0 = _mm256_sub_epi32(r0, load8x32(w +  0));
+            r1 = _mm256_sub_epi32(r1, load8x32(w +  8));
+            r2 = _mm256_sub_epi32(r2, load8x32(w + 16));
+            r3 = _mm256_sub_epi32(r3, load8x32(w + 24));
+            r4 = _mm256_sub_epi32(r4, load8x32(w + 32));
+            r5 = _mm256_sub_epi32(r5, load8x32(w + 40));
+            r6 = _mm256_sub_epi32(r6, load8x32(w + 48));
+            r7 = _mm256_sub_epi32(r7, load8x32(w + 56));
+        }
+        for (int k = 0; k < nx; k++) {
+            const T* w = px[k] + i;
+            const int c = cx[k];
             r0 = _mm256_add_epi32(r0, loadScaled8x32(w +  0, c));
             r1 = _mm256_add_epi32(r1, loadScaled8x32(w +  8, c));
             r2 = _mm256_add_epi32(r2, loadScaled8x32(w + 16, c));

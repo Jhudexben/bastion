@@ -7,7 +7,9 @@ extern const int PieceValue[7];
 void initEval();
 
 // Static evaluation in centipawns from the side to move's point of view.
-int evaluate(const Position& pos, int alpha = -INF, int beta = INF, bool* usedFast = nullptr);
+int evaluate(const Position& pos, int alpha = -INF, int beta = INF, bool* usedFast = nullptr, int gateDepth = 0);
+void bumpEvalCache();
+extern thread_local int GateScalePct;
 
 // Sealed Regions test. Returns true only when the position is a PROVEN draw:
 // every pawn is permanently blocked by another pawn, and neither side's pieces

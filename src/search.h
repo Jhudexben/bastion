@@ -52,7 +52,7 @@ public:
     std::vector<Move> rootSkip;         // root moves to leave out (used to find alternatives)
 
 private:
-    int search(const Position& pos, int alpha, int beta, int depth, int ply, bool nullOk);
+    int search(const Position& pos, int alpha, int beta, int depth, int ply, bool nullOk, bool cutNode = false);
     int qsearch(const Position& pos, int alpha, int beta, int ply);
     bool isRepetition(const Position& pos, int ply) const;
     void scoreMoves(const Position& pos, MoveList& ml, Move ttMove, int ply, bool useCont = true) const;
@@ -79,6 +79,7 @@ private:
     U64 keyStack[MAX_PLY + 1024];
     int rootKeyIdx = 0;
     Move rootBest = MOVE_NONE;
+    U64 rootBestNodes = 0;
 #ifdef EXP
     // Search bundle added in 0.5 (on by default through -DEXP in the Makefile; passed SPRT).
     int16_t contHist[12][64][12][64];   // how well a quiet move did after a given earlier move

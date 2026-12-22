@@ -491,11 +491,12 @@ int main(int argc, char** argv) {
                 applyContempt();
             }
             else if (!value.empty() && (std::isdigit((unsigned char)value[0]) || value[0] == '-')
-                     && (stopSearch(), setTunable(name.c_str(), std::stoi(value)))) searcher.initLmr();
+                     && (stopSearch(), setTunable(name.c_str(), std::stoi(value)))) { searcher.initLmr(); bumpEvalCache(); }
             else if (name == "EvalFile") {
                 stopSearch();
                 std::string fen = pos.fen();
                 bool ok = ThreatNet::load(value);
+                bumpEvalCache();
                 pos.setFen(fen);
                 std::cout << "info string " << (ok ? "network loaded" : "could not load network") << std::endl;
             }
@@ -503,6 +504,7 @@ int main(int argc, char** argv) {
                 stopSearch();
                 std::string fen = pos.fen();
                 bool ok = SmallNN::load(value);
+                bumpEvalCache();
                 pos.setFen(fen);
                 std::cout << "info string " << (ok ? "small network loaded" : "could not load small network") << std::endl;
             }

@@ -44,6 +44,7 @@ void Searcher::setHash(int mb) {
 void Searcher::clear() {
     std::fill(tt.begin(), tt.end(), TTEntry{});
     clearHistories();
+    bumpEvalCache();
     for (auto& h : helpers) h->clearHistories();
 }
 
@@ -161,8 +162,8 @@ void Searcher::scoreMoves(const Position& pos, MoveList& ml, Move ttMove, int pl
 #ifdef EXP
             s += capHist[pos.board[moveFrom(m)]][moveTo(m)][capVictim(pos, m)] / 8;
 #endif
-            // Winning and equal captures first, losing captures after all quiet moves
-            s += see(pos, m, 0) ? 1000000 : -1000000;
+            // Order captures/promos ahead of quiets upfront; losing captures defer lazily via SEE.
+            s += 1000000;
         }
         else if (m == killers[ply][0]) s = 900000;
         else if (m == killers[ply][1]) s = 800000;
@@ -254,7 +255,7 @@ int Searcher::qsearch(const Position& pos, int alpha, int beta, int ply) {
     return best;
 }
 
-int Searcher::search(const Position& pos, int alpha, int beta, int depth, int ply, bool nullOk) {
+int Searcher::search(const Position& pos, int alpha, int beta, int depth, int ply, bool nullOk, bool cutNode) {
     bool pvNode = beta - alpha > 1;
     bool root = ply == 0;
 
@@ -301,7 +302,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
 
     bool usedFast = false;
     int staticEval = inCheck ? -INF
-                   : ((!pvNode && depth <= 3) ? evaluate(pos, alpha, beta, &usedFast)
+                   : ((!pvNode && depth <= 3) ? evaluate(pos, alpha, beta, &usedFast, 0)
                                               : evaluate(pos));
     // Margin added to pruning when the network says its own score is unsure (UncertK, default off).
     const int unc = inCheck ? 0 : LastUncert * TV(T_UNC_K) / 100;
@@ -347,8 +348,12 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         if (v <= alpha) return v;
     }
 #endif
-    // Is our position getting better compared with two plies ago?
-    bool improving = !inCheck && ply >= 2 && staticEval > evalStack[ply - 2];
+    // Is our position getting better compared with two plies ago (skipping in-check -INF plies)?
+    bool improving = false;
+    if (!inCheck) {
+        if (ply >= 2 && evalStack[ply - 2] != -INF) improving = staticEval > evalStack[ply - 2];
+        else if (ply >= 4 && evalStack[ply - 4] != -INF) improving = staticEval > evalStack[ply - 4];
+    }
 
     // Internal iterative reduction: no hash move means this node is likely unimportant
     if (depth >= 4 && ttMove == MOVE_NONE && !inCheck) depth--;
@@ -357,22 +362,29 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         // Reverse futility pruning
         if (depth <= 7 && staticEval - TV(T_RFP) * (depth - improving) - unc >= beta) return staticEval;
         // Null move pruning
-        if (nullOk && depth >= 3 && staticEval >= beta && pos.hasNonPawn(pos.stm)) {
+        if (nullOk && depth >= 3 && staticEval >= beta && pos.hasNonPawn(pos.stm)
+            && !(ttFlag == 3 && ttScore < beta)) {
             Position c(pos, Position::LazyTag{});
             c.makeNull();
             keyStack[rootKeyIdx + ply + 1] = c.key;
 #ifdef EXP
             stPiece[ply + 2] = -1;
 #endif
-            int R = 3 + depth / 4;
-            int score = -search(c, -beta, -beta + 1, depth - 1 - R, ply + 1, false);
+            int R = 3 + depth / 4 + std::min((staticEval - beta) / 200, 3);
+            int score = -search(c, -beta, -beta + 1, depth - 1 - R, ply + 1, false, !cutNode);
             if (stop) return 0;
+            if (score >= beta && score < MATE_BOUND && depth >= 12
+                && popcount(pos.colors[pos.stm] & ~(pos.pieces[PAWN] | pos.pieces[KING])) <= 2) {
+                int v = search(pos, beta - 1, beta, std::max(1, depth - 1 - R), ply, false, false);
+                if (stop) return 0;
+                score = v;
+            }
 #ifdef IDEA_S5
             // S5: with at most one piece besides king and pawns, "passing" may be the only
             // good move (zugzwang), so a null-move cutoff is confirmed by a real search.
             if (score >= beta && depth >= 6
                 && popcount(pos.colors[pos.stm] & ~(pos.pieces[PAWN] | pos.pieces[KING])) <= 1) {
-                int v = search(pos, beta - 1, beta, depth - 1 - R, ply, false);
+                int v = search(pos, beta - 1, beta, depth - 1 - R, ply, false, false);
                 if (stop) return 0;
                 if (v < beta) score = v;
             }
@@ -399,7 +411,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
                 stPiece[ply + 2] = pos.board[moveFrom(m)];
                 stTo[ply + 2] = moveTo(m);
                 int sc = -qsearch(c, -probBeta, -probBeta + 1, ply + 1);
-                if (sc >= probBeta) sc = -search(c, -probBeta, -probBeta + 1, depth - 4, ply + 1, true);
+                if (sc >= probBeta) sc = -search(c, -probBeta, -probBeta + 1, depth - 4, ply + 1, true, !cutNode);
                 if (stop) return 0;
                 if (sc >= probBeta) return sc;
             }
@@ -422,6 +434,12 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
 
     for (int i = 0; i < ml.n; i++) {
         Move m = pickMove(ml, i);
+        while (ml.scores[i] >= 1000000 && m != ttMove && isCapture(m) && !isPromo(m)) {
+            int victim = moveFlag(m) == EP_CAPTURE ? PAWN : pieceType(pos.board[moveTo(m)]);
+            if (PieceValue[victim] >= PieceValue[pieceType(pos.board[moveFrom(m)])] || see(pos, m, 0)) break;
+            ml.scores[i] -= 2000000;
+            m = pickMove(ml, i);
+        }
         bool quiet = !isCapture(m) && !isPromo(m);
 
         if (!root && !inCheck && best > -MATE_BOUND && legal > 0) {
@@ -448,15 +466,15 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         int ext = 0;
 #ifdef EXP
         // Singular extension: if the hash move is the only move that holds the score
-        // (every alternative fails well below it), search it one ply deeper.
+        // (every alternative fails well below it), search it one or two plies deeper.
         if (!root && depth >= 8 && m == ttMove && skip == MOVE_NONE && ttDepth >= depth - 3
             && (ttFlag == 1 || ttFlag == 2) && std::abs(ttScore) < MATE_BOUND && ply < 2 * rootDepth) {
             int sBeta = ttScore - TV(T_SE_MUL) * depth / 16;
             excluded[ply] = m;
-            int s = search(pos, sBeta - 1, sBeta, (depth - 1) / 2, ply, false);
+            int s = search(pos, sBeta - 1, sBeta, (depth - 1) / 2, ply, false, cutNode);
             excluded[ply] = MOVE_NONE;
             if (stop) return 0;
-            if (s < sBeta) ext = 1;
+            if (s < sBeta) ext = (!pvNode && s < sBeta - 50 - depth) ? 2 : 1;
             else if (sBeta >= beta) return sBeta;      // several moves beat beta: cut off now
             else if (ttScore >= beta) ext = -1;        // the hash move is not special: search it less
         }
@@ -471,37 +489,53 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         stPiece[ply + 2] = movedPiece;
         stTo[ply + 2] = moveTo(m);
 #endif
+        const U64 moveStartNodes = root ? nodes : 0;
 
         int score;
         if (legal == 1) {
-            score = -search(c, -beta, -alpha, depth - 1 + ext, ply + 1, true);
+            score = -search(c, -beta, -alpha, depth - 1 + ext, ply + 1, true, pvNode ? false : !cutNode);
         } else {
             int r = 0;
-            if (depth >= 3 && legal > 3 && quiet && !inCheck) {
-                r = lmr[std::min(depth, 63)][std::min(legal, 63)];
-                if (pvNode) r--;
-                if (m == killers[ply][0] || m == killers[ply][1]) r--;
-                if (c.inCheck()) r--;
-                if (!improving) r++;
+            if (depth >= 3 && legal > 3 && !inCheck) {
+                if (quiet) {
+                    r = lmr[std::min(depth, 63)][std::min(legal, 63)];
+                    if (pvNode) r--;
+                    if (cutNode) r++;
+                    if (m == killers[ply][0] || m == killers[ply][1]) r--;
+                    if (c.inCheck()) r--;
+                    if (!improving) r++;
+                    if (pos.thrDeltaOk && pos.thrDeltaCnt >= 28) r--;
 #ifdef IDEA_D7
-                // D7: nothing has been captured or pushed for a while and the evaluation has
-                // not moved over the last four plies: the line is shuffling, so look less deep.
-                if (pos.halfmove >= 10 && ply >= 4 && std::abs(staticEval - evalStack[ply - 2]) <= 8
-                    && std::abs(staticEval - evalStack[ply - 4]) <= 8) r++;
+                    // D7: nothing has been captured or pushed for a while and the evaluation has
+                    // not moved over the last four plies: the line is shuffling, so look less deep.
+                    if (pos.halfmove >= 10 && ply >= 4 && std::abs(staticEval - evalStack[ply - 2]) <= 8
+                        && std::abs(staticEval - evalStack[ply - 4]) <= 8) r++;
 #endif
 #ifdef EXP
-                r -= (history[pos.stm][moveFrom(m)][moveTo(m)] + contScore(ply, movedPiece, moveTo(m))) / TV(T_HIST_DIV);
-                if (ttMove != MOVE_NONE && isCapture(ttMove)) r++;   // a capture is expected to be best here
+                    r -= (history[pos.stm][moveFrom(m)][moveTo(m)] + contScore(ply, movedPiece, moveTo(m))) / TV(T_HIST_DIV);
+                    if (ttMove != MOVE_NONE && isCapture(ttMove)) r++;   // a capture is expected to be best here
 #else
-                r -= history[pos.stm][moveFrom(m)][moveTo(m)] / 6000;
+                    r -= history[pos.stm][moveFrom(m)][moveTo(m)] / 6000;
 #endif
-                r = std::clamp(r, 0, depth - 2);
+                    r = std::clamp(r, 0, depth - 2);
+                } else if (!pvNode && !c.inCheck()) {
+                    r = lmr[std::min(depth, 63)][std::min(legal, 63)] / 2;
+                    if (!improving) r++;
+                    if (cutNode) r++;
+#ifdef EXP
+                    r -= capHist[movedPiece][moveTo(m)][capVictim(pos, m)] / 4000;
+#endif
+                    r = std::clamp(r, 0, depth - 2);
+                }
             }
-            score = -search(c, -alpha - 1, -alpha, depth - 1 + ext - r, ply + 1, true);
-            if (score > alpha && r > 0)
-                score = -search(c, -alpha - 1, -alpha, depth - 1 + ext, ply + 1, true);
+            score = -search(c, -alpha - 1, -alpha, depth - 1 + ext - r, ply + 1, true, true);
+            if (score > alpha && r > 0) {
+                const int newD = depth - 1 + ext + ((!pvNode && score > best + 45 + 2 * depth) ? 1 : 0)
+                               - ((depth >= 5 && score < best + depth) ? 1 : 0);
+                score = -search(c, -alpha - 1, -alpha, std::max(1, newD), ply + 1, true, !cutNode);
+            }
             if (score > alpha && score < beta)
-                score = -search(c, -beta, -alpha, depth - 1 + ext, ply + 1, true);
+                score = -search(c, -beta, -alpha, depth - 1 + ext, ply + 1, true, false);
         }
         if (stop) return 0;
 
@@ -510,7 +544,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
             bestMove = m;
             if (score > alpha) {
                 alpha = score;
-                if (root) rootBest = m;
+                if (root) { rootBest = m; rootBestNodes = nodes - moveStartNodes; }
                 if (alpha >= beta) {
                     if (quiet) {
                         if (killers[ply][0] != m) { killers[ply][1] = killers[ply][0]; killers[ply][0] = m; }
@@ -696,6 +730,7 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
     std::vector<std::thread> pool;
     if (!helper && threads > 1) {
         if (NN::loaded) root.ensureAcc();
+        if (SmallNN::loaded) root.ensureSmallAcc();
         while (int(helpers.size()) < threads - 1) helpers.push_back(std::make_unique<Searcher>(HelperTag{}, int(helpers.size()) + 1));
         Limits hl;
         hl.depth = limits.depth;
@@ -704,9 +739,14 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
             h->contempt = contempt; h->gameKeys = gameKeys; h->rootSkip = rootSkip;
             h->stop = false;
             Searcher* hp = h.get();
-            pool.emplace_back([hp, &root, hl]() { hp->think(root, hl, true); });
+            pool.emplace_back([hp, &root, hl]() {
+                GateScalePct = (hp->helperId & 1) ? 70 : 100;
+                hp->think(root, hl, true);
+                GateScalePct = 100;
+            });
         }
     }
+    if (!helper) GateScalePct = 100;
     auto stopHelpers = [&]() {
         for (auto& h : helpers) h->stop = true;
         for (auto& t : pool) t.join();
@@ -728,6 +768,7 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
             if (((d + skipPhase[i]) / skipSize[i]) & 1) continue;
         }
         rootBest = MOVE_NONE;
+        rootBestNodes = 0;
 #ifdef EXP
         rootDepth = d;
         stPiece[0] = stPiece[1] = -1;
@@ -735,7 +776,7 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
         int alpha = -INF, beta = INF, delta = TV(T_ASP), score = 0;
         if (d >= 5) { alpha = std::max(-INF, prev - delta); beta = std::min(INF, prev + delta); }
         while (true) {
-            score = search(root, alpha, beta, d, 0, false);
+            score = search(root, alpha, beta, d, 0, false, false);
             if (stop) break;
             if (score <= alpha) { beta = (alpha + beta) / 2; alpha = std::max(-INF, score - delta); }
             else if (score >= beta) { beta = std::min(INF, score + delta); }
@@ -744,6 +785,7 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
         }
         if (rootBest != MOVE_NONE) best = rootBest;
         if (stop) break;
+        const int evalDrop = (d >= 4) ? (prev - score) : 0;
         prev = score;
         lastScore = score;
         lastDepth = d;
@@ -760,11 +802,17 @@ Move Searcher::think(const Position& root, const Limits& lim, bool quiet) {
         }
         long long soft = limits.softMs;
         if (limits.dynamic && soft >= 0) {
-            // Settled best move: stop early. Best move just changed: think longer.
-            stable = (best == lastBest) ? stable + 1 : 0;
+            // Settled best move: stop early. Best move changed or score dropped: think longer.
+            stable = (best == lastBest && evalDrop < 20) ? stable + 1 : 0;
             lastBest = best;
             static const int pct[6] = {130, 110, 90, 75, 60, 50};
-            soft = soft * pct[std::min(stable, 5)] / 100;
+            int mult = pct[std::min(stable, 5)];
+            if (evalDrop >= 25) mult = std::max(mult, std::min(190, 120 + evalDrop));
+            if (nodes > 100 && rootBestNodes > 0) {
+                if (rootBestNodes * 100 < nodes * 35) mult = mult * 115 / 100;
+                else if (rootBestNodes * 100 > nodes * 75 && stable >= 3 && evalDrop < 10) mult = mult * 85 / 100;
+            }
+            soft = soft * mult / 100;
         }
         if (!pondering && soft >= 0 && ms >= soft) break;
     }

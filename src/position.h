@@ -35,6 +35,7 @@ struct Position : Board {
     mutable ThreatNet::ThreatAcc tacc;
     mutable int nThreats = 0;
     mutable uint16_t thrDeltaKey = 0;   // fingerprint of the threat rows added/removed by the last move
+    mutable uint8_t thrDeltaCnt = 0;    // clamped add+sub threat count from the last move
     mutable bool thrDeltaOk = false;
     mutable bool accOk = true;
     mutable bool smallOk = true;
@@ -54,7 +55,7 @@ struct Position : Board {
             o.ensureSmallAcc();
             smallAcc = o.smallAcc;
         }
-        thrDeltaKey = o.thrDeltaKey; thrDeltaOk = o.thrDeltaOk;
+        thrDeltaKey = o.thrDeltaKey; thrDeltaCnt = o.thrDeltaCnt; thrDeltaOk = o.thrDeltaOk;
     }
     Position& operator=(const Position& o) {
         if (this != &o) {
@@ -68,7 +69,7 @@ struct Position : Board {
                 smallAcc = o.smallAcc;
             }
             Board::operator=(o);
-            thrDeltaKey = o.thrDeltaKey; thrDeltaOk = o.thrDeltaOk;
+            thrDeltaKey = o.thrDeltaKey; thrDeltaCnt = o.thrDeltaCnt; thrDeltaOk = o.thrDeltaOk;
             accOk = true; smallOk = true; accParent = nullptr; nChanges = 0;
         }
         return *this;
