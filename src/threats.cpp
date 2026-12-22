@@ -278,18 +278,23 @@ int featuresBoth(const uint8_t board[64], const U64 pieces[6], const U64 colors[
     return n;
 }
 
-void diff(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
-          const uint8_t cBoard[64], const U64 cPieces[6], const U64 cColors[2],
-          U64 touchedSq, U64 dirtyOcc, int mask, ThreatDelta& out) {
+// Compiled once per threat mask so that every group test (`MASK & GA`, ...) is folded away.
+template <int MASK>
+static void diffT(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
+                  const uint8_t cBoard[64], const U64 cPieces[6], const U64 cColors[2],
+                  U64 touchedSq, U64 dirtyOcc, ThreatDelta& out) {
     init();
     out.nSub = 0;
     out.nAdd = 0;
     out.overflow = false;
+    if constexpr (!MASK) return;
 
-    const int offB = mask & GA ? A_SIZE : 0;
-    const int offC = offB + (mask & GB ? B_SIZE : 0);
-    const int offD = offC + (mask & GC ? C_SIZE : 0);
-    const int offE = offD + (mask & GD ? D_SIZE : 0);
+    const int offB = MASK & GA ? A_SIZE : 0;
+    const int offC = offB + (MASK & GB ? B_SIZE : 0);
+    const int offD = offC + (MASK & GC ? C_SIZE : 0);
+    const int offE = offD + (MASK & GD ? D_SIZE : 0);
+    constexpr bool needAB = (MASK & (GA | GB)) != 0;
+    constexpr bool needAttUnion = (MASK & (GC | GE)) != 0;
 
     auto pushSub = [&](uint32_t fw, uint32_t fb) {
         if (out.nSub < ThreatDelta::MAX_DELTA) {
@@ -310,31 +315,28 @@ void diff(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
     const U64 occC = cColors[0] | cColors[1];
     const U64 diagP = pPieces[BISHOP] | pPieces[QUEEN], orthP = pPieces[ROOK] | pPieces[QUEEN];
     const U64 diagC = cPieces[BISHOP] | cPieces[QUEEN], orthC = cPieces[ROOK] | cPieces[QUEEN];
+    [[maybe_unused]] U64 attUnion = 0;
 
-    U64 affectedSliders = 0;
-    for (U64 d = dirtyOcc; d;) {
-        const int b = popLsb(d);
-        affectedSliders |= (bishopAttacks(b, occP) & diagP) | (rookAttacks(b, occP) & orthP);
-        affectedSliders |= (bishopAttacks(b, occC) & diagC) | (rookAttacks(b, occC) & orthC);
-    }
+    if constexpr (needAB || needAttUnion) {
+        U64 affectedSliders = 0;
+        for (U64 d = dirtyOcc; d;) {
+            const int b = popLsb(d);
+            affectedSliders |= (bishopAttacks(b, occP) & diagP) | (rookAttacks(b, occP) & orthP);
+            affectedSliders |= (bishopAttacks(b, occC) & diagC) | (rookAttacks(b, occC) & orthC);
+        }
+        const U64 movedP = touchedSq & occP;
+        const U64 movedC = touchedSq & occC;
+        const U64 xraySliders = affectedSliders & ~touchedSq;
 
-    const U64 movedP = touchedSq & occP;
-    const U64 movedC = touchedSq & occC;
-    const U64 xraySliders = affectedSliders & ~touchedSq;
-    const bool needAB = (mask & (GA | GB)) != 0;
-    const bool needAttUnion = (mask & (GC | GE)) != 0;
-    U64 attUnion = 0;
-
-    if (needAB || needAttUnion) {
         for (U64 b = movedP; b;) {
             const int s = popLsb(b);
             const int pa = pBoard[s];
             const U64 att = attacksOf(pa, s, occP);
             attUnion |= att;
-            if (needAB) {
+            if constexpr (needAB) {
                 for (U64 a = att & occP; a;) {
                     const int t = popLsb(a);
-                    emitAB(mask, offB, pa, s, pBoard[t], t, pushSub);
+                    emitAB(MASK, offB, pa, s, pBoard[t], t, pushSub);
                 }
             }
         }
@@ -343,10 +345,10 @@ void diff(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
             const int pa = cBoard[s];
             const U64 att = attacksOf(pa, s, occC);
             attUnion |= att;
-            if (needAB) {
+            if constexpr (needAB) {
                 for (U64 a = att & occC; a;) {
                     const int t = popLsb(a);
-                    emitAB(mask, offB, pa, s, cBoard[t], t, pushAdd);
+                    emitAB(MASK, offB, pa, s, cBoard[t], t, pushAdd);
                 }
             }
         }
@@ -358,26 +360,28 @@ void diff(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
             const U64 lost = aP & ~aC;
             const U64 gain = aC & ~aP;
             attUnion |= lost | gain;
-            if (needAB) {
+            if constexpr (needAB) {
                 for (U64 a = lost & occP & ~touchedSq; a;) {
                     const int t = popLsb(a);
-                    emitAB(mask, offB, pa, s, pBoard[t], t, pushSub);
+                    emitAB(MASK, offB, pa, s, pBoard[t], t, pushSub);
                 }
                 for (U64 a = gain & occC & ~touchedSq; a;) {
                     const int t = popLsb(a);
-                    emitAB(mask, offB, pa, s, cBoard[t], t, pushAdd);
+                    emitAB(MASK, offB, pa, s, cBoard[t], t, pushAdd);
                 }
             }
         }
     }
 
-    if (needAB) {
+    if constexpr (needAB) {
+        const U64 movedP = touchedSq & occP;
+        const U64 movedC = touchedSq & occC;
         for (U64 b = movedP; b;) {
             const int t = popLsb(b);
             const int pt = pBoard[t];
             for (U64 a = attackersOf(pPieces, pColors, occP, t) & ~movedP; a;) {
                 const int s = popLsb(a);
-                emitAB(mask, offB, pBoard[s], s, pt, t, pushSub);
+                emitAB(MASK, offB, pBoard[s], s, pt, t, pushSub);
             }
         }
         for (U64 b = movedC; b;) {
@@ -385,12 +389,12 @@ void diff(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
             const int pt = cBoard[t];
             for (U64 a = attackersOf(cPieces, cColors, occC, t) & ~movedC; a;) {
                 const int s = popLsb(a);
-                emitAB(mask, offB, cBoard[s], s, pt, t, pushAdd);
+                emitAB(MASK, offB, cBoard[s], s, pt, t, pushAdd);
             }
         }
     }
 
-    if (mask & GD) {
+    if constexpr (MASK & GD) {
         U64 dSliders = touchedSq & (diagP | orthP | diagC | orthC);
         for (U64 d = touchedSq; d;) {
             const int b = popLsb(d);
@@ -414,7 +418,7 @@ void diff(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
         }
     }
 
-    if (mask & GC) {
+    if constexpr (MASK & GC) {
         for (int c = 0; c < 2; c++) {
             const U64 kbP = pColors[c] & pPieces[KING];
             const U64 kbC = cColors[c] & cPieces[KING];
@@ -445,7 +449,7 @@ void diff(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
         }
     }
 
-    if (mask & GE) {
+    if constexpr (MASK & GE) {
         const U64 candE = touchedSq | attUnion;
         for (U64 b = occP & ~pPieces[KING] & candE; b;) {
             const int s = popLsb(b);
@@ -455,6 +459,24 @@ void diff(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
             const int s = popLsb(b);
             emitLooseE(offE, cPieces, cColors, occC, cBoard[s], s, pushAdd);
         }
+    }
+}
+
+void diff(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
+          const uint8_t cBoard[64], const U64 cPieces[6], const U64 cColors[2],
+          U64 touchedSq, U64 dirtyOcc, int mask, ThreatDelta& out) {
+    switch (mask & 31) {
+#define BASTION_DIFF(m) \
+        case m: diffT<m>(pBoard, pPieces, pColors, cBoard, cPieces, cColors, touchedSq, dirtyOcc, out); break;
+        BASTION_DIFF(0)  BASTION_DIFF(1)  BASTION_DIFF(2)  BASTION_DIFF(3)
+        BASTION_DIFF(4)  BASTION_DIFF(5)  BASTION_DIFF(6)  BASTION_DIFF(7)
+        BASTION_DIFF(8)  BASTION_DIFF(9)  BASTION_DIFF(10) BASTION_DIFF(11)
+        BASTION_DIFF(12) BASTION_DIFF(13) BASTION_DIFF(14) BASTION_DIFF(15)
+        BASTION_DIFF(16) BASTION_DIFF(17) BASTION_DIFF(18) BASTION_DIFF(19)
+        BASTION_DIFF(20) BASTION_DIFF(21) BASTION_DIFF(22) BASTION_DIFF(23)
+        BASTION_DIFF(24) BASTION_DIFF(25) BASTION_DIFF(26) BASTION_DIFF(27)
+        BASTION_DIFF(28) BASTION_DIFF(29) BASTION_DIFF(30) BASTION_DIFF(31)
+#undef BASTION_DIFF
     }
 }
 

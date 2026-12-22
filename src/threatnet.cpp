@@ -68,9 +68,15 @@ bool load(const std::string& path) {
 }
 
 void copy(ThreatAcc& dst, const ThreatAcc& src) {
-    const size_t bytes = sizeof(int32_t) * size_t(NN::hidden);
-    std::memcpy(dst.v[0], src.v[0], bytes);
-    std::memcpy(dst.v[1], src.v[1], bytes);
+    if (wtScale == 4) {
+        const size_t bytes = sizeof(int16_t) * size_t(NN::hidden);
+        std::memcpy(dst.v16[0], src.v16[0], bytes);
+        std::memcpy(dst.v16[1], src.v16[1], bytes);
+    } else {
+        const size_t bytes = sizeof(int32_t) * size_t(NN::hidden);
+        std::memcpy(dst.v32[0], src.v32[0], bytes);
+        std::memcpy(dst.v32[1], src.v32[1], bytes);
+    }
 }
 
 #ifdef __AVX2__
@@ -80,8 +86,12 @@ static inline __m256i load8x32(const int16_t* p) {
 static inline __m256i load8x32(const int8_t* p) {
     return _mm256_cvtepi8_epi32(_mm_loadl_epi64((const __m128i*)p));
 }
+static inline __m256i load16x16(const int8_t* p) {
+    return _mm256_cvtepi8_epi16(_mm_loadu_si128((const __m128i*)p));
+}
 #endif
 
+// THR1: rows are int16 and their sum can leave the int16 range, so totals are int32.
 template <typename T>
 static void sumRowsZeroT(int32_t* dst, const T* tbl, const uint32_t* idx, int n) {
     const int h = NN::hidden;
@@ -128,6 +138,26 @@ static void sumRowsZeroT(int32_t* dst, const T* tbl, const uint32_t* idx, int n)
         int32_t s = 0;
         for (int k = 0; k < n; k++) s += tbl[size_t(idx[k]) * h + i];
         dst[i] = s;
+    }
+}
+
+// THR2: at most 160 active rows of |w| <= 126 sum to within int16, so 16 int8 weights are
+// accumulated per instruction into int16 totals.
+static void sumRowsZero8(int16_t* dst, const int8_t* tbl, const uint32_t* idx, int n) {
+    const int h = NN::hidden;
+    int i = 0;
+#ifdef __AVX2__
+    for (; i + 16 <= h; i += 16) {
+        __m256i r = _mm256_setzero_si256();
+        for (int k = 0; k < n; k++)
+            r = _mm256_add_epi16(r, load16x16(tbl + size_t(idx[k]) * h + i));
+        _mm256_storeu_si256((__m256i*)(dst + i), r);
+    }
+#endif
+    for (; i < h; i++) {
+        int32_t s = 0;
+        for (int k = 0; k < n; k++) s += tbl[size_t(idx[k]) * h + i];
+        dst[i] = int16_t(s);
     }
 }
 
@@ -204,73 +234,81 @@ static void applyViewDeltaT(int32_t* dst, const int32_t* src, const T* tbl,
     }
 }
 
+// THR2: 16 int8 weights per instruction accumulated in int16 lanes. The delta stays within
+// MAX_DELTA * 128 < 32768, and src + delta is the child's true total (<= cap rows * 126),
+// so neither intermediate can overflow. The table is larger than the cache, so rows are
+// walked in 64-column blocks and the next block of every row is prefetched while the
+// current one is being accumulated.
+static void applyViewDelta8(int16_t* dst, const int16_t* src, const int8_t* tbl,
+                            const uint32_t* addIdx, int nAdd,
+                            const uint32_t* subIdx, int nSub) {
+    const int h = NN::hidden;
+    int i = 0;
+#ifdef __AVX2__
+    const int8_t* pa[Threats::ThreatDelta::MAX_DELTA];
+    const int8_t* pb[Threats::ThreatDelta::MAX_DELTA];
+    for (int k = 0; k < nAdd; k++) pa[k] = tbl + size_t(addIdx[k]) * h;
+    for (int k = 0; k < nSub; k++) pb[k] = tbl + size_t(subIdx[k]) * h;
+    for (; i + 64 <= h; i += 64) {
+        if (i + 64 < h) {
+            for (int k = 0; k < nAdd; k++) _mm_prefetch((const char*)(pa[k] + i + 64), _MM_HINT_T0);
+            for (int k = 0; k < nSub; k++) _mm_prefetch((const char*)(pb[k] + i + 64), _MM_HINT_T0);
+        }
+        for (int j = i; j < i + 64; j += 16) {
+            __m256i d = _mm256_setzero_si256();
+            for (int k = 0; k < nAdd; k++) d = _mm256_add_epi16(d, load16x16(pa[k] + j));
+            for (int k = 0; k < nSub; k++) d = _mm256_sub_epi16(d, load16x16(pb[k] + j));
+            __m256i s = _mm256_loadu_si256((const __m256i*)(src + j));
+            _mm256_storeu_si256((__m256i*)(dst + j), _mm256_add_epi16(s, d));
+        }
+    }
+#endif
+    for (; i < h; i++) {
+        int32_t s = src[i];
+        for (int k = 0; k < nAdd; k++) s += tbl[size_t(addIdx[k]) * h + i];
+        for (int k = 0; k < nSub; k++) s -= tbl[size_t(subIdx[k]) * h + i];
+        dst[i] = int16_t(s);
+    }
+}
+
 void refresh(ThreatAcc& dst, const uint8_t board[64], const uint64_t pieces[6], const uint64_t colors[2], int& nThreats) {
     uint32_t idxW[Threats::MAX_ACTIVE], idxB[Threats::MAX_ACTIVE];
     const int total = Threats::featuresBoth(board, pieces, colors, mask, cap, idxW, idxB);
     nThreats = total;
     const int n = std::min(total, cap);
-    if (wtScale == 1) {
-        sumRowsZeroT(dst.v[0], table16.data(), idxW, n);
-        sumRowsZeroT(dst.v[1], table16.data(), idxB, n);
+    if (wtScale == 4) {
+        sumRowsZero8(dst.v16[0], table8.data(), idxW, n);
+        sumRowsZero8(dst.v16[1], table8.data(), idxB, n);
     } else {
-        sumRowsZeroT(dst.v[0], table8.data(), idxW, n);
-        sumRowsZeroT(dst.v[1], table8.data(), idxB, n);
+        sumRowsZeroT(dst.v32[0], table16.data(), idxW, n);
+        sumRowsZeroT(dst.v32[1], table16.data(), idxB, n);
     }
 }
 
 void applyDelta(ThreatAcc& dst, const ThreatAcc& src, const Threats::ThreatDelta& delta) {
-    if (wtScale == 1) {
-        applyViewDeltaT(dst.v[0], src.v[0], table16.data(), delta.addW, delta.nAdd, delta.subW, delta.nSub);
-        applyViewDeltaT(dst.v[1], src.v[1], table16.data(), delta.addB, delta.nAdd, delta.subB, delta.nSub);
+    if (wtScale == 4) {
+        applyViewDelta8(dst.v16[0], src.v16[0], table8.data(), delta.addW, delta.nAdd, delta.subW, delta.nSub);
+        applyViewDelta8(dst.v16[1], src.v16[1], table8.data(), delta.addB, delta.nAdd, delta.subB, delta.nSub);
     } else {
-        applyViewDeltaT(dst.v[0], src.v[0], table8.data(), delta.addW, delta.nAdd, delta.subW, delta.nSub);
-        applyViewDeltaT(dst.v[1], src.v[1], table8.data(), delta.addB, delta.nAdd, delta.subB, delta.nSub);
+        applyViewDeltaT(dst.v32[0], src.v32[0], table16.data(), delta.addW, delta.nAdd, delta.subW, delta.nSub);
+        applyViewDeltaT(dst.v32[1], src.v32[1], table16.data(), delta.addB, delta.nAdd, delta.subB, delta.nSub);
     }
-}
-
-const NN::Accumulator& acc(const Position& pos) {
-    pos.ensureAcc();
-    if (!loaded) return pos.acc;
-    static thread_local NN::Accumulator scratch;
-    const int h = NN::hidden;
-    for (int view = 0; view < 2; view++) {
-        const int16_t* base = pos.acc.v[view];
-        const int32_t* tv = pos.tacc.v[view];
-        int16_t* out = scratch.v[view];
-        int i = 0;
-#ifdef __AVX2__
-        const __m256i tsc = _mm256_set1_epi32(wtScale);
-        auto scaleT = [&](__m256i v) {
-            if (wtScale == 1) return v;
-            if (wtScale == 4) return _mm256_slli_epi32(v, 2);
-            return _mm256_mullo_epi32(v, tsc);
-        };
-        for (; i + 16 <= h; i += 16) {
-            __m256i lo = _mm256_add_epi32(_mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i*)(base + i))),
-                                          scaleT(_mm256_loadu_si256((const __m256i*)(tv + i))));
-            __m256i hi = _mm256_add_epi32(_mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i*)(base + i + 8))),
-                                          scaleT(_mm256_loadu_si256((const __m256i*)(tv + i + 8))));
-            _mm256_storeu_si256((__m256i*)(out + i), _mm256_permute4x64_epi64(_mm256_packs_epi32(lo, hi), 0xD8));
-        }
-#endif
-        for (; i < h; i++)
-            out[i] = int16_t(std::clamp<int32_t>(int32_t(base[i]) + tv[i] * wtScale, -32768, 32767));
-    }
-    return scratch;
 }
 
 int evaluate(const Position& pos) {
     pos.ensureAcc();
     const int pc = popcount(pos.occ());
-    return loaded ? NN::evaluate(pos.acc, pos.tacc.v, wtScale, pos.stm, pc)
-                  : NN::evaluate(pos.acc, pos.stm, pc);
+    if (!loaded) return NN::evaluate(pos.acc, pos.stm, pc);
+    return wtScale == 4 ? NN::evaluate(pos.acc, pos.tacc.v16, wtScale, pos.stm, pc)
+                        : NN::evaluate(pos.acc, pos.tacc.v32, wtScale, pos.stm, pc);
 }
 
 int evaluateHead(const Position& pos, int head) {
     pos.ensureAcc();
     const int pc = popcount(pos.occ());
-    return loaded ? NN::evaluateHead(pos.acc, pos.tacc.v, wtScale, pos.stm, pc, head)
-                  : NN::evaluateHead(pos.acc, pos.stm, pc, head);
+    if (!loaded) return NN::evaluateHead(pos.acc, pos.stm, pc, head);
+    return wtScale == 4 ? NN::evaluateHead(pos.acc, pos.tacc.v16, wtScale, pos.stm, pc, head)
+                        : NN::evaluateHead(pos.acc, pos.tacc.v32, wtScale, pos.stm, pc, head);
 }
 
 #ifdef ACC_CHECK
@@ -285,13 +323,16 @@ void verify(const Position& pos) {
         std::vector<int32_t> expected(h, 0);
         for (int k = 0; k < n; k++) {
             const size_t off = size_t(idx[k]) * h;
-            if (wtScale == 1) {
-                for (int i = 0; i < h; i++) expected[i] += table16[off + i];
-            } else {
+            if (wtScale == 4) {
                 for (int i = 0; i < h; i++) expected[i] += table8[off + i];
+            } else {
+                for (int i = 0; i < h; i++) expected[i] += table16[off + i];
             }
         }
-        if (rawN != pos.nThreats || std::memcmp(expected.data(), pos.tacc.v[view], sizeof(int32_t) * h) != 0) {
+        bool same = rawN == pos.nThreats;
+        for (int i = 0; same && i < h; i++)
+            same = wtScale == 4 ? expected[i] == pos.tacc.v16[view][i] : expected[i] == pos.tacc.v32[view][i];
+        if (!same) {
             std::fprintf(stderr, "THREAT ACC_CHECK mismatch view %d (n=%d vs %d) at %s\n",
                          view, pos.nThreats, rawN, pos.fen().c_str());
             std::abort();
