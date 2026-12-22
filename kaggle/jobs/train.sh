@@ -51,7 +51,7 @@ variants() {   # name: write the net at output scales suited to plain vs threat 
     local thr2_opt=""
     [ "${THR2:-0}" = "1" ] && thr2_opt="--thr2"
     for S in $scales; do
-        python3 tools/train_gpu.py --data "$FIRST" --init "$CK/$1.pt" --export-only --scale "$S" $thr2_opt --out "$NETS/$1-s$S.nnue"
+        python3 tools/train_gpu.py --data "$FIRST" --init "$CK/$1.pt" --export-only ${THREATS:+--threats $THREATS} --scale "$S" $thr2_opt --out "$NETS/$1-s$S.nnue"
     done
 }
 
@@ -60,13 +60,13 @@ THR2_OPT=""; [ "${THR2:-0}" = "1" ] && THR2_OPT="--thr2"
 
 if [ "$SELF_N" != 0 ] && [ "$SKIP_SELF" != 1 ]; then
     echo "=== self: self-play data only"
-    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" --loss-pow "$LOSS_POW" \
+    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" \
         --passes 8 --max-seconds "$(secs "$SELF_HOURS")" --ckpt "$CK/self$TAG.pt" --out "$NETS/self$TAG-s400.nnue" \
         && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, self done"
 fi
 if [ "$LEELA_N" != 0 ]; then
     echo "=== leela: Leela data only"
-    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" --loss-pow "$LOSS_POW" $THR2_OPT \
+    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $THR2_OPT \
         --passes 3 --max-seconds "$(secs "$LEELA_HOURS")" --ckpt "$CK/leela$TAG.pt" --out "$NETS/leela$TAG-s400.nnue" \
         && variants leela$TAG && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, leela done"
 fi
@@ -79,7 +79,7 @@ if [ "$DEEP_N" != 0 ]; then
         [ -z "$INIT" ] && break
         echo "=== $KIND: fine-tune of $(basename "$INIT") on $KIND-* positions"
         cp "$INIT" "$CK/$KIND$TAG.pt"
-        python3 tools/train_gpu.py --data "$IN/**/$KIND-*.bin" --init "$INIT" --heads "${HEADS:-0}" \
+        python3 tools/train_gpu.py --data "$IN/**/$KIND-*.bin" --init "$INIT" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} \
             --passes "${DEEP_PASSES:-6}" --lr "${DEEP_LR:-0.0003}" --lr-end 0.00002 --max-seconds "$(secs "${DEEP_HOURS:-3}")" \
             --ckpt "$CK/$KIND$TAG.pt" --out "$NETS/$KIND$TAG-s400.nnue" \
             && variants "$KIND$TAG" && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, $KIND done"

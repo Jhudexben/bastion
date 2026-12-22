@@ -33,7 +33,7 @@ for NET in "$RUN"/${PICK:-*}.nnue; do
     echo "$UCI" | grep -m1 "network loaded" || { echo "network did not load"; continue; }
     # SPRT=1: play until the test decides whether the network is better (bounds 0 and 10 Elo).
     EXTRA=""; [ "${SPRT:-0}" = 1 ] && EXTRA="--sprt --elo0 0 --elo1 10 --max-seconds $(( ${HOURS:-10} * 3600 ))"
-    python3 tools/match.py --a "/tmp/nt/$NAME" --b /tmp/nt/base --games "$GAMES" --tc "$TC" --concurrency "$(nproc)" $EXTRA ${AOPTS:+--a-options "$AOPTS"} \
+    python3 tools/match.py --a "/tmp/nt/$NAME" --b /tmp/nt/base --games "$GAMES" --tc "$TC" --concurrency "$(nproc)" $EXTRA ${AOPTS:+--a-options "$AOPTS"} ${BOPTS:+--b-options "$BOPTS"} \
         | tee "$OUT/match_$NAME.txt"
 done
 

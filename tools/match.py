@@ -65,7 +65,7 @@ def play(idx, args):
     opening = OPENINGS[(idx // 2) % len(OPENINGS)].split()
     a_white = idx % 2 == 0
     a = Engine(args.a, {"Hash": 32, **args.a_opts})
-    b_opts = {"Hash": 32}
+    b_opts = {"Hash": 32, **args.b_opts}
     if args.b_elo:
         b_opts.update({"UCI_LimitStrength": "true", "UCI_Elo": args.b_elo})
     b = Engine(args.b, b_opts)
@@ -143,6 +143,7 @@ def main():
     ap.add_argument("--tc", default="8+0.08", help="seconds+increment")
     ap.add_argument("--concurrency", type=int, default=2)
     ap.add_argument("--a-options", default="", help="UCI options for engine A, as Name=Value,Name=Value")
+    ap.add_argument("--b-options", default="", help="UCI options for engine B")
     ap.add_argument("--b-elo", type=int, default=0, help="limit engine B with UCI_Elo")
     ap.add_argument("--elo0", type=float, default=0)
     ap.add_argument("--elo1", type=float, default=15)
@@ -151,6 +152,7 @@ def main():
     ap.add_argument("--max-seconds", type=float, default=0, help="stop starting games after this long")
     args = ap.parse_args()
     args.a_opts = dict(kv.split("=", 1) for kv in args.a_options.split(",") if "=" in kv)
+    args.b_opts = dict(kv.split("=", 1) for kv in args.b_options.split(",") if "=" in kv)
     base, inc = args.tc.split("+")
     args.base_ms, args.inc_ms = float(base) * 1000, int(float(inc) * 1000)
 
