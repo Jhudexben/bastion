@@ -12,7 +12,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import train_gpu as T
 
-CASES = [("A", 512, 8), ("ACDE", 512, 8), ("ABCDE", 512, 8), ("ACDE", 64, 1)]
+CASES = [("A", 512, 8), ("ACDE", 512, 8), ("ABCDE", 512, 8), ("CDR", 512, 8), ("CDR", 64, 1), ("ACDE", 64, 1)]
 
 
 def check(exe, recs_path, letters, hidden, ib, thr2=False, n=1500):

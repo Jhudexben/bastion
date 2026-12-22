@@ -185,9 +185,16 @@ int evaluate(const Position& pos, int alpha, int beta, bool* usedFast) {
     if (NN::loaded) {
         if (SmallNN::loaded && alpha > -MATE_BOUND && beta < MATE_BOUND) {
             pos.ensureSmallAcc();
-            int fs = scaleDraw(pos, SmallNN::evaluate(pos.smallAcc, pos.stm, popcount(pos.occ())));
+            const int pc = popcount(pos.occ());
+            int fs = scaleDraw(pos, SmallNN::evaluate(pos.smallAcc, pos.stm, pc));
             fs = fs * (200 - std::min(pos.halfmove, 100)) / 200;
-            const int margin = TV(T_SMALL_MARGIN);
+            int margin = TV(T_SMALL_MARGIN);
+            if (SmallNN::heads > 0 && TV(T_SMALL_GATE_K) > 0) {
+                // The small net's head 0 predicts its expected error against the big net, so the
+                // gate can open wide where the fast evaluation is likely to disagree.
+                const int gap = std::max(0, SmallNN::evaluateHead(pos.smallAcc, pos.stm, pc, 0));
+                margin = TV(T_SMALL_GATE_BASE) + gap * TV(T_SMALL_GATE_K) / 100;
+            }
             if (fs >= beta + margin || fs <= alpha - margin) {
                 if (usedFast) *usedFast = true;
                 return fs;

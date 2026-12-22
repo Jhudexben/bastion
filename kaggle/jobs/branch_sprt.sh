@@ -5,6 +5,7 @@
 #   RUN_PREFIX + NET        newest results run starting with RUN_PREFIX that has NET (use with WAIT_RUN=1)
 #   BASE_RUN + BASE_NET     override base network (set BASE_NET=default to use main's bastion-n6.nnue)
 #   SMALL_RUN + SMALL_NET   secondary H<=128 net for candidate (and base if SMALL_BASE=1)
+#   SMALL_PREFIX + SMALL_NET  newest results run starting with SMALL_PREFIX that has SMALL_NET
 #   WAIT_RUN=1 / WAIT_SMALL=1  poll results branch while the network is still being produced
 #   AOPTS / BOPTS           UCI options for candidate / base, as Name=Value,Name=Value
 set -uo pipefail
@@ -69,6 +70,22 @@ elif [ -n "${BASE_RUN:-}" ] && [ -n "${BASE_NET:-}" ]; then
 fi
 
 SMALL_FILE=""
+if [ -z "${SMALL_RUN:-}" ] && [ -n "${SMALL_PREFIX:-}" ] && [ -n "${SMALL_NET:-}" ]; then
+    clone_res
+    SFOUND=$(ls -d /tmp/res/${SMALL_PREFIX}*/nets/$SMALL_NET.nnue 2>/dev/null | sort | tail -1)
+    if [ -z "$SFOUND" ] && [ "$WAIT_SMALL" = "1" ]; then
+        echo "waiting for newest ${SMALL_PREFIX}*/nets/$SMALL_NET.nnue on results branch..."
+        while [ -z "$SFOUND" ] && [ "$WAITED" -lt "$WAIT_MAX_SECS" ]; do
+            sleep 120
+            WAITED=$((WAITED + 120))
+            fetch_res
+            SFOUND=$(ls -d /tmp/res/${SMALL_PREFIX}*/nets/$SMALL_NET.nnue 2>/dev/null | sort | tail -1)
+        done
+        echo "waited ${WAITED}s for small network"
+    fi
+    [ -n "$SFOUND" ] || { echo "small network not found: ${SMALL_PREFIX}*/nets/$SMALL_NET.nnue"; exit 1; }
+    SMALL_RUN=$(basename "$(dirname "$(dirname "$SFOUND")")")
+fi
 if [ -n "${SMALL_RUN:-}" ] && [ -n "${SMALL_NET:-}" ]; then
     clone_res
     SMALL_FILE="/tmp/res/$SMALL_RUN/nets/$SMALL_NET.nnue"

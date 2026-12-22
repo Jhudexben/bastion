@@ -134,8 +134,8 @@ class Chunks:
     """Yields shuffled groups of raw records. Each group mixes several chunks taken from
     different places in the data, so one batch never comes from a single stretch of games."""
 
-    def __init__(self, files, chunk, group, skip_head, seed):
-        self.files, self.chunk, self.group = files, chunk, group
+    def __init__(self, files, chunk, group, skip_head, seed, eg_oversample=1):
+        self.files, self.chunk, self.group, self.eg_oversample = files, chunk, group, eg_oversample
         self.rng = np.random.default_rng(seed)
         self.pieces = []
         for f in files:
@@ -159,7 +159,24 @@ class Chunks:
 
         def load(i):
             raw = np.concatenate([self.read(self.pieces[j]) for j in groups[i]])
-            nxt[i] = (raw,) + threat_arrays(raw) if THREATS else raw   # threats computed while the GPU works
+            st = threat_arrays(raw, THREATS) if THREATS else None
+            tt = threat_arrays(raw, TEACHER["cfg"]) if TEACHER and TEACHER["cfg"] else None
+            if self.eg_oversample > 1:
+                eg = np.unpackbits(raw[:, :8], axis=1).sum(axis=1) <= 12
+                if eg.any():
+                    raw = np.concatenate([raw] + [raw[eg]] * (self.eg_oversample - 1))
+                    def repeat(x):
+                        if x is None: return None
+                        tw, tb = x
+                        return (np.concatenate([tw] + [tw[eg]] * (self.eg_oversample - 1)),
+                                np.concatenate([tb] + [tb[eg]] * (self.eg_oversample - 1)))
+                    st, tt = repeat(st), repeat(tt)
+            if st is None and tt is None:
+                nxt[i] = raw
+            else:
+                sw, sb = st if st is not None else (None, None)
+                tw, tb = tt if tt is not None else (None, None)
+                nxt[i] = (raw, sw, sb, tw, tb)   # threat features computed while the GPU works
 
         t = threading.Thread(target=load, args=(0,)); t.start()
         for i in range(len(groups)):
@@ -179,7 +196,7 @@ def expand_files(patterns):
 
 
 # ---------------------------------------------------------------- threat inputs (experimental)
-THREAT_CAP = {"A": 64, "B": 64, "C": 24, "D": 24, "E": 8}
+THREAT_CAP = {"A": 64, "B": 64, "C": 24, "D": 24, "E": 8, "R": 64}
 THREATS = None   # set by setup_threats: dict(lib, mask, count, maxper)
 
 
@@ -208,30 +225,44 @@ def fold_wt(W):
     return np.clip(wt, -CLIP, CLIP)
 
 
-def setup_threats(letters):
+def load_threat_lib():
     """Loads (building if needed) the C++ threat-feature code shared with the engine."""
-    global THREATS
     import ctypes
-    mask = sum(1 << "ABCDE".index(c) for c in letters.upper())
     lib_path = os.environ.get("BASTION_THREATS_LIB", "/tmp/libthreats.so")
-    if not os.path.exists(lib_path):
-        src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+    srcs = [os.path.join(src, f) for f in ("threats.cpp", "threats.h", "bitboard.cpp", "bitboard.h", "types.h")]
+    if not os.path.exists(lib_path) or max(os.path.getmtime(f) for f in srcs) > os.path.getmtime(lib_path):
         subprocess.run(["g++", "-O3", "-march=native", "-std=c++17", "-shared", "-fPIC", "-DNDEBUG",
                         os.path.join(src, "threats.cpp"), os.path.join(src, "bitboard.cpp"), "-o", lib_path], check=True)
-    lib = ctypes.CDLL(lib_path)
+    return ctypes.CDLL(lib_path)
+
+
+def threat_cfg(mask, lib=None, letters=""):
+    """Feature-extraction configuration for a threat mask (same cap as src/threatnet.cpp)."""
+    lib = lib or load_threat_lib()
     count = lib.bastion_threat_count(mask)
-    maxper = min(160, sum(THREAT_CAP[c] for c in letters.upper()))
+    maxper = min(160, sum(THREAT_CAP[c] for i, c in enumerate("ABCDER") if mask & (1 << i)))
     hasA = (mask & 1) != 0
     hasE = (mask & 16) != 0
-    THREATS = dict(lib=lib, mask=mask, count=count, maxper=maxper,
-                   hasA=hasA, hasE=hasE, offE=(count - 1536 if hasE else -1))
-    print(f"threat inputs {letters.upper()}: {count} features, up to {maxper} per position", flush=True)
+    # Group offsets follow the bit order; count(submask) is the summed size of its groups.
+    offE = lib.bastion_threat_count(mask & 15) if hasE else -1
+    offR = lib.bastion_threat_count(mask & 31) if (mask & 32) else -1
+    return dict(lib=lib, mask=mask, count=count, maxper=maxper,
+                hasA=hasA, hasE=hasE, offE=offE, offR=offR)
 
 
-def threat_arrays(raw_np, threads=4):
+def setup_threats(letters):
+    global THREATS
+    mask = sum(1 << "ABCDER".index(c) for c in letters.upper())
+    THREATS = threat_cfg(mask)
+    print(f"threat inputs {letters.upper()}: {THREATS['count']} features, up to {THREATS['maxper']} per position",
+          flush=True)
+
+
+def threat_arrays(raw_np, T=None, threads=4):
     """(N, 28) uint8 records -> White-view and Black-view feature lists (N, maxper) int32."""
     import ctypes
-    T = THREATS
+    T = T or THREATS
     n = len(raw_np)
     raw_np = np.ascontiguousarray(raw_np)
     tw = np.empty((n, T["maxper"]), np.int32); tb = np.empty((n, T["maxper"]), np.int32)
@@ -246,8 +277,91 @@ def threat_arrays(raw_np, threads=4):
     return tw, tb
 
 
+# ---------------------------------------------------------------- distillation teacher
+TEACHER = None   # set by load_teacher: dict(path, P, cfg, hidden, buckets, ib)
+
+
+def load_teacher(path, torch, device):
+    """Reads a trained network (including its THR1/THR2 table) as a frozen distillation teacher."""
+    global TEACHER
+    with open(path, "rb") as f:
+        data = f.read()
+    magic = data[:4]
+    if magic == b"BST4":
+        h, nb, sc, tib, nh = struct.unpack_from("<iiiii", data, 4); off = 24
+    elif magic == b"BST3":
+        h, nb, sc, tib = struct.unpack_from("<iiii", data, 4); nh = 0; off = 20
+    elif magic == b"BST2":
+        h, nb, sc = struct.unpack_from("<iii", data, 4); tib = 1; nh = 0; off = 16
+    elif magic == b"BSTN":
+        (h,) = struct.unpack_from("<i", data, 4); nb, sc, tib, nh, off = 1, 400, 1, 0, 8
+    else:
+        raise ValueError(f"unknown teacher network format {magic!r}")
+    if tib != IB:
+        raise ValueError(f"teacher input buckets {tib} != student input buckets {IB}")
+    rows = 768 * tib
+    end = len(data)
+    if end >= 16 and data[-16:-12] in (b"THR1", b"THR2"):
+        end -= 16
+
+    def take(dtype, count):
+        nonlocal off
+        arr = np.frombuffer(data, dtype=dtype, count=count, offset=off)
+        off += arr.nbytes
+        return arr
+
+    q1 = take("<i2", rows * h).reshape(rows, h)
+    qb1 = take("<i2", h)
+    q2 = take("<i2", nb * 2 * h).reshape(nb, 2 * h)
+    qb2 = take("<i4", nb)
+    off += nh * (nb * 2 * h * 2 + nb * 4)   # the teacher's own extra outputs are not needed
+
+    def deq(a, div):
+        return torch.from_numpy(a.astype(np.float32) / div).to(device)
+
+    P = {
+        "w1": torch.cat([deq(q1, QA), torch.zeros(1, h, device=device)], dim=0),
+        "b1": deq(qb1, QA),
+        "w2": deq(q2, QB),
+        "b2": torch.from_numpy(qb2.astype(np.float32) / (QA * QB)).to(device),
+    }
+    cfg = None
+    if end < len(data):
+        foot = data[-16:]
+        mask, count, th = struct.unpack_from("<iii", foot, 4)
+        if th != h:
+            raise ValueError(f"teacher threat table hidden {th} != network hidden {h}")
+        elem = 2 if foot[:4] == b"THR1" else 1
+        table_start = end - count * h * elem
+        if table_start != off:
+            raise ValueError(f"teacher threat table offset {table_start} != expected {off}")
+        q = np.frombuffer(data, dtype="<i2" if elem == 2 else "<i1", count=count * h, offset=table_start).reshape(count, h)
+        wt = q.astype(np.float32) * ((1.0 / QA) if elem == 2 else (4.0 / QA))
+        P["wt"] = torch.from_numpy(np.vstack([wt, np.zeros((1, h), np.float32)])).to(device)
+        cfg = threat_cfg(mask)
+        if cfg["count"] != count:
+            raise ValueError(f"teacher feature count {count} != {cfg['count']} for mask {mask}")
+    TEACHER = dict(path=path, P=P, cfg=cfg, hidden=h, buckets=nb, ib=tib)
+    print(f"distill teacher {os.path.basename(path)}: hidden {h}, buckets {nb}, "
+          f"threats {('mask ' + str(cfg['mask'])) if cfg else 'none'}", flush=True)
+
+
+def teacher_forward(torch, xs, xn, counts, ts=None, tn=None):
+    T = TEACHER
+    with torch.no_grad():
+        tb = ((counts - 2) // 4).clamp(0, T["buckets"] - 1) if T["buckets"] > 1 else torch.zeros_like(counts)
+        return forward(torch, T["P"], xs, xn, tb, ts=ts, tn=tn)
+
+
+def distill_target(torch, tout, score, result, args):
+    tg = torch.sigmoid(tout)
+    if args.distill_wdl > 0:
+        tg = (1 - args.distill_wdl) * tg + args.distill_wdl * target_of(torch, score, result, args.wdl)
+    return tg
+
+
 # ---------------------------------------------------------------- torch code
-def build(torch, hidden, buckets, device, seed=1, heads=0, factorize=True):
+def build(torch, hidden, buckets, device, seed=1, heads=0, factorize=True, distill=False):
     g = torch.Generator().manual_seed(seed)
     w1 = (torch.randn(PAD + 1, hidden, generator=g) * 0.1)
     w1[PAD] = 0
@@ -265,12 +379,18 @@ def build(torch, hidden, buckets, device, seed=1, heads=0, factorize=True):
                 params["wt_a_type"] = torch.zeros(12, 12, hidden)
             if THREATS["hasE"]:
                 params["wt_e_type"] = torch.zeros(12, 2, hidden)
-    if heads >= 1:
-        params["wd"] = torch.randn(buckets, 2 * hidden, generator=g) * 0.01
-        params["bd"] = torch.zeros(buckets)
-    if heads >= 2:
-        params["wu"] = torch.randn(buckets, 2 * hidden, generator=g) * 0.01
-        params["bu"] = torch.zeros(buckets)
+    if distill:
+        # A distilled small net has one extra output: its expected error against the big net.
+        if heads >= 1:
+            params["wu"] = torch.randn(buckets, 2 * hidden, generator=g) * 0.01
+            params["bu"] = torch.zeros(buckets)
+    else:
+        if heads >= 1:
+            params["wd"] = torch.randn(buckets, 2 * hidden, generator=g) * 0.01
+            params["bd"] = torch.zeros(buckets)
+        if heads >= 2:
+            params["wu"] = torch.randn(buckets, 2 * hidden, generator=g) * 0.01
+            params["bu"] = torch.zeros(buckets)
     return {k: v.to(device).requires_grad_(True) for k, v in params.items()}
 
 
@@ -358,7 +478,11 @@ def forward(torch, P, xs, xn, bucket, all_heads=False, ts=None, tn=None):
 
 
 def head_pairs(W):
-    return [(W[w], W[b]) for w, b in (("wd", "bd"), ("wu", "bu")) if w in W]
+    if "wd" in W:
+        return [(W[w], W[b]) for w, b in (("wd", "bd"), ("wu", "bu")) if w in W]
+    if "wu" in W:           # distilled small net: head 0 is the uncertainty head
+        return [(W["wu"], W["bu"])]
+    return []
 
 
 def target_of(torch, score, result, wdl):
@@ -416,6 +540,26 @@ def selftest(torch, engine, files, device, hidden=64):
     print(f"selftest float model vs engine: median difference {err:.2f} centipawns",
           "ok" if close else "TOO LARGE"); ok &= close
 
+    # 2b. a small network (BST4 with heads) in the engine's SmallNN loader
+    Ps = build(torch, 64, 8, device, seed=11, heads=2, factorize=False)
+    with torch.no_grad():
+        Ps["b1"] += 0.2
+        Ps["bd"] += 0.1
+        Ps["wu"] += 0.02
+    Sw = to_numpy(Ps)
+    sp_path = os.path.join(tempfile.gettempdir(), "selftest.small.nnue")
+    export_net(sp_path, Sw["w1"], Sw["b1"], Sw["w2"], Sw["b2"], 400, head_pairs(Sw))
+    srows = np.array([[int(v) for v in line.split()] for line in
+                      subprocess.run([engine, "smalleval", sp_path, files[0], str(n)],
+                                     capture_output=True, text=True).stdout.splitlines()
+                      if line.strip() and all(v.lstrip("-").isdigit() for v in line.split())][-n:], dtype=np.int64)
+    seng = srows[:, 0] if srows.ndim == 2 and srows.shape[1] == 3 else np.zeros(0)
+    sref = np_engine_eval(recs[:n], Sw["w1"], Sw["b1"], Sw["w2"], Sw["b2"], 400)
+    sexact = len(seng) == n and np.array_equal(seng, sref)
+    for col, (hw, hb) in enumerate(head_pairs(Sw), start=1):
+        sexact = sexact and np.array_equal(srows[:, col], np_engine_eval(recs[:n], Sw["w1"], Sw["b1"], hw, hb, 400))
+    print("selftest small net vs integer reference:", "ok" if sexact else "MISMATCH"); ok &= sexact
+
     # 3. mirrored positions keep their piece counts and stay inside the feature range
     if IB > 1:
         rng = bool((xs <= PAD).all() and (xs >= 0).all() and (xn <= PAD).all())
@@ -450,10 +594,13 @@ def main():
     ap.add_argument("--scale", type=int, default=400, help="output scale written into the net file")
     ap.add_argument("--export-only", action="store_true", help="write --out from --init and exit")
     ap.add_argument("--selftest", default="", help="path to the engine; run the checks and exit")
-    ap.add_argument("--threats", default="", help="experimental threat inputs: any of A B C D E (see src/threats.h)")
+    ap.add_argument("--threats", default="", help="experimental threat inputs: any of A B C D E R (see src/threats.h)")
     ap.add_argument("--thr2", action="store_true", help="export threat table as int8 (THR2) instead of int16 (THR1)")
     ap.add_argument("--no-factorize", action="store_true", help="disable virtual threat feature factorization")
     ap.add_argument("--loss-pow", type=float, default=2.6, help="WDL loss exponent (default 2.6; 2.0 = MSE)")
+    ap.add_argument("--eg-oversample", type=int, default=1, help="repeat low-piece endgame records (<=12 pcs) N times")
+    ap.add_argument("--distill", default="", help="teacher .nnue (with optional THR1/THR2 table) to distil into this net")
+    ap.add_argument("--distill-wdl", type=float, default=0.0, help="blend this weight of the data target into the teacher target")
     args = ap.parse_args()
 
     import torch
@@ -482,11 +629,14 @@ def main():
         print("saved", args.out, "scale", args.scale, ("THR2" if args.thr2 else ""))
         return
 
-    data = Chunks(files, args.chunk, args.group, args.val, seed=1)
+    if args.distill:
+        load_teacher(args.distill, torch, device)
+    data = Chunks(files, args.chunk, args.group, args.val, seed=1, eg_oversample=args.eg_oversample)
     print(f"{data.total:,} training positions", flush=True)
     val_np = np.concatenate([Chunks.read((f, 0, args.val)) for f in files[:8]])
     val_raw = torch.from_numpy(val_np.copy()).to(device)
-    val_t = threat_arrays(val_np) if THREATS else None
+    val_s = threat_arrays(val_np, THREATS) if THREATS else None
+    val_t = threat_arrays(val_np, TEACHER["cfg"]) if TEACHER and TEACHER["cfg"] else None
 
     if args.init:
         ck = torch.load(args.init, map_location=device)
@@ -495,7 +645,8 @@ def main():
         print(f"starting from {args.init} (hidden {hidden}, buckets {buckets})")
     else:
         hidden, buckets = args.hidden, args.buckets
-        P = build(torch, hidden, buckets, device, heads=args.heads, factorize=not args.no_factorize)
+        P = build(torch, hidden, buckets, device, heads=args.heads, factorize=not args.no_factorize,
+                  distill=bool(args.distill))
     opt = torch.optim.Adam(list(P.values()), lr=args.lr)
 
     total_steps = max(1, int(data.total * args.passes / args.batch))
@@ -519,10 +670,19 @@ def main():
             for i in range(0, len(val_raw), 65536):
                 xs, xn, bucket, score, result = decode(torch, val_raw[i:i + 65536], buckets)
                 ts = tn = None
-                if val_t is not None:
-                    ts, tn = threat_views(val_raw[i:i + 65536], val_t[0][i:i + 65536], val_t[1][i:i + 65536])
+                if val_s is not None:
+                    ts, tn = threat_views(val_raw[i:i + 65536], val_s[0][i:i + 65536], val_s[1][i:i + 65536])
                 out = forward(torch, P, xs, xn, bucket, ts=ts, tn=tn)
-                tot += float(((torch.sigmoid(out) - target_of(torch, score, result, args.wdl)) ** 2).sum())
+                if TEACHER is not None:
+                    tts = ttn = None
+                    if val_t is not None:
+                        tts, ttn = threat_views(val_raw[i:i + 65536], val_t[0][i:i + 65536], val_t[1][i:i + 65536])
+                    counts = (xs != PAD).sum(dim=1)
+                    tout = teacher_forward(torch, xs, xn, counts, tts, ttn)
+                    tg = distill_target(torch, tout, score, result, args)
+                else:
+                    tg = target_of(torch, score, result, args.wdl)
+                tot += float(((torch.sigmoid(out) - tg) ** 2).sum())
                 n += len(xs)
         return tot / max(n, 1)
 
@@ -537,10 +697,11 @@ def main():
     step, seen, run, nrun, last_report, done = 0, 0, 0.0, 0, t0, False
     while not done:
         for item in data.one_pass():
-            if THREATS:
-                raw_np, tw_np, tb_np = item
+            if isinstance(item, tuple):
+                raw_np, sw_np, sb_np, tw_np, tb_np = item
             else:
                 raw_np = item
+                sw_np = sb_np = tw_np = tb_np = None
             raw = torch.from_numpy(raw_np).to(device)
             perm_np = np.random.permutation(len(raw))
             perm = torch.from_numpy(perm_np).to(device)
@@ -555,19 +716,31 @@ def main():
                 rows = raw[perm[i:i + args.batch]]
                 xs, xn, bucket, score, result = decode(torch, rows, buckets)
                 ts = tn = None
+                need_sel = THREATS is not None or (TEACHER is not None and TEACHER["cfg"] is not None)
+                sel = perm_np[i:i + args.batch] if need_sel else None
                 if THREATS:
-                    sel = perm_np[i:i + args.batch]
-                    ts, tn = threat_views(rows, tw_np[sel], tb_np[sel])
-                elif step & 1 and IB == 1:
+                    ts, tn = threat_views(rows, sw_np[sel], sb_np[sel])
+                elif step & 1 and IB == 1 and TEACHER is None:
                     xs, xn = mirror(torch, xs), mirror(torch, xn)
                 out, dl, ul = forward(torch, P, xs, xn, bucket, all_heads=True, ts=ts, tn=tn)
-                pr, tg = torch.sigmoid(out), target_of(torch, score, result, args.wdl)
+                pr = torch.sigmoid(out)
+                tout = None
+                if TEACHER is not None:
+                    tts = ttn = None
+                    if TEACHER["cfg"] is not None:
+                        tts, ttn = threat_views(rows, tw_np[sel], tb_np[sel])
+                    counts = (xs != PAD).sum(dim=1)
+                    tout = teacher_forward(torch, xs, xn, counts, tts, ttn)
+                    tg = distill_target(torch, tout, score, result, args)
+                else:
+                    tg = target_of(torch, score, result, args.wdl)
                 diff = (pr - tg).abs()
                 loss = (diff * diff).mean() if args.loss_pow == 2.0 else (diff.clamp(min=1e-6) ** args.loss_pow).mean()
                 if dl is not None:      # draw chance: was this game drawn?
                     loss = loss + 0.1 * torch.nn.functional.binary_cross_entropy_with_logits(dl, (result == 1).float())
                 if ul is not None:      # expected error of the main output, learnt without moving it
-                    loss = loss + ((ul - (pr - tg).abs().detach()) ** 2).mean()
+                    utarget = ((out - tout).abs().detach() if TEACHER is not None else (pr - tg).abs().detach())
+                    loss = loss + 0.1 * ((ul - utarget) ** 2).mean()
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
                 opt.step()

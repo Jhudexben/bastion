@@ -264,6 +264,25 @@ static void nnEval(const std::string& in, int n) {
     std::fclose(fi);
 }
 
+// Prints the small network's output (and its extra heads) for the first n records of a file.
+static void smallEval(const std::string& in, int n) {
+    FILE* fi = std::fopen(in.c_str(), "rb");
+    if (!fi) { std::cout << "cannot open file" << std::endl; return; }
+    DataRec r;
+    while (n-- > 0 && std::fread(&r, sizeof(r), 1, fi) == 1) {
+        bool bad = false;
+        Position p;
+        p.setFen(recToFen(r, bad));
+        p.ensureSmallAcc();
+        const int pc = popcount(p.occ());
+        std::cout << SmallNN::evaluate(p.smallAcc, p.stm, pc);
+        for (int h = 0; h < SmallNN::heads; h++)
+            std::cout << " " << SmallNN::evaluateHead(p.smallAcc, p.stm, pc, h);
+        std::cout << "\n";
+    }
+    std::fclose(fi);
+}
+
 static void filterData(const std::string& in, const std::string& out, int margin) {
     FILE* fi = std::fopen(in.c_str(), "rb");
     FILE* fo = std::fopen(out.c_str(), "wb");
@@ -395,6 +414,11 @@ int main(int argc, char** argv) {
     if (argc > 3 && std::string(argv[1]) == "nneval") {
         if (!ThreatNet::load(argv[2])) { std::cout << "cannot load network" << std::endl; return 1; }
         nnEval(argv[3], argc > 4 ? std::atoi(argv[4]) : 1000);
+        return 0;
+    }
+    if (argc > 3 && std::string(argv[1]) == "smalleval") {
+        if (!SmallNN::load(argv[2])) { std::cout << "cannot load small network" << std::endl; return 1; }
+        smallEval(argv[3], argc > 4 ? std::atoi(argv[4]) : 1000);
         return 0;
     }
     if (argc > 3 && std::string(argv[1]) == "filter") {

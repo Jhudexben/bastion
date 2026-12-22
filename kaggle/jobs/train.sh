@@ -15,6 +15,10 @@ SKIP_SELF=${SKIP_SELF:-0}
 SELF_HOURS=${SELF_HOURS:-1.5}
 LEELA_HOURS=${LEELA_HOURS:-4}
 TUNE_HOURS=${TUNE_HOURS:-0.75}
+DISTILL_RUN=${DISTILL_RUN:-}     # results run holding the distillation teacher network
+DISTILL_NET=${DISTILL_NET:-}     # teacher network name inside that run's nets/
+DISTILL_WDL=${DISTILL_WDL:-0}    # weight of game result blended into the teacher target
+EG_OVERSAMPLE=${EG_OVERSAMPLE:-1}
 IN=${IN:-/kaggle/input}
 CK=/kaggle/working/ckpt
 NETS="$OUT/nets"
@@ -45,6 +49,18 @@ FIRST=$(find "$IN" -name '*-*.bin' -size +1M 2>/dev/null | head -1)
 python3 tools/train_gpu.py --selftest ./bastion --data "$FIRST" --hidden "$HIDDEN" --in-buckets "$IN_BUCKETS" || { echo "SELF-TEST FAILED: not training"; exit 1; }
 bash kaggle/push.sh "$OUT" "Progress: train $STAMP, data found and self-test passed" > /dev/null
 
+DISTILL_OPT=""
+if [ -n "$DISTILL_RUN" ] && [ -n "$DISTILL_NET" ]; then
+    rm -rf /tmp/dist_res
+    git clone -q --depth 1 --branch results "$(git remote get-url origin)" /tmp/dist_res || { echo "cannot read results branch for teacher"; exit 1; }
+    TEACHER_FILE="/tmp/dist_res/$DISTILL_RUN/nets/$DISTILL_NET.nnue"
+    [ -f "$TEACHER_FILE" ] || { echo "teacher network not found: $DISTILL_RUN/nets/$DISTILL_NET.nnue"; exit 1; }
+    cp "$TEACHER_FILE" /kaggle/working/teacher.nnue
+    DISTILL_OPT="--distill /kaggle/working/teacher.nnue --distill-wdl $DISTILL_WDL"
+    echo "distilling teacher: $DISTILL_RUN/nets/$DISTILL_NET.nnue"
+fi
+EG_OPT="--eg-oversample $EG_OVERSAMPLE"
+
 variants() {   # name: write the net at output scales suited to plain vs threat nets
     local scales="400 250 160"
     [ -n "${THREATS:-}" ] && scales="110 130 145 160"
@@ -60,13 +76,13 @@ THR2_OPT=""; [ "${THR2:-0}" = "1" ] && THR2_OPT="--thr2"
 
 if [ "$SELF_N" != 0 ] && [ "$SKIP_SELF" != 1 ]; then
     echo "=== self: self-play data only"
-    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" \
+    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $DISTILL_OPT $EG_OPT \
         --passes 8 --max-seconds "$(secs "$SELF_HOURS")" --ckpt "$CK/self$TAG.pt" --out "$NETS/self$TAG-s400.nnue" \
         && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, self done"
 fi
 if [ "$LEELA_N" != 0 ]; then
     echo "=== leela: Leela data only"
-    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $THR2_OPT \
+    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $THR2_OPT $DISTILL_OPT $EG_OPT \
         --passes 3 --max-seconds "$(secs "$LEELA_HOURS")" --ckpt "$CK/leela$TAG.pt" --out "$NETS/leela$TAG-s400.nnue" \
         && variants leela$TAG && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, leela done"
 fi

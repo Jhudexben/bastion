@@ -19,7 +19,8 @@ static std::vector<int8_t> table8;     // THR2: rows x NN::hidden (int8, wtScale
 
 // Same cap as tools/train_gpu.py (THREAT_CAP), so engine and trainer see the same features.
 static int capFor(int m) {
-    int c = (m & 1 ? 64 : 0) + (m & 2 ? 64 : 0) + (m & 4 ? 24 : 0) + (m & 8 ? 24 : 0) + (m & 16 ? 8 : 0);
+    int c = (m & 1 ? 64 : 0) + (m & 2 ? 64 : 0) + (m & 4 ? 24 : 0) + (m & 8 ? 24 : 0) + (m & 16 ? 8 : 0)
+          + (m & 32 ? 64 : 0);
     return std::min(160, c);
 }
 
@@ -79,6 +80,52 @@ void copy(ThreatAcc& dst, const ThreatAcc& src) {
     }
 }
 
+// Collapses add and sub feature lists into signed row counts (negative = removed, positive =
+// added). The region-folded R features omit the squares of both pieces, so a move often removes
+// and re-adds the same row; those pairs cancel here and repeated rows need one load instead of
+// several.
+static constexpr int MAX_UNIQUE = Threats::ThreatDelta::MAX_DELTA * 2;
+
+static int dedupeCounts(const uint32_t* addIdx, int nAdd, const uint32_t* subIdx, int nSub,
+                        uint32_t* outIdx, int16_t* outCnt) {
+    const int n = nAdd + nSub;
+    if (n == 0) return 0;
+    int bits = 1;
+    while ((1 << bits) < n * 2) bits++;
+    const int tabSize = 1 << bits, tabMask = tabSize - 1, shift = 32 - bits;
+    uint32_t keys[1024];
+    int16_t vals[1024];
+    uint16_t used[1024];
+    std::memset(keys, 0, sizeof(uint32_t) * size_t(tabSize));
+    int usedN = 0;
+    for (int pass = 0; pass < 2; pass++) {
+        const uint32_t* list = pass == 0 ? subIdx : addIdx;
+        const int cnt = pass == 0 ? nSub : nAdd;
+        const int delta = pass == 0 ? -1 : 1;
+        for (int k = 0; k < cnt; k++) {
+            const uint32_t key = list[k] + 1;
+            int s = int((key * 2654435761u) >> shift);
+            while (keys[s] && keys[s] != key) s = (s + 1) & tabMask;
+            if (!keys[s]) {
+                keys[s] = key;
+                vals[s] = 0;
+                used[usedN++] = uint16_t(s);
+            }
+            vals[s] = int16_t(vals[s] + delta);
+        }
+    }
+    int m = 0;
+    for (int j = 0; j < usedN; j++) {
+        const int s = used[j];
+        if (vals[s] != 0) {
+            outIdx[m] = keys[s] - 1;
+            outCnt[m] = vals[s];
+            m++;
+        }
+    }
+    return m;
+}
+
 #ifdef __AVX2__
 static inline __m256i load8x32(const int16_t* p) {
     return _mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i*)p));
@@ -92,9 +139,22 @@ static inline __m256i load16x16(const int8_t* p) {
 #endif
 
 // THR1: rows are int16 and their sum can leave the int16 range, so totals are int32.
+#ifdef __AVX2__
+template <typename T>
+static inline __m256i loadScaled8x32(const T* p, int c) {
+    const __m256i v = load8x32(p);
+    if (c == 1) return v;
+    if (c == -1) return _mm256_sub_epi32(_mm256_setzero_si256(), v);
+    return _mm256_mullo_epi32(v, _mm256_set1_epi32(c));
+}
+#endif
+
 template <typename T>
 static void sumRowsZeroT(int32_t* dst, const T* tbl, const uint32_t* idx, int n) {
     const int h = NN::hidden;
+    uint32_t uidx[Threats::MAX_ACTIVE];
+    int16_t ucnt[Threats::MAX_ACTIVE];
+    const int un = dedupeCounts(idx, n, nullptr, 0, uidx, ucnt);
     int i = 0;
 #ifdef __AVX2__
     constexpr int BLOCK = 64;
@@ -103,16 +163,17 @@ static void sumRowsZeroT(int32_t* dst, const T* tbl, const uint32_t* idx, int n)
         __m256i r2 = _mm256_setzero_si256(), r3 = _mm256_setzero_si256();
         __m256i r4 = _mm256_setzero_si256(), r5 = _mm256_setzero_si256();
         __m256i r6 = _mm256_setzero_si256(), r7 = _mm256_setzero_si256();
-        for (int k = 0; k < n; k++) {
-            const T* w = tbl + size_t(idx[k]) * h + i;
-            r0 = _mm256_add_epi32(r0, load8x32(w +  0));
-            r1 = _mm256_add_epi32(r1, load8x32(w +  8));
-            r2 = _mm256_add_epi32(r2, load8x32(w + 16));
-            r3 = _mm256_add_epi32(r3, load8x32(w + 24));
-            r4 = _mm256_add_epi32(r4, load8x32(w + 32));
-            r5 = _mm256_add_epi32(r5, load8x32(w + 40));
-            r6 = _mm256_add_epi32(r6, load8x32(w + 48));
-            r7 = _mm256_add_epi32(r7, load8x32(w + 56));
+        for (int k = 0; k < un; k++) {
+            const T* w = tbl + size_t(uidx[k]) * h + i;
+            const int c = ucnt[k];
+            r0 = _mm256_add_epi32(r0, loadScaled8x32(w +  0, c));
+            r1 = _mm256_add_epi32(r1, loadScaled8x32(w +  8, c));
+            r2 = _mm256_add_epi32(r2, loadScaled8x32(w + 16, c));
+            r3 = _mm256_add_epi32(r3, loadScaled8x32(w + 24, c));
+            r4 = _mm256_add_epi32(r4, loadScaled8x32(w + 32, c));
+            r5 = _mm256_add_epi32(r5, loadScaled8x32(w + 40, c));
+            r6 = _mm256_add_epi32(r6, loadScaled8x32(w + 48, c));
+            r7 = _mm256_add_epi32(r7, loadScaled8x32(w + 56, c));
         }
         _mm256_storeu_si256((__m256i*)(dst + i +  0), r0);
         _mm256_storeu_si256((__m256i*)(dst + i +  8), r1);
@@ -125,10 +186,11 @@ static void sumRowsZeroT(int32_t* dst, const T* tbl, const uint32_t* idx, int n)
     }
     for (; i + 16 <= h; i += 16) {
         __m256i r0 = _mm256_setzero_si256(), r1 = _mm256_setzero_si256();
-        for (int k = 0; k < n; k++) {
-            const T* w = tbl + size_t(idx[k]) * h + i;
-            r0 = _mm256_add_epi32(r0, load8x32(w + 0));
-            r1 = _mm256_add_epi32(r1, load8x32(w + 8));
+        for (int k = 0; k < un; k++) {
+            const T* w = tbl + size_t(uidx[k]) * h + i;
+            const int c = ucnt[k];
+            r0 = _mm256_add_epi32(r0, loadScaled8x32(w + 0, c));
+            r1 = _mm256_add_epi32(r1, loadScaled8x32(w + 8, c));
         }
         _mm256_storeu_si256((__m256i*)(dst + i + 0), r0);
         _mm256_storeu_si256((__m256i*)(dst + i + 8), r1);
@@ -136,7 +198,7 @@ static void sumRowsZeroT(int32_t* dst, const T* tbl, const uint32_t* idx, int n)
 #endif
     for (; i < h; i++) {
         int32_t s = 0;
-        for (int k = 0; k < n; k++) s += tbl[size_t(idx[k]) * h + i];
+        for (int k = 0; k < un; k++) s += int(ucnt[k]) * int(tbl[size_t(uidx[k]) * h + i]);
         dst[i] = s;
     }
 }
@@ -145,18 +207,25 @@ static void sumRowsZeroT(int32_t* dst, const T* tbl, const uint32_t* idx, int n)
 // accumulated per instruction into int16 totals.
 static void sumRowsZero8(int16_t* dst, const int8_t* tbl, const uint32_t* idx, int n) {
     const int h = NN::hidden;
+    uint32_t uidx[Threats::MAX_ACTIVE];
+    int16_t ucnt[Threats::MAX_ACTIVE];
+    const int un = dedupeCounts(idx, n, nullptr, 0, uidx, ucnt);
     int i = 0;
 #ifdef __AVX2__
     for (; i + 16 <= h; i += 16) {
         __m256i r = _mm256_setzero_si256();
-        for (int k = 0; k < n; k++)
-            r = _mm256_add_epi16(r, load16x16(tbl + size_t(idx[k]) * h + i));
+        for (int k = 0; k < un; k++) {
+            __m256i v = load16x16(tbl + size_t(uidx[k]) * h + i);
+            const int c = ucnt[k];
+            if (c != 1) v = _mm256_mullo_epi16(v, _mm256_set1_epi16(int16_t(c)));
+            r = _mm256_add_epi16(r, v);
+        }
         _mm256_storeu_si256((__m256i*)(dst + i), r);
     }
 #endif
     for (; i < h; i++) {
         int32_t s = 0;
-        for (int k = 0; k < n; k++) s += tbl[size_t(idx[k]) * h + i];
+        for (int k = 0; k < un; k++) s += int(ucnt[k]) * int(tbl[size_t(uidx[k]) * h + i]);
         dst[i] = int16_t(s);
     }
 }
@@ -166,6 +235,13 @@ static void applyViewDeltaT(int32_t* dst, const int32_t* src, const T* tbl,
                             const uint32_t* addIdx, int nAdd,
                             const uint32_t* subIdx, int nSub) {
     const int h = NN::hidden;
+    uint32_t uidx[MAX_UNIQUE];
+    int16_t ucnt[MAX_UNIQUE];
+    const int un = dedupeCounts(addIdx, nAdd, subIdx, nSub, uidx, ucnt);
+    if (un == 0) {
+        std::memcpy(dst, src, sizeof(int32_t) * size_t(h));
+        return;
+    }
     int i = 0;
 #ifdef __AVX2__
     constexpr int BLOCK = 64;
@@ -178,27 +254,17 @@ static void applyViewDeltaT(int32_t* dst, const int32_t* src, const T* tbl,
         __m256i r5 = _mm256_loadu_si256((const __m256i*)(src + i + 40));
         __m256i r6 = _mm256_loadu_si256((const __m256i*)(src + i + 48));
         __m256i r7 = _mm256_loadu_si256((const __m256i*)(src + i + 56));
-        for (int k = 0; k < nAdd; k++) {
-            const T* w = tbl + size_t(addIdx[k]) * h + i;
-            r0 = _mm256_add_epi32(r0, load8x32(w +  0));
-            r1 = _mm256_add_epi32(r1, load8x32(w +  8));
-            r2 = _mm256_add_epi32(r2, load8x32(w + 16));
-            r3 = _mm256_add_epi32(r3, load8x32(w + 24));
-            r4 = _mm256_add_epi32(r4, load8x32(w + 32));
-            r5 = _mm256_add_epi32(r5, load8x32(w + 40));
-            r6 = _mm256_add_epi32(r6, load8x32(w + 48));
-            r7 = _mm256_add_epi32(r7, load8x32(w + 56));
-        }
-        for (int k = 0; k < nSub; k++) {
-            const T* w = tbl + size_t(subIdx[k]) * h + i;
-            r0 = _mm256_sub_epi32(r0, load8x32(w +  0));
-            r1 = _mm256_sub_epi32(r1, load8x32(w +  8));
-            r2 = _mm256_sub_epi32(r2, load8x32(w + 16));
-            r3 = _mm256_sub_epi32(r3, load8x32(w + 24));
-            r4 = _mm256_sub_epi32(r4, load8x32(w + 32));
-            r5 = _mm256_sub_epi32(r5, load8x32(w + 40));
-            r6 = _mm256_sub_epi32(r6, load8x32(w + 48));
-            r7 = _mm256_sub_epi32(r7, load8x32(w + 56));
+        for (int k = 0; k < un; k++) {
+            const T* w = tbl + size_t(uidx[k]) * h + i;
+            const int c = ucnt[k];
+            r0 = _mm256_add_epi32(r0, loadScaled8x32(w +  0, c));
+            r1 = _mm256_add_epi32(r1, loadScaled8x32(w +  8, c));
+            r2 = _mm256_add_epi32(r2, loadScaled8x32(w + 16, c));
+            r3 = _mm256_add_epi32(r3, loadScaled8x32(w + 24, c));
+            r4 = _mm256_add_epi32(r4, loadScaled8x32(w + 32, c));
+            r5 = _mm256_add_epi32(r5, loadScaled8x32(w + 40, c));
+            r6 = _mm256_add_epi32(r6, loadScaled8x32(w + 48, c));
+            r7 = _mm256_add_epi32(r7, loadScaled8x32(w + 56, c));
         }
         _mm256_storeu_si256((__m256i*)(dst + i +  0), r0);
         _mm256_storeu_si256((__m256i*)(dst + i +  8), r1);
@@ -212,15 +278,11 @@ static void applyViewDeltaT(int32_t* dst, const int32_t* src, const T* tbl,
     for (; i + 16 <= h; i += 16) {
         __m256i r0 = _mm256_loadu_si256((const __m256i*)(src + i + 0));
         __m256i r1 = _mm256_loadu_si256((const __m256i*)(src + i + 8));
-        for (int k = 0; k < nAdd; k++) {
-            const T* w = tbl + size_t(addIdx[k]) * h + i;
-            r0 = _mm256_add_epi32(r0, load8x32(w + 0));
-            r1 = _mm256_add_epi32(r1, load8x32(w + 8));
-        }
-        for (int k = 0; k < nSub; k++) {
-            const T* w = tbl + size_t(subIdx[k]) * h + i;
-            r0 = _mm256_sub_epi32(r0, load8x32(w + 0));
-            r1 = _mm256_sub_epi32(r1, load8x32(w + 8));
+        for (int k = 0; k < un; k++) {
+            const T* w = tbl + size_t(uidx[k]) * h + i;
+            const int c = ucnt[k];
+            r0 = _mm256_add_epi32(r0, loadScaled8x32(w + 0, c));
+            r1 = _mm256_add_epi32(r1, loadScaled8x32(w + 8, c));
         }
         _mm256_storeu_si256((__m256i*)(dst + i + 0), r0);
         _mm256_storeu_si256((__m256i*)(dst + i + 8), r1);
@@ -228,36 +290,52 @@ static void applyViewDeltaT(int32_t* dst, const int32_t* src, const T* tbl,
 #endif
     for (; i < h; i++) {
         int32_t s = src[i];
-        for (int k = 0; k < nAdd; k++) s += tbl[size_t(addIdx[k]) * h + i];
-        for (int k = 0; k < nSub; k++) s -= tbl[size_t(subIdx[k]) * h + i];
+        for (int k = 0; k < un; k++) s += int(ucnt[k]) * int(tbl[size_t(uidx[k]) * h + i]);
         dst[i] = s;
     }
 }
 
 // THR2: 16 int8 weights per instruction accumulated in int16 lanes. The delta stays within
 // MAX_DELTA * 128 < 32768, and src + delta is the child's true total (<= cap rows * 126),
-// so neither intermediate can overflow. The table is larger than the cache, so rows are
-// walked in 64-column blocks and the next block of every row is prefetched while the
-// current one is being accumulated.
+// so neither intermediate can overflow. Rows are deduplicated with signed counts, and since
+// the table is larger than the cache, rows are walked in 64-column blocks with the next block
+// of every unique row prefetched while the current one is being accumulated.
 static void applyViewDelta8(int16_t* dst, const int16_t* src, const int8_t* tbl,
                             const uint32_t* addIdx, int nAdd,
                             const uint32_t* subIdx, int nSub) {
     const int h = NN::hidden;
+    uint32_t uidx[MAX_UNIQUE];
+    int16_t ucnt[MAX_UNIQUE];
+    const int un = dedupeCounts(addIdx, nAdd, subIdx, nSub, uidx, ucnt);
+    if (un == 0) {
+        std::memcpy(dst, src, sizeof(int16_t) * size_t(h));
+        return;
+    }
     int i = 0;
 #ifdef __AVX2__
-    const int8_t* pa[Threats::ThreatDelta::MAX_DELTA];
-    const int8_t* pb[Threats::ThreatDelta::MAX_DELTA];
-    for (int k = 0; k < nAdd; k++) pa[k] = tbl + size_t(addIdx[k]) * h;
-    for (int k = 0; k < nSub; k++) pb[k] = tbl + size_t(subIdx[k]) * h;
+    const int8_t *p1[MAX_UNIQUE], *pm[MAX_UNIQUE], *px[MAX_UNIQUE];
+    int16_t cx[MAX_UNIQUE];
+    int n1 = 0, nm = 0, nx = 0;
+    for (int k = 0; k < un; k++) {
+        const int8_t* row = tbl + size_t(uidx[k]) * h;
+        const int c = ucnt[k];
+        if (c == 1) p1[n1++] = row;
+        else if (c == -1) pm[nm++] = row;
+        else { px[nx] = row; cx[nx] = int16_t(c); nx++; }
+    }
     for (; i + 64 <= h; i += 64) {
         if (i + 64 < h) {
-            for (int k = 0; k < nAdd; k++) _mm_prefetch((const char*)(pa[k] + i + 64), _MM_HINT_T0);
-            for (int k = 0; k < nSub; k++) _mm_prefetch((const char*)(pb[k] + i + 64), _MM_HINT_T0);
+            for (int k = 0; k < n1; k++) _mm_prefetch((const char*)(p1[k] + i + 64), _MM_HINT_T0);
+            for (int k = 0; k < nm; k++) _mm_prefetch((const char*)(pm[k] + i + 64), _MM_HINT_T0);
+            for (int k = 0; k < nx; k++) _mm_prefetch((const char*)(px[k] + i + 64), _MM_HINT_T0);
         }
         for (int j = i; j < i + 64; j += 16) {
             __m256i d = _mm256_setzero_si256();
-            for (int k = 0; k < nAdd; k++) d = _mm256_add_epi16(d, load16x16(pa[k] + j));
-            for (int k = 0; k < nSub; k++) d = _mm256_sub_epi16(d, load16x16(pb[k] + j));
+            for (int k = 0; k < n1; k++) d = _mm256_add_epi16(d, load16x16(p1[k] + j));
+            for (int k = 0; k < nm; k++) d = _mm256_sub_epi16(d, load16x16(pm[k] + j));
+            for (int k = 0; k < nx; k++)
+                d = _mm256_add_epi16(d, _mm256_mullo_epi16(load16x16(px[k] + j),
+                                                           _mm256_set1_epi16(cx[k])));
             __m256i s = _mm256_loadu_si256((const __m256i*)(src + j));
             _mm256_storeu_si256((__m256i*)(dst + j), _mm256_add_epi16(s, d));
         }
@@ -265,8 +343,7 @@ static void applyViewDelta8(int16_t* dst, const int16_t* src, const int8_t* tbl,
 #endif
     for (; i < h; i++) {
         int32_t s = src[i];
-        for (int k = 0; k < nAdd; k++) s += tbl[size_t(addIdx[k]) * h + i];
-        for (int k = 0; k < nSub; k++) s -= tbl[size_t(subIdx[k]) * h + i];
+        for (int k = 0; k < un; k++) s += int(ucnt[k]) * int(tbl[size_t(uidx[k]) * h + i]);
         dst[i] = int16_t(s);
     }
 }

@@ -31,3 +31,14 @@ Measured per middlegame position: A 24 active, B 24, C 7.5, D 7, E 0.5; all toge
 Trainer: --threats letters adds a zero-initialised table, so a threat net starts as the plain net.
 threat_test job trains plain, A, AB, AC, AD, AE and ABCDE on the same 600M Leela positions with the
 same validation set and compares the losses. Engine support only for the winner.
+
+Update 2026-12-22: group R = group A with the victim square folded into its 2x2 board region
+(12 x 12 x 16 = 2,304 features), so the chosen CDR set (C+D+R, mask 44) has 3,936 rows instead of
+the 12,384 of ACDE and fits in cache. Threat totals support int16 rows (THR1) and int8 rows
+(THR2, QA/4, wtScale 4); CDR THR2 at H512 is about 2 MB. The incremental update cancels rows that
+are both removed and added (common with R) and multiplies remaining rows by their signed count,
+which removes about 38% of row loads while staying bit-exact. Dual-net: a small H<=128 net can
+carry an uncertainty head (BST4 extra output) distilled from the big network; the search gate
+uses SmallGateBase + SmallGateK * predicted error instead of the fixed 180 cp margin.
+Threat-delta correction history (ThrCorr, default 0) keys a correction table by the threat-row
+delta of the move played; it is queued for an SPRT.

@@ -85,6 +85,7 @@ private:
     int16_t capHist[12][64][6];         // how well a capture did: moving piece, target square, victim
     int16_t corrPawn[2][16384];         // learned error of the static evaluation, by pawn structure
     int16_t corrNonPawn[2][2][16384];   // learned error by side's non-pawn piece configuration
+    int16_t corrThrDelta[2][16384];     // learned error by the threat-row delta of the move played
     int stPiece[MAX_PLY + 4], stTo[MAX_PLY + 4];   // move played at each ply (index ply + 2), -1 if none
     Move excluded[MAX_PLY + 4];         // move left out during a singular-extension test
     int rootDepth = 0;

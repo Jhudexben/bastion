@@ -34,6 +34,8 @@ struct Position : Board {
     mutable SmallNN::Accumulator smallAcc;
     mutable ThreatNet::ThreatAcc tacc;
     mutable int nThreats = 0;
+    mutable uint16_t thrDeltaKey = 0;   // fingerprint of the threat rows added/removed by the last move
+    mutable bool thrDeltaOk = false;
     mutable bool accOk = true;
     mutable bool smallOk = true;
     const Position* accParent = nullptr;
@@ -43,6 +45,7 @@ struct Position : Board {
     Position() = default;
     // Ordinary copy: a complete, independent position.
     Position(const Position& o) : Board(o), accOk(true), smallOk(true) {
+        thrDeltaKey = o.thrDeltaKey; thrDeltaOk = o.thrDeltaOk;
         if (NN::loaded) {
             o.ensureAcc();
             acc = o.acc;
@@ -65,6 +68,7 @@ struct Position : Board {
                 smallAcc = o.smallAcc;
             }
             Board::operator=(o);
+            thrDeltaKey = o.thrDeltaKey; thrDeltaOk = o.thrDeltaOk;
             accOk = true; smallOk = true; accParent = nullptr; nChanges = 0;
         }
         return *this;

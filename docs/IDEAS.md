@@ -172,3 +172,7 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   takes a start-position file); relabelled at 30k nodes; deep-crit with orig-crit control.
 - 2026-11-29: threat inputs started (docs/THREATS.md): feature extractor done, 24 active features per
   middlegame position, 0.57 us per position. Trainer and engine support next.
+- 2026-12-22: threat speed and dual-net upgrades (docs/THREATS.md): region-folded R features (CDR
+  mask, 3,936 rows), THR2 int8 table, count-cancelled incremental threat updates, distilled small
+  network with a learned uncertainty gate, CDR H512/H256 THR2 retrains, and ThrCorr (threat-delta
+  correction history, off by default) queued for SPRT.

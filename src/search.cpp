@@ -55,6 +55,7 @@ void Searcher::clearHistories() {
     std::memset(capHist, 0, sizeof(capHist));
     std::memset(corrPawn, 0, sizeof(corrPawn));
     std::memset(corrNonPawn, 0, sizeof(corrNonPawn));
+    std::memset(corrThrDelta, 0, sizeof(corrThrDelta));
 #ifdef IDEA_S2
     std::memset(threatHist, 0, sizeof(threatHist));
 #endif
@@ -313,6 +314,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         int corr = corrPawn[pos.stm][pIdx]
                  + corrNonPawn[pos.stm][WHITE][wIdx]
                  + corrNonPawn[pos.stm][BLACK][bIdx];
+        if (pos.thrDeltaOk) corr += corrThrDelta[pos.stm][pos.thrDeltaKey] * TV(T_THR_CORR) / 100;
         staticEval = std::clamp(staticEval + corr / TV(T_CORR_DIV), -MATE_BOUND + 1, MATE_BOUND - 1);
     }
     const int corrEval = staticEval;
@@ -563,6 +565,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         updCorr(corrPawn[pos.stm][pIdx]);
         updCorr(corrNonPawn[pos.stm][WHITE][wIdx]);
         updCorr(corrNonPawn[pos.stm][BLACK][bIdx]);
+        if (pos.thrDeltaOk && TV(T_THR_CORR) > 0) updCorr(corrThrDelta[pos.stm][pos.thrDeltaKey]);
 #ifdef IDEA_S2
         int t = (threatHist[pos.stm][tIdx] * (256 - w) + diff * w) / 256;
         threatHist[pos.stm][tIdx] = int16_t(std::clamp(t, -12000, 12000));

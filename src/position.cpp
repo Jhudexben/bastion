@@ -103,6 +103,22 @@ void Position::checkKeys() const {
 }
 #endif
 
+static inline uint16_t threatDeltaFingerprint(const Threats::ThreatDelta& d) {
+    auto mix = [](uint32_t x) {
+        x = (x + 1u) * 2654435761u;
+        x ^= x >> 15;
+        return (x * 2246822519u) ^ (x >> 13);
+    };
+    uint32_t add = 0, sub = 0;
+    for (int i = 0; i < d.nAdd; i++) add += mix(d.addW[i]) ^ (mix(d.addB[i]) * 3u);
+    for (int i = 0; i < d.nSub; i++) sub += mix(d.subW[i]) ^ (mix(d.subB[i]) * 3u);
+    uint32_t h = add * 3266489917u ^ sub * 668265263u;
+    h ^= h >> 16;
+    h *= 2246822519u;
+    h ^= h >> 13;
+    return uint16_t(h);
+}
+
 void Position::ensureAcc() const {
     if (accOk) return;
     const int kw = bb(WHITE, KING) ? kingSq(WHITE) : 4, kb = bb(BLACK, KING) ? kingSq(BLACK) : 60;
@@ -110,6 +126,7 @@ void Position::ensureAcc() const {
         NN::refresh(acc, 0, board, kw);
         NN::refresh(acc, 1, board, kb);
         if (ThreatNet::loaded) ThreatNet::refresh(tacc, board, pieces, colors, nThreats);
+        thrDeltaOk = false;
         accOk = true;
         return;
     }
@@ -129,6 +146,7 @@ void Position::ensureAcc() const {
         else NN::apply(acc, accParent->acc, v, k, adds, subs);
     }
     if (ThreatNet::loaded) {
+        thrDeltaOk = false;
         if (nChanges == 0) {
             ThreatNet::copy(tacc, accParent->tacc);
             nThreats = accParent->nThreats;
@@ -147,6 +165,8 @@ void Position::ensureAcc() const {
             } else {
                 ThreatNet::applyDelta(tacc, accParent->tacc, d);
                 nThreats = nextN;
+                thrDeltaKey = threatDeltaFingerprint(d);
+                thrDeltaOk = true;
             }
         }
     }

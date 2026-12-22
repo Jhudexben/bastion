@@ -10,6 +10,7 @@ static int B_SIZE = 0;
 static const int C_SIZE = 2 * 12 * 8 * 4;
 static const int D_SIZE = 6 * 12 * 12;
 static const int E_SIZE = 12 * 64 * 2;
+static const int R_SIZE = 12 * 12 * 16;
 static const int VALUE[6] = {1, 3, 3, 5, 9, 100};
 static const int DIR[3][3] = {{0, 1, 2}, {3, -1, 4}, {5, 6, 7}};
 static const int DIR_FLIP[8] = {5, 6, 7, 3, 4, 0, 1, 2};
@@ -33,8 +34,11 @@ void init() {
 int count(int mask) {
     init();
     return (mask & GA ? A_SIZE : 0) + (mask & GB ? B_SIZE : 0) + (mask & GC ? C_SIZE : 0)
-         + (mask & GD ? D_SIZE : 0) + (mask & GE ? E_SIZE : 0);
+         + (mask & GD ? D_SIZE : 0) + (mask & GE ? E_SIZE : 0) + (mask & GR ? R_SIZE : 0);
 }
+
+// 2x2 block of a square: (rank / 2) * 4 + (file / 2). Flipping ranks maps block r to 3 - r.
+static inline int regionOf(int sq) { return ((sq >> 4) << 2) | ((sq >> 1) & 3); }
 
 static inline int flipPiece(int p) { return p < 6 ? p + 6 : p - 6; }
 
@@ -53,9 +57,9 @@ static inline U64 attackersOf(const U64 pieces[6], const U64 colors[2], U64 occ,
          | (rookAttacks(sq, occ) & (pieces[ROOK] | pieces[QUEEN]));
 }
 
-// Emits Group A and/or B features for attacker (pa on s) -> target (pt on t).
+// Emits Group A, B and/or R features for attacker (pa on s) -> target (pt on t).
 template <typename Emit>
-static inline void emitAB(int mask, int offB, int pa, int s, int pt, int t, Emit&& emit) {
+static inline void emitAB(int mask, int offB, int offR, int pa, int s, int pt, int t, Emit&& emit) {
     const int fpa = flipPiece(pa), fpt = flipPiece(pt), ft = t ^ 56;
     if (mask & GA)
         emit(uint32_t((pa * 12 + pt) * 64 + t),
@@ -67,6 +71,9 @@ static inline void emitAB(int mask, int offB, int pa, int s, int pt, int t, Emit
         emit(uint32_t(offB + (bOffset[pa][s] + localW) * 12 + pt),
              uint32_t(offB + (bOffset[fpa][fs] + localB) * 12 + fpt));
     }
+    if (mask & GR)
+        emit(uint32_t(offR + (pa * 12 + pt) * 16 + regionOf(t)),
+             uint32_t(offR + (fpa * 12 + fpt) * 16 + regionOf(ft)));
 }
 
 // Emits Group D (pins and x-rays) for slider `pa` on square `s`.
@@ -143,6 +150,7 @@ int features(const uint8_t board[64], U64 occ, int view, int mask, uint32_t* out
     const int offC = offB + (mask & GB ? B_SIZE : 0);
     const int offD = offC + (mask & GC ? C_SIZE : 0);
     const int offE = offD + (mask & GD ? D_SIZE : 0);
+    const int offR = offE + (mask & GE ? E_SIZE : 0);
 
     U64 attBy[2] = {0, 0};
     int cheapestBy[2][64];
@@ -158,16 +166,18 @@ int features(const uint8_t board[64], U64 occ, int view, int mask, uint32_t* out
             for (U64 a = att; a;) { int t = popLsb(a); if (v < cheapestBy[c][t]) cheapestBy[c][t] = v; }
         }
         const int ra = rel(pa), rs = rsq(s);
-        if (mask & (GA | GB)) {
+        if (mask & (GA | GB | GR)) {
             for (U64 a = att & occ; a;) {
                 int t = popLsb(a);
                 const int rv = rel(board[t]);
-                if (mask & GA) push((ra * 12 + rv) * 64 + rsq(t));
+                const int rt = rsq(t);
+                if (mask & GA) push((ra * 12 + rv) * 64 + rt);
                 if (mask & GB) {
                     U64 reach = bReach[ra][rs];
-                    int local = popcount(reach & ((1ULL << rsq(t)) - 1));
+                    int local = popcount(reach & ((1ULL << rt) - 1));
                     push(offB + (bOffset[ra][rs] + local) * 12 + rv);
                 }
+                if (mask & GR) push(offR + (ra * 12 + rv) * 16 + regionOf(rt));
             }
         }
         if ((mask & GD) && pieceType(pa) >= BISHOP && pieceType(pa) <= QUEEN) {
@@ -236,6 +246,7 @@ int featuresBoth(const uint8_t board[64], const U64 pieces[6], const U64 colors[
     const int offC = offB + (mask & GB ? B_SIZE : 0);
     const int offD = offC + (mask & GC ? C_SIZE : 0);
     const int offE = offD + (mask & GD ? D_SIZE : 0);
+    const int offR = offE + (mask & GE ? E_SIZE : 0);
     int n = 0;
     auto push = [&](uint32_t fw, uint32_t fb) {
         if (n < cap) { outW[n] = fw; outB[n] = fb; }
@@ -246,10 +257,10 @@ int featuresBoth(const uint8_t board[64], const U64 pieces[6], const U64 colors[
         const int s = popLsb(b);
         const int pa = board[s];
         const U64 att = attacksOf(pa, s, occ);
-        if (mask & (GA | GB)) {
+        if (mask & (GA | GB | GR)) {
             for (U64 a = att & occ; a;) {
                 const int t = popLsb(a);
-                emitAB(mask, offB, pa, s, board[t], t, push);
+                emitAB(mask, offB, offR, pa, s, board[t], t, push);
             }
         }
         if ((mask & GD) && pieceType(pa) >= BISHOP && pieceType(pa) <= QUEEN)
@@ -293,7 +304,8 @@ static void diffT(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pCol
     const int offC = offB + (MASK & GB ? B_SIZE : 0);
     const int offD = offC + (MASK & GC ? C_SIZE : 0);
     const int offE = offD + (MASK & GD ? D_SIZE : 0);
-    constexpr bool needAB = (MASK & (GA | GB)) != 0;
+    const int offR = offE + (MASK & GE ? E_SIZE : 0);
+    constexpr bool needAB = (MASK & (GA | GB | GR)) != 0;
     constexpr bool needAttUnion = (MASK & (GC | GE)) != 0;
 
     auto pushSub = [&](uint32_t fw, uint32_t fb) {
@@ -336,7 +348,7 @@ static void diffT(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pCol
             if constexpr (needAB) {
                 for (U64 a = att & occP; a;) {
                     const int t = popLsb(a);
-                    emitAB(MASK, offB, pa, s, pBoard[t], t, pushSub);
+                    emitAB(MASK, offB, offR, pa, s, pBoard[t], t, pushSub);
                 }
             }
         }
@@ -348,7 +360,7 @@ static void diffT(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pCol
             if constexpr (needAB) {
                 for (U64 a = att & occC; a;) {
                     const int t = popLsb(a);
-                    emitAB(MASK, offB, pa, s, cBoard[t], t, pushAdd);
+                    emitAB(MASK, offB, offR, pa, s, cBoard[t], t, pushAdd);
                 }
             }
         }
@@ -363,11 +375,11 @@ static void diffT(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pCol
             if constexpr (needAB) {
                 for (U64 a = lost & occP & ~touchedSq; a;) {
                     const int t = popLsb(a);
-                    emitAB(MASK, offB, pa, s, pBoard[t], t, pushSub);
+                    emitAB(MASK, offB, offR, pa, s, pBoard[t], t, pushSub);
                 }
                 for (U64 a = gain & occC & ~touchedSq; a;) {
                     const int t = popLsb(a);
-                    emitAB(MASK, offB, pa, s, cBoard[t], t, pushAdd);
+                    emitAB(MASK, offB, offR, pa, s, cBoard[t], t, pushAdd);
                 }
             }
         }
@@ -381,7 +393,7 @@ static void diffT(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pCol
             const int pt = pBoard[t];
             for (U64 a = attackersOf(pPieces, pColors, occP, t) & ~movedP; a;) {
                 const int s = popLsb(a);
-                emitAB(MASK, offB, pBoard[s], s, pt, t, pushSub);
+                emitAB(MASK, offB, offR, pBoard[s], s, pt, t, pushSub);
             }
         }
         for (U64 b = movedC; b;) {
@@ -389,7 +401,7 @@ static void diffT(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pCol
             const int pt = cBoard[t];
             for (U64 a = attackersOf(cPieces, cColors, occC, t) & ~movedC; a;) {
                 const int s = popLsb(a);
-                emitAB(MASK, offB, cBoard[s], s, pt, t, pushAdd);
+                emitAB(MASK, offB, offR, cBoard[s], s, pt, t, pushAdd);
             }
         }
     }
@@ -465,17 +477,17 @@ static void diffT(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pCol
 void diff(const uint8_t pBoard[64], const U64 pPieces[6], const U64 pColors[2],
           const uint8_t cBoard[64], const U64 cPieces[6], const U64 cColors[2],
           U64 touchedSq, U64 dirtyOcc, int mask, ThreatDelta& out) {
-    switch (mask & 31) {
+    switch (mask & 63) {
 #define BASTION_DIFF(m) \
         case m: diffT<m>(pBoard, pPieces, pColors, cBoard, cPieces, cColors, touchedSq, dirtyOcc, out); break;
-        BASTION_DIFF(0)  BASTION_DIFF(1)  BASTION_DIFF(2)  BASTION_DIFF(3)
-        BASTION_DIFF(4)  BASTION_DIFF(5)  BASTION_DIFF(6)  BASTION_DIFF(7)
-        BASTION_DIFF(8)  BASTION_DIFF(9)  BASTION_DIFF(10) BASTION_DIFF(11)
-        BASTION_DIFF(12) BASTION_DIFF(13) BASTION_DIFF(14) BASTION_DIFF(15)
-        BASTION_DIFF(16) BASTION_DIFF(17) BASTION_DIFF(18) BASTION_DIFF(19)
-        BASTION_DIFF(20) BASTION_DIFF(21) BASTION_DIFF(22) BASTION_DIFF(23)
-        BASTION_DIFF(24) BASTION_DIFF(25) BASTION_DIFF(26) BASTION_DIFF(27)
-        BASTION_DIFF(28) BASTION_DIFF(29) BASTION_DIFF(30) BASTION_DIFF(31)
+        BASTION_DIFF(0)  BASTION_DIFF(1)  BASTION_DIFF(2)  BASTION_DIFF(3)  BASTION_DIFF(4)  BASTION_DIFF(5)  BASTION_DIFF(6)  BASTION_DIFF(7)
+        BASTION_DIFF(8)  BASTION_DIFF(9)  BASTION_DIFF(10)  BASTION_DIFF(11)  BASTION_DIFF(12)  BASTION_DIFF(13)  BASTION_DIFF(14)  BASTION_DIFF(15)
+        BASTION_DIFF(16)  BASTION_DIFF(17)  BASTION_DIFF(18)  BASTION_DIFF(19)  BASTION_DIFF(20)  BASTION_DIFF(21)  BASTION_DIFF(22)  BASTION_DIFF(23)
+        BASTION_DIFF(24)  BASTION_DIFF(25)  BASTION_DIFF(26)  BASTION_DIFF(27)  BASTION_DIFF(28)  BASTION_DIFF(29)  BASTION_DIFF(30)  BASTION_DIFF(31)
+        BASTION_DIFF(32)  BASTION_DIFF(33)  BASTION_DIFF(34)  BASTION_DIFF(35)  BASTION_DIFF(36)  BASTION_DIFF(37)  BASTION_DIFF(38)  BASTION_DIFF(39)
+        BASTION_DIFF(40)  BASTION_DIFF(41)  BASTION_DIFF(42)  BASTION_DIFF(43)  BASTION_DIFF(44)  BASTION_DIFF(45)  BASTION_DIFF(46)  BASTION_DIFF(47)
+        BASTION_DIFF(48)  BASTION_DIFF(49)  BASTION_DIFF(50)  BASTION_DIFF(51)  BASTION_DIFF(52)  BASTION_DIFF(53)  BASTION_DIFF(54)  BASTION_DIFF(55)
+        BASTION_DIFF(56)  BASTION_DIFF(57)  BASTION_DIFF(58)  BASTION_DIFF(59)  BASTION_DIFF(60)  BASTION_DIFF(61)  BASTION_DIFF(62)  BASTION_DIFF(63)
 #undef BASTION_DIFF
     }
 }

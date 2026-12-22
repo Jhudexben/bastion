@@ -14,11 +14,14 @@ bool loaded = false;
 int hidden = 0;
 int buckets = 1;
 int inBuckets = 1;
+int heads = 0;
 
 static int16_t W1[MAX_IN_BUCKETS * 768][MAX_HIDDEN];
 static int16_t B1[MAX_HIDDEN];
 static int16_t W2[MAX_BUCKETS][2 * MAX_HIDDEN];
 static int32_t B2[MAX_BUCKETS];
+alignas(32) static int16_t W2H[2][MAX_BUCKETS][2 * MAX_HIDDEN];
+static int32_t B2H[2][MAX_BUCKETS];
 static int32_t outScale = 400;
 
 struct CacheEntry {
@@ -38,6 +41,8 @@ static int bucketOf(int ks) {
 }
 
 bool loadMemory(const unsigned char* d, size_t size) {
+    loaded = false;
+    heads = 0;
     int32_t h = 0, nb = 1, sc = 400, ib = 1, nh = 0;
     size_t head = 8;
     if (size < 16) return false;
@@ -66,7 +71,12 @@ bool loadMemory(const unsigned char* d, size_t size) {
     for (size_t i = 0; i < rows; i++) { std::memcpy(W1[i], p, size_t(h) * 2); p += size_t(h) * 2; }
     std::memcpy(B1, p, size_t(h) * 2); p += size_t(h) * 2;
     for (int k = 0; k < nb; k++) { std::memcpy(W2[k], p, size_t(h) * 4); p += size_t(h) * 4; }
-    std::memcpy(B2, p, size_t(nb) * 4);
+    std::memcpy(B2, p, size_t(nb) * 4); p += size_t(nb) * 4;
+    for (int x = 0; x < nh; x++) {
+        for (int k = 0; k < nb; k++) { std::memcpy(W2H[x][k], p, size_t(h) * 4); p += size_t(h) * 4; }
+        std::memcpy(B2H[x], p, size_t(nb) * 4); p += size_t(nb) * 4;
+    }
+    heads = nh;
     hidden = h; buckets = nb; outScale = sc; inBuckets = ib;
     std::memset(cache, 0, sizeof(cache));
     loaded = true;
@@ -174,11 +184,9 @@ void apply(Accumulator& dst, const Accumulator& src, int view, int kingSq,
         out[i] = int16_t(in[i] + a0[i] + a1[i] - s0[i] - s1[i]);
 }
 
-int evaluate(const Accumulator& acc, int stm, int pieceCount) {
-    int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
+static int outputOf(const Accumulator& acc, int stm, const int16_t* w, int32_t bias) {
     const int16_t* us = acc.v[stm];
     const int16_t* them = acc.v[stm ^ 1];
-    const int16_t* w = W2[k];
     int64_t sum = 0;
     int i = 0;
 #ifdef __AVX2__
@@ -201,7 +209,18 @@ int evaluate(const Accumulator& acc, int stm, int pieceCount) {
         int32_t b = std::clamp<int32_t>(them[i], 0, QA);
         sum += a * w[i] * a + b * w[hidden + i] * b;
     }
-    return int((sum / QA + B2[k]) * outScale / (QA * QB));
+    return int((sum / QA + bias) * outScale / (QA * QB));
+}
+
+int evaluate(const Accumulator& acc, int stm, int pieceCount) {
+    int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
+    return outputOf(acc, stm, W2[k], B2[k]);
+}
+
+int evaluateHead(const Accumulator& acc, int stm, int pieceCount, int head) {
+    if (head < 0 || head >= heads) return 0;
+    int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
+    return outputOf(acc, stm, W2H[head][k], B2H[head][k]);
 }
 
 }

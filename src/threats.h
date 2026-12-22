@@ -1,6 +1,6 @@
 // Threat features for the evaluation network ("threat inputs").
 //
-// Feature groups, chosen with a mask (bit 0 = A ... bit 4 = E). All are seen from one side's
+// Feature groups, chosen with a mask (bit 0 = A ... bit 5 = R). All are seen from one side's
 // point of view: for Black's view colours are swapped and the board is flipped, as for the
 // piece-square features. Pieces are relative: 0-5 the viewer's, 6-11 the opponent's.
 //   A  attacker piece -> attacked piece on square                       12 x 12 x 64
@@ -12,13 +12,15 @@
 //      (slider, piece in between, piece behind)                          6 x 12 x 12
 //   E  loose pieces: a piece attacked by a cheaper enemy piece, or attacked and not defended:
 //      (piece, square, which of the two)                                 12 x 64 x 2
+//   R  like A with the victim square replaced by its 2x2 board region, a quarter of the rows:
+//      (attacker, victim, victim region)                                 12 x 12 x 16
 #pragma once
 #include <cstdint>
 #include "types.h"
 
 namespace Threats {
 constexpr int MAX_ACTIVE = 256;
-enum Group { GA = 1, GB = 2, GC = 4, GD = 8, GE = 16 };
+enum Group { GA = 1, GB = 2, GC = 4, GD = 8, GE = 16, GR = 32 };
 
 struct ThreatDelta {
     static constexpr int MAX_DELTA = 192;

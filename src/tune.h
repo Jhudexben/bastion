@@ -15,9 +15,12 @@ enum {
     T_ASP,                       // aspiration window
     T_QS_DELTA,                  // quiescence delta margin
     T_CORR_DIV,                  // correction history divisor
+    T_THR_CORR,                  // threat-delta correction history weight, percent
     T_DRAW_AV,                   // draw aversion: centipawns per unit of predicted draw chance (needs a BST4 net)
     T_UNC_K,                     // pruning margins widened by this percent of predicted uncertainty
     T_SMALL_MARGIN,              // dual-net gate margin around [alpha, beta] to skip big net eval
+    T_SMALL_GATE_BASE,           // learned gate: fixed margin floor (with a small net that has an uncertainty head)
+    T_SMALL_GATE_K,              // learned gate: percent of predicted error added to the floor
     T_COUNT
 };
 
