@@ -310,11 +310,13 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     const int pIdx = int(pos.pawnKey >> 50);
     const int wIdx = int(pos.nonPawnKey[WHITE] >> 50);
     const int bIdx = int(pos.nonPawnKey[BLACK] >> 50);
+    const int tdIdx = pos.thrDeltaKey & (THR_CORR_SIZE - 1);
+    const bool useThrCorr = TV(T_THR_CORR) > 0 && ThreatNet::loaded && pos.accOk && pos.thrDeltaOk;
     if (!inCheck && !usedFast) {
         int corr = corrPawn[pos.stm][pIdx]
                  + corrNonPawn[pos.stm][WHITE][wIdx]
                  + corrNonPawn[pos.stm][BLACK][bIdx];
-        if (pos.thrDeltaOk) corr += corrThrDelta[pos.stm][pos.thrDeltaKey] * TV(T_THR_CORR) / 100;
+        if (useThrCorr) corr += corrThrDelta[pos.stm][tdIdx] * TV(T_THR_CORR) / 100;
         staticEval = std::clamp(staticEval + corr / TV(T_CORR_DIV), -MATE_BOUND + 1, MATE_BOUND - 1);
     }
     const int corrEval = staticEval;
@@ -565,7 +567,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
         updCorr(corrPawn[pos.stm][pIdx]);
         updCorr(corrNonPawn[pos.stm][WHITE][wIdx]);
         updCorr(corrNonPawn[pos.stm][BLACK][bIdx]);
-        if (pos.thrDeltaOk && TV(T_THR_CORR) > 0) updCorr(corrThrDelta[pos.stm][pos.thrDeltaKey]);
+        if (useThrCorr) updCorr(corrThrDelta[pos.stm][tdIdx]);
 #ifdef IDEA_S2
         int t = (threatHist[pos.stm][tIdx] * (256 - w) + diff * w) / 256;
         threatHist[pos.stm][tIdx] = int16_t(std::clamp(t, -12000, 12000));

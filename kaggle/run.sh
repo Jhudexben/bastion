@@ -12,4 +12,6 @@ bash "kaggle/jobs/$JOB.sh" "$OUT" 2>&1 | tee "$OUT/log.txt"
 STATUS=${PIPESTATUS[0]}
 echo "job exit status: $STATUS" >> "$OUT/log.txt"
 bash kaggle/push.sh "$OUT" "Results: $JOB $STAMP (final)"
-exit "$STATUS"
+PUSH_STATUS=$?
+if [ "$STATUS" -ne 0 ]; then exit "$STATUS"; fi
+exit "$PUSH_STATUS"

@@ -55,6 +55,7 @@ std::string moveToStr(Move m) {
 }
 
 void Position::put(int piece, int sq) {
+    thrDeltaOk = false;
     board[sq] = uint8_t(piece);
     pieces[pieceType(piece)] |= bit(sq);
     colors[pieceColor(piece)] |= bit(sq);
@@ -71,6 +72,7 @@ void Position::put(int piece, int sq) {
 }
 
 void Position::remove(int sq) {
+    thrDeltaOk = false;
     int piece = board[sq];
     board[sq] = NO_PIECE;
     pieces[pieceType(piece)] &= ~bit(sq);
@@ -246,6 +248,7 @@ void Position::setFen(const std::string& fen) {
     nonPawnKey[0] = nonPawnKey[1] = 0;
     accOk = !NN::loaded;
     smallOk = !SmallNN::loaded;
+    thrDeltaOk = false;
     accParent = nullptr;
     nChanges = 0;
     std::istringstream ss(fen);
@@ -392,6 +395,7 @@ bool Position::makeMove(Move m) {
 }
 
 void Position::makeNull() {
+    thrDeltaOk = false;
     if (epSq != NO_SQ) key ^= ZEp[fileOf(epSq)];
     epSq = NO_SQ;
     stm ^= 1;

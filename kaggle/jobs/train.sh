@@ -76,9 +76,9 @@ THR2_OPT=""; [ "${THR2:-0}" = "1" ] && THR2_OPT="--thr2"
 
 if [ "$SELF_N" != 0 ] && [ "$SKIP_SELF" != 1 ]; then
     echo "=== self: self-play data only"
-    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $DISTILL_OPT $EG_OPT \
+    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $THR2_OPT $DISTILL_OPT $EG_OPT \
         --passes 8 --max-seconds "$(secs "$SELF_HOURS")" --ckpt "$CK/self$TAG.pt" --out "$NETS/self$TAG-s400.nnue" \
-        && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, self done"
+        && variants self$TAG && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, self done"
 fi
 if [ "$LEELA_N" != 0 ]; then
     echo "=== leela: Leela data only"

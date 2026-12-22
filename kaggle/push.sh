@@ -20,4 +20,5 @@ for TRY in 1 2 3 4 5; do
     if git -C "$RES" push -q origin results 2>/dev/null; then echo "results pushed ($MSG)"; exit 0; fi
     sleep $((RANDOM % 20 + 5))
 done
-echo "PUSH FAILED: results are in the notebook output"
+echo "PUSH FAILED: results are in the notebook output; check the run's GitHub token and repository Contents write access"
+exit 1

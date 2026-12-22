@@ -45,7 +45,6 @@ struct Position : Board {
     Position() = default;
     // Ordinary copy: a complete, independent position.
     Position(const Position& o) : Board(o), accOk(true), smallOk(true) {
-        thrDeltaKey = o.thrDeltaKey; thrDeltaOk = o.thrDeltaOk;
         if (NN::loaded) {
             o.ensureAcc();
             acc = o.acc;
@@ -55,6 +54,7 @@ struct Position : Board {
             o.ensureSmallAcc();
             smallAcc = o.smallAcc;
         }
+        thrDeltaKey = o.thrDeltaKey; thrDeltaOk = o.thrDeltaOk;
     }
     Position& operator=(const Position& o) {
         if (this != &o) {

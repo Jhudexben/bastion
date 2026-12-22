@@ -119,14 +119,16 @@ cp /tmp/cand/bastion /tmp/sprt/cand; cp /tmp/cand/bastion.nnue /tmp/sprt/cand.nn
 [ -n "$SMALL_FILE" ] && cp "$SMALL_FILE" /tmp/sprt/cand.small.nnue
 
 echo "=== Base ($BASE) bench ==="
-/tmp/sprt/base bench | tail -1
+/tmp/sprt/base bench | tail -1 || { echo "BENCH FAILED (base: $BASE)"; exit 1; }
 echo "=== Candidate ($BRANCH) bench ==="
-/tmp/sprt/cand bench | tail -1
+/tmp/sprt/cand bench | tail -1 || { echo "BENCH FAILED (candidate: $BRANCH)"; exit 1; }
 
 MAX_SECS=$(python3 -c "print(max(1800, int(float('$HOURS') * 3600) - $WAITED))")
 python3 tools/match.py --a /tmp/sprt/cand --b /tmp/sprt/base --games "$GAMES" --tc "$TC" --concurrency "$(nproc)" \
     --sprt --elo0 "$ELO0" --elo1 "$ELO1" --state "$OUT/state.json" --max-seconds "$MAX_SECS" \
-    ${AOPTS:+--a-options "$AOPTS"} ${BOPTS:+--b-options "$BOPTS"} | tee "$OUT/match.txt"
+    ${AOPTS:+--a-options "$AOPTS"} ${BOPTS:+--b-options "$BOPTS"} | tee "$OUT/match.txt" \
+    || { echo "MATCH FAILED: see match.txt and log.txt"; exit 1; }
+grep -q "^SPRT verdict:" "$OUT/match.txt" || { echo "MATCH FAILED: missing SPRT verdict in match.txt"; exit 1; }
 
 {
     echo "# Branch SPRT $STAMP ($BRANCH vs $BASE at $TC)"
