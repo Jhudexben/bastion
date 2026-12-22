@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-12 00:58 UTC
+# Kaggle inventory 2026-12-22 20:08 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,13 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-20261212-0140-sprt-dual-net-vs-n6-30s,bastion-20261212-0140-sprt-dual-net-vs-n6-30s,Anietie Ben,2026-12-12 00:58:20.123000,0
+,[Private Notebook],,2010-04-01 00:00:00,0
+anietieben/bastion-20261222-1900-train-cdr512-thr2,bastion-20261222-1900-train-cdr512-thr2,Anietie Ben,2026-12-22 20:08:13.073000,0
+anietieben/bastion-20261222-1900-train-cdr256-thr2,bastion-20261222-1900-train-cdr256-thr2,Anietie Ben,2026-12-22 20:08:11.193000,0
+anietieben/bastion-20261222-1900-sprt-thrcorr,bastion-20261222-1900-sprt-thrcorr,Anietie Ben,2026-12-22 20:08:11.597000,0
+anietieben/bastion-20261222-1900-sprt-learned-gate,bastion-20261222-1900-sprt-learned-gate,Anietie Ben,2026-12-22 20:08:08.247000,0
+anietieben/bastion-20261222-1900-sprt-cdr-thr2-fixednodes,bastion-20261222-1900-sprt-cdr-thr2-fixednodes,Anietie Ben,2026-12-22 20:08:07.433000,0
+anietieben/bastion-20261212-0140-sprt-dual-net-vs-n6-30s,bastion-20261212-0140-sprt-dual-net-vs-n6-30s,Anietie Ben,2026-12-12 00:58:22.373000,0
 anietieben/bastion-20261212-0140-sprt-dual-net-vs-n6-10s,bastion-20261212-0140-sprt-dual-net-vs-n6-10s,Anietie Ben,2026-12-12 00:58:19.327000,0
 anietieben/bastion-20261212-0140-sprt-dual-net-10s,bastion-20261212-0140-sprt-dual-net-10s,Anietie Ben,2026-12-12 00:58:18.317000,0
 ,[Private Notebook],,2010-04-01 00:00:00,0
@@ -96,12 +102,6 @@ anietieben/bastion-20261116-0550-train-a-512,bastion-20261116-0550-train-a-512,A
 anietieben/bastion-20261116-0545-train-b-kb1024,bastion-20261116-0545-train-b-kb1024,Anietie Ben,2026-11-16 05:41:04.920000,0
 anietieben/bastion-20261116-0532-train-b-kb1024,bastion-20261116-0532-train-b-kb1024,Anietie Ben,2026-11-16 05:31:23.607000,0
 anietieben/bastion-20261116-0532-train-a-512,bastion-20261116-0532-train-a-512,Anietie Ben,2026-11-16 05:31:21.727000,0
-anietieben/bastion-20261115-2320-selfplay-pure,bastion-20261115-2320-selfplay-pure,Anietie Ben,2026-11-15 23:18:53.077000,0
-anietieben/bastion-20261115-2320-lichess,bastion-20261115-2320-lichess,Anietie Ben,2026-11-15 23:18:51.123000,0
-anietieben/bastion-20261115-1610-leela-convert,bastion-20261115-1610-leela-convert,Anietie Ben,2026-11-15 16:03:30.673000,0
-anietieben/bastion-20261115-1555-train-leela2,bastion-20261115-1555-train-leela2,Anietie Ben,2026-11-15 15:49:01.397000,0
-anietieben/bastion-20261115-1545-idea-tm-all,bastion-20261115-1545-idea-tm-all,Anietie Ben,2026-11-15 15:42:52.547000,0
-anietieben/bastion-20261115-1308-train-leela2,bastion-20261115-1308-train-leela2,Anietie Ben,2026-11-15 15:47:28.073000,0
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
@@ -123,18 +123,18 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-20261212-0140-sprt-dual-net-vs-n6-30s: RUNNING
-anietieben/bastion-20261212-0140-sprt-dual-net-vs-n6-10s: RUNNING
-anietieben/bastion-20261212-0140-sprt-dual-net-10s: RUNNING
+anietieben/bastion-20261222-1900-train-cdr512-thr2: QUEUED
+anietieben/bastion-20261222-1900-train-cdr256-thr2: QUEUED
+anietieben/bastion-20261222-1900-sprt-thrcorr: RUNNING
+anietieben/bastion-20261222-1900-sprt-learned-gate: RUNNING
+anietieben/bastion-20261222-1900-sprt-cdr-thr2-fixednodes: RUNNING
+anietieben/bastion-20261212-0140-sprt-dual-net-vs-n6-30s: COMPLETE
+anietieben/bastion-20261212-0140-sprt-dual-net-vs-n6-10s: COMPLETE
+anietieben/bastion-20261212-0140-sprt-dual-net-10s: COMPLETE
 anietieben/bastion-20261212-0100-sprt-dual-net-vs-n6-10s: ERROR
 anietieben/bastion-20261212-0100-sprt-dual-net-10s: ERROR
-anietieben/bastion-20261212-0100-policy-distill-sprt: RUNNING
+anietieben/bastion-20261212-0100-policy-distill-sprt: COMPLETE
 anietieben/bastion-20261212-0100-check-thr2-and-dataset: COMPLETE
 anietieben/bastion-20261211-2235-train-small128: COMPLETE
-anietieben/bastion-20261211-2215-sprt-corr-nonpawn: RUNNING
+anietieben/bastion-20261211-2215-sprt-corr-nonpawn: COMPLETE
 anietieben/bastion-20261211-2130-threat-test-s160-time: COMPLETE
-anietieben/bastion-threat-test-time: COMPLETE
-anietieben/bastion-threat-test-nodes: COMPLETE
-anietieben/bastion-bot-threads-3: CANCEL_ACKNOWLEDGED
-anietieben/bastion-threat-train: COMPLETE
-anietieben/bastion-rating-mt: COMPLETE
