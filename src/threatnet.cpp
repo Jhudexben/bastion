@@ -506,7 +506,8 @@ void verify(const Position& pos) {
         const int n = std::min(rawN, cap);
         std::vector<int32_t> expected(h, 0);
         for (int k = 0; k < n; k++) {
-            const size_t off = size_t(idx[k]) * h;
+            const uint32_t row = rowMap.empty() ? idx[k] : rowMap[idx[k]];
+            const size_t off = size_t(row) * h;
             if (wtScale == 4) {
                 for (int i = 0; i < h; i++) expected[i] += table8[off + i];
             } else {
