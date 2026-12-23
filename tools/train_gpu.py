@@ -653,9 +653,14 @@ def main():
 
     import torch
     set_inputs(args.in_buckets)
-    if args.init:   # a checkpoint decides its own input layout
-        rows = torch.load(args.init, map_location="cpu")["params"]["w1"].shape[0]
-        set_inputs((rows - 1) // 768)
+    init_nnue = None
+    if args.init:   # a checkpoint or .nnue file decides its own input layout
+        if args.init.endswith(".nnue"):
+            init_nnue = read_nnue(args.init, torch, "cpu", load_heads=True)
+            set_inputs(init_nnue["ib"])
+        else:
+            rows = torch.load(args.init, map_location="cpu")["params"]["w1"].shape[0]
+            set_inputs((rows - 1) // 768)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if args.threats:
         setup_threats(args.threats)
@@ -688,8 +693,11 @@ def main():
     val_t = threat_arrays(val_np, TEACHER["cfg"]) if TEACHER and TEACHER["cfg"] else None
 
     if args.init:
-        ck = torch.load(args.init, map_location=device)
-        P = {k: v.to(device).requires_grad_(True) for k, v in ck["params"].items()}
+        if init_nnue is not None:
+            P = {k: v.to(device).requires_grad_(True) for k, v in init_nnue["P"].items()}
+        else:
+            ck = torch.load(args.init, map_location=device)
+            P = {k: v.to(device).requires_grad_(True) for k, v in ck["params"].items()}
         hidden, buckets = P["w1"].shape[1], P["w2"].shape[0]
         if args.pairwise and "wx" not in P:
             P["wx"] = torch.zeros(buckets, hidden, device=device, requires_grad=True)

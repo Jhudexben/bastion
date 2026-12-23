@@ -325,12 +325,63 @@ static int outputOfT(const Accumulator& acc, const T (*tacc)[MAX_HIDDEN], int ts
         sum += a * w[i] * a + b * w[hidden + i] * b;
     }
     if (wx) {
-        // BST5 pairwise cross terms: a[i]*a[i+H/2] and b[i]*b[i+H/2] for i < H/2.
-        // Same units as the quadratic terms, so they join `sum` before /QA.
+        // BST5 pairwise cross terms: a[j]*a[j+H/2] and b[j]*b[j+H/2] for j < H/2.
+        // WX weights can span full int16, so 8-lane products use exact 32->64-bit multiplies.
         const int16_t* wxu = wx;
         const int16_t* wxt = wx + hidden / 2;
         const int h2 = hidden / 2;
-        for (int j = 0; j < h2; j++) {
+        int j = 0;
+#ifdef __AVX2__
+        __m256i acc64 = _mm256_setzero_si256();
+        auto mulAcc64 = [&](__m256i p, const int16_t* wp) {
+            __m256i w32 = _mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i*)wp));
+            acc64 = _mm256_add_epi64(acc64, _mm256_mul_epi32(p, w32));
+            acc64 = _mm256_add_epi64(acc64, _mm256_mul_epi32(_mm256_srli_epi64(p, 32),
+                                                               _mm256_srli_epi64(w32, 32)));
+        };
+        if (!tacc) {
+            const __m128i z16 = _mm_setzero_si128(), qa16 = _mm_set1_epi16(QA);
+            auto clamp8 = [&](const int16_t* p) {
+                __m128i v = _mm_min_epi16(_mm_max_epi16(_mm_loadu_si128((const __m128i*)p), z16), qa16);
+                return _mm256_cvtepi16_epi32(v);
+            };
+            for (; j + 8 <= h2; j += 8) {
+                __m256i pa = _mm256_mullo_epi32(clamp8(us + j), clamp8(us + j + h2));
+                __m256i pb = _mm256_mullo_epi32(clamp8(them + j), clamp8(them + j + h2));
+                mulAcc64(pa, wxu + j);
+                mulAcc64(pb, wxt + j);
+            }
+        } else {
+            const __m256i qa32 = _mm256_set1_epi32(QA);
+            const __m256i tsc = _mm256_set1_epi32(tscale);
+            auto scaleT = [&](__m256i tv) {
+                if (tscale == 1) return tv;
+                if (tscale == 4) return _mm256_slli_epi32(tv, 2);
+                return _mm256_mullo_epi32(tv, tsc);
+            };
+            auto loadT = [](const T* p) {
+                if constexpr (sizeof(T) == 2)
+                    return _mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i*)p));
+                else
+                    return _mm256_loadu_si256((const __m256i*)p);
+            };
+            auto clamp8T = [&](const int16_t* p, const T* tp) {
+                __m256i v = _mm256_add_epi32(_mm256_cvtepi16_epi32(_mm_loadu_si128((const __m128i*)p)),
+                                             scaleT(loadT(tp)));
+                return _mm256_min_epi32(_mm256_max_epi32(v, zero), qa32);
+            };
+            for (; j + 8 <= h2; j += 8) {
+                __m256i pa = _mm256_mullo_epi32(clamp8T(us + j, tus + j), clamp8T(us + j + h2, tus + j + h2));
+                __m256i pb = _mm256_mullo_epi32(clamp8T(them + j, tthem + j), clamp8T(them + j + h2, tthem + j + h2));
+                mulAcc64(pa, wxu + j);
+                mulAcc64(pb, wxt + j);
+            }
+        }
+        int64_t lanes64[4];
+        _mm256_storeu_si256((__m256i*)lanes64, acc64);
+        for (int k2 = 0; k2 < 4; k2++) sum += lanes64[k2];
+#endif
+        for (; j < h2; j++) {
             int32_t ai = std::clamp<int32_t>(int32_t(us[j]) + (tacc ? int32_t(tus[j]) * tscale : 0), 0, QA);
             int32_t aj = std::clamp<int32_t>(int32_t(us[j + h2]) + (tacc ? int32_t(tus[j + h2]) * tscale : 0), 0, QA);
             int32_t bi = std::clamp<int32_t>(int32_t(them[j]) + (tacc ? int32_t(tthem[j]) * tscale : 0), 0, QA);

@@ -21,6 +21,10 @@ DISTILL_WDL=${DISTILL_WDL:-0}    # weight of game result blended into the teache
 EG_OVERSAMPLE=${EG_OVERSAMPLE:-1}
 PAIRWISE=${PAIRWISE:-0}         # 1 = BST5 pairwise cross terms in the output layer
 PA_OPTS=""; [ "$PAIRWISE" = "1" ] && PA_OPTS="--pairwise"
+INIT_NET=${INIT_NET:-}           # optional .nnue / .pt initial weights (e.g. nets/bastion-n6.nnue)
+INIT_OPTS=""; [ -n "$INIT_NET" ] && INIT_OPTS="--init $INIT_NET"
+PASSES=${PASSES:-3}
+LR=${LR:-}; LR_OPTS=""; [ -n "$LR" ] && LR_OPTS="--lr $LR"
 IN=${IN:-/kaggle/input}
 CK=/kaggle/working/ckpt
 NETS="$OUT/nets"
@@ -84,8 +88,8 @@ if [ "$SELF_N" != 0 ] && [ "$SKIP_SELF" != 1 ]; then
 fi
 if [ "$LEELA_N" != 0 ]; then
     echo "=== leela: Leela data only"
-    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $THR2_OPT $DISTILL_OPT $EG_OPT $PA_OPTS \
-        --passes 3 --max-seconds "$(secs "$LEELA_HOURS")" --ckpt "$CK/leela$TAG.pt" --out "$NETS/leela$TAG-s400.nnue" \
+    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $THR2_OPT $DISTILL_OPT $EG_OPT $PA_OPTS $INIT_OPTS $LR_OPTS \
+        --passes "$PASSES" --max-seconds "$(secs "$LEELA_HOURS")" --ckpt "$CK/leela$TAG.pt" --out "$NETS/leela$TAG-s400.nnue" \
         && variants leela$TAG && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, leela done"
 fi
 if [ "$DEEP_N" != 0 ]; then
