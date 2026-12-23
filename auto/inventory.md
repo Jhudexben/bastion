@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-23 22:44 UTC
+# Kaggle inventory 2026-12-23 23:15 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,8 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-20261223-2345-train-n6-pairwise,bastion-20261223-2345-train-n6-pairwise,Anietie Ben,2026-12-23 22:44:46.807000,0
+anietieben/bastion-20261224-0015-net-test-n6pw,bastion-20261224-0015-net-test-n6pw,Anietie Ben,2026-12-23 23:15:47.820000,0
+anietieben/bastion-20261223-2345-train-n6-pairwise,bastion-20261223-2345-train-n6-pairwise,Anietie Ben,2026-12-23 22:44:47.767000,0
 anietieben/bastion-20261223-2345-leela-convert,bastion-20261223-2345-leela-convert,Anietie Ben,2026-12-23 22:44:46.947000,0
 anietieben/bastion-20261223-2305-sprt-main-cdr512-smalle,bastion-20261223-2305-sprt-main-cdr512-smalle,Anietie Ben,2026-12-23 22:02:58.620000,0
 anietieben/bastion-20261223-2300-sprt-pathb-vs-cdr512,bastion-20261223-2300-sprt-pathb-vs-cdr512,Anietie Ben,2026-12-23 22:00:19.993000,0
@@ -101,7 +102,6 @@ anietieben/bastion-20261118-0030-baseline-v07,bastion-20261118-0030-baseline-v07
 anietieben/bastion-20261117-1342-baseline-pure-p2,bastion-20261117-1342-baseline-pure-p2,Anietie Ben,2026-11-17 13:40:50.603000,0
 ,[Private Notebook],,2010-04-01 00:00:00,0
 anietieben/bastion-20261117-0700-train-pure,bastion-20261117-0700-train-pure,Anietie Ben,2026-11-17 06:46:59.250000,0
-anietieben/bastion-20261117-0700-sprt-uncertk,bastion-20261117-0700-sprt-uncertk,Anietie Ben,2026-11-17 06:46:56.867000,0
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
@@ -123,7 +123,8 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-20261223-2345-train-n6-pairwise: RUNNING
+anietieben/bastion-20261224-0015-net-test-n6pw: RUNNING
+anietieben/bastion-20261223-2345-train-n6-pairwise: COMPLETE
 anietieben/bastion-20261223-2345-leela-convert: RUNNING
 anietieben/bastion-20261223-2305-sprt-main-cdr512-smalle: COMPLETE
 anietieben/bastion-20261223-2300-sprt-pathb-vs-cdr512: RUNNING
@@ -137,4 +138,3 @@ anietieben/bastion-20261223-1200-train-distill-small128-cdr51: COMPLETE
 anietieben/bastion-20261223-0930-sprt-search-speed-n6: COMPLETE
 anietieben/bastion-20261223-0730-train-distill-small128: COMPLETE
 anietieben/bastion-20261223-0730-sprt-search-eval-speed-30s: COMPLETE
-anietieben/bastion-20261223-0730-sprt-search-eval-speed-10s: COMPLETE
