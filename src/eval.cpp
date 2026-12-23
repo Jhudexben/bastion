@@ -2,9 +2,11 @@
 // The hand-written evaluation is a placeholder until the NNUE network replaces it.
 #include "eval.h"
 #include "threatnet.h"
+#include <atomic>
 #include <cmath>
 #include "tune.h"
 #include <algorithm>
+#include <cstring>
 
 const int PieceValue[7] = {100, 320, 330, 500, 900, 0, 0};
 static const int PhaseWeight[6] = {0, 1, 1, 2, 4, 0};
@@ -162,13 +164,32 @@ static int variantBonus(const Position& pos) {
 
 int RootSide = WHITE;
 thread_local int LastUncert = 0;
+thread_local int GateScalePct = 100;
+
+namespace {
+std::atomic<uint32_t> EvalEpoch{1};
+#ifndef ACC_CHECK
+struct EvalCacheEntry {
+    U64 key = 0;
+    uint32_t epoch = 0;
+    int16_t score = 0;
+    int16_t uncert = 0;
+};
+constexpr int EVAL_CACHE_SIZE = 4096;
+thread_local EvalCacheEntry EvalCache[EVAL_CACHE_SIZE];
+#endif
+}
+
+void bumpEvalCache() {
+    EvalEpoch.fetch_add(1, std::memory_order_relaxed);
+}
 
 static inline int scaleDraw(const Position& pos, int s) {
     if (TV(T_EVAL_SCALE) != 100) s = s * TV(T_EVAL_SCALE) / 100;
     return s * drawScale(pos, s >= 0 ? pos.stm : pos.stm ^ 1) / 64;
 }
 
-int evaluate(const Position& pos, int alpha, int beta, bool* usedFast) {
+int evaluate(const Position& pos, int alpha, int beta, bool* usedFast, int gateDepth) {
     if (usedFast) *usedFast = false;
     LastUncert = 0;
     if (Variant) {
@@ -183,6 +204,15 @@ int evaluate(const Position& pos, int alpha, int beta, bool* usedFast) {
         return 0;
 
     if (NN::loaded) {
+#ifndef ACC_CHECK
+        const uint32_t ep = EvalEpoch.load(std::memory_order_relaxed);
+        const U64 ckey = pos.key ^ (NN::heads && TV(T_DRAW_AV) ? U64(RootSide + 1) * 0x9e3779b97f4a7c15ULL : 0ULL);
+        EvalCacheEntry* ce = ThreatNet::loaded ? &EvalCache[pos.key & (EVAL_CACHE_SIZE - 1)] : nullptr;
+        if (ce && ce->epoch == ep && ce->key == ckey) {
+            LastUncert = ce->uncert;
+            return int(ce->score) * (200 - std::min(pos.halfmove, 100)) / 200;
+        }
+#endif
         if (SmallNN::loaded && alpha > -MATE_BOUND && beta < MATE_BOUND) {
             pos.ensureSmallAcc();
             const int pc = popcount(pos.occ());
@@ -195,6 +225,8 @@ int evaluate(const Position& pos, int alpha, int beta, bool* usedFast) {
                 const int gap = std::max(0, SmallNN::evaluateHead(pos.smallAcc, pos.stm, pc, 0));
                 margin = TV(T_SMALL_GATE_BASE) + gap * TV(T_SMALL_GATE_K) / 100;
             }
+            if (gateDepth > 0) margin += gateDepth * 45;
+            if (GateScalePct != 100) margin = margin * GateScalePct / 100;
             if (fs >= beta + margin || fs <= alpha - margin) {
                 if (usedFast) *usedFast = true;
                 return fs;
@@ -212,6 +244,14 @@ int evaluate(const Position& pos, int alpha, int beta, bool* usedFast) {
             if (NN::heads > 1 && TV(T_UNC_K))
                 LastUncert = std::max(0, ThreatNet::evaluateHead(pos, 1));
         }
+#ifndef ACC_CHECK
+        if (ce) {
+            ce->key = ckey;
+            ce->epoch = ep;
+            ce->score = int16_t(std::clamp(s, -32000, 32000));
+            ce->uncert = int16_t(std::clamp(LastUncert, -32000, 32000));
+        }
+#endif
         return s * (200 - std::min(pos.halfmove, 100)) / 200;
     }
 
