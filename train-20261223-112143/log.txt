@@ -55,3 +55,16 @@ device cuda, torch 2.11.0+cu130, 1 data files
 saved /tmp/bastion/results/train-20261223-112143/nets/leela-pw-s250.nnue scale 250 
 device cuda, torch 2.11.0+cu130, 1 data files
 saved /tmp/bastion/results/train-20261223-112143/nets/leela-pw-s160.nnue scale 160 
+results pushed (Progress: train 20261223-112143, leela done)
+# Training 20261223-112143
+
+- hidden 512, output buckets 8, input buckets 1
+- networks written:
+  - leela-pw-s160.nnue
+  - leela-pw-s250.nnue
+  - leela-pw-s400.nnue
+
+Final lines of each run:
+    === leela: Leela data only
+    finished: 4973.2M positions seen, val 0.01510, 300 min
+job exit status: 0
