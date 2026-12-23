@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-23 21:58 UTC
+# Kaggle inventory 2026-12-23 22:00 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,8 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-20261223-2255-sprt-pathb-cdr512-smalle-vs,bastion-20261223-2255-sprt-pathb-cdr512-smalle-vs,Anietie Ben,2026-12-23 21:58:44.847000,0
+anietieben/bastion-20261223-2300-sprt-pathb-vs-cdr512,bastion-20261223-2300-sprt-pathb-vs-cdr512,Anietie Ben,2026-12-23 22:00:18.857000,0
+anietieben/bastion-20261223-2255-sprt-pathb-cdr512-smalle-vs,bastion-20261223-2255-sprt-pathb-cdr512-smalle-vs,Anietie Ben,2026-12-23 21:58:46.310000,0
 anietieben/bastion-20261223-2255-net-test-pairwise,bastion-20261223-2255-net-test-pairwise,Anietie Ben,2026-12-23 21:58:43.180000,0
 anietieben/bastion-20261223-1800-net-test-pairwise,bastion-20261223-1800-net-test-pairwise,Anietie Ben,2026-12-23 18:06:20.077000,0
 anietieben/bastion-20261223-1500-sprt-search-upgrades-n6,bastion-20261223-1500-sprt-search-upgrades-n6,Anietie Ben,2026-12-23 11:19:05.960000,0
@@ -101,7 +102,6 @@ anietieben/bastion-20261117-0700-sprt-uncertk,bastion-20261117-0700-sprt-uncertk
 anietieben/bastion-20261117-0700-sprt-drawaversion,bastion-20261117-0700-sprt-drawaversion,Anietie Ben,2026-11-17 06:46:54.463000,0
 anietieben/bastion-20261117-0700-selfplay-pure,bastion-20261117-0700-selfplay-pure,Anietie Ben,2026-11-17 06:46:52.603000,0
 anietieben/bastion-20261117-0700-net-test-e,bastion-20261117-0700-net-test-e,Anietie Ben,2026-11-17 06:46:51.513000,0
-anietieben/bastion-20261117-0700-lichess,bastion-20261117-0700-lichess,Anietie Ben,2026-11-17 06:46:49.013000,0
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
@@ -123,6 +123,7 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
+anietieben/bastion-20261223-2300-sprt-pathb-vs-cdr512: RUNNING
 anietieben/bastion-20261223-2255-sprt-pathb-cdr512-smalle-vs: RUNNING
 anietieben/bastion-20261223-2255-net-test-pairwise: RUNNING
 anietieben/bastion-20261223-1800-net-test-pairwise: COMPLETE
@@ -137,4 +138,3 @@ anietieben/bastion-20261223-0730-sprt-search-eval-speed-10s: COMPLETE
 anietieben/bastion-20261223-0730-sprt-cdr512-vs-n6-10s: COMPLETE
 anietieben/bastion-20261222-2120-sprt-thrcorr: ERROR
 anietieben/bastion-20261222-1900-train-cdr512-thr2: COMPLETE
-anietieben/bastion-20261222-1900-train-cdr256-thr2: COMPLETE
