@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-23 11:19 UTC
+# Kaggle inventory 2026-12-23 16:53 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,8 +9,9 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-20261223-1500-sprt-search-upgrades-n6,bastion-20261223-1500-sprt-search-upgrades-n6,Anietie Ben,2026-12-23 11:19:04.787000,0
-anietieben/bastion-20261223-1400-train-pairwise512,bastion-20261223-1400-train-pairwise512,Anietie Ben,2026-12-23 10:57:07.690000,0
+anietieben/bastion-20261223-1800-net-test-pairwise,bastion-20261223-1800-net-test-pairwise,Anietie Ben,2026-12-23 16:53:49.403000,0
+anietieben/bastion-20261223-1500-sprt-search-upgrades-n6,bastion-20261223-1500-sprt-search-upgrades-n6,Anietie Ben,2026-12-23 11:19:05.960000,0
+anietieben/bastion-20261223-1400-train-pairwise512,bastion-20261223-1400-train-pairwise512,Anietie Ben,2026-12-23 11:21:36.077000,0
 anietieben/bastion-20261223-1300-branch-check-path-b,bastion-20261223-1300-branch-check-path-b,Anietie Ben,2026-12-23 09:44:39.010000,0
 anietieben/bastion-20261223-1200-train-distill-small128-cdr51,bastion-20261223-1200-train-distill-small128-cdr51,Anietie Ben,2026-12-23 09:36:56.780000,0
 anietieben/bastion-20261223-0930-sprt-search-speed-n6,bastion-20261223-0930-sprt-search-speed-n6,Anietie Ben,2026-12-23 08:34:30.153000,0
@@ -101,7 +102,6 @@ anietieben/bastion-20261117-0700-net-test-e,bastion-20261117-0700-net-test-e,Ani
 anietieben/bastion-20261117-0700-lichess,bastion-20261117-0700-lichess,Anietie Ben,2026-11-17 06:46:49.013000,0
 anietieben/bastion-20261116-2112-train-e-kb512-heads,bastion-20261116-2112-train-e-kb512-heads,Anietie Ben,2026-11-16 21:08:40.643000,0
 anietieben/bastion-20261116-2112-sprt-c,bastion-20261116-2112-sprt-c,Anietie Ben,2026-11-16 21:08:39.573000,0
-anietieben/bastion-20261116-1748-net-test-c,bastion-20261116-1748-net-test-c,Anietie Ben,2026-11-16 17:46:31.510000,0
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
@@ -123,10 +123,11 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-20261223-1500-sprt-search-upgrades-n6: RUNNING
-anietieben/bastion-20261223-1400-train-pairwise512: QUEUED
+anietieben/bastion-20261223-1800-net-test-pairwise: QUEUED
+anietieben/bastion-20261223-1500-sprt-search-upgrades-n6: COMPLETE
+anietieben/bastion-20261223-1400-train-pairwise512: COMPLETE
 anietieben/bastion-20261223-1300-branch-check-path-b: RUNNING
-anietieben/bastion-20261223-1200-train-distill-small128-cdr51: RUNNING
+anietieben/bastion-20261223-1200-train-distill-small128-cdr51: COMPLETE
 anietieben/bastion-20261223-0930-sprt-search-speed-n6: COMPLETE
 anietieben/bastion-20261223-0730-train-distill-small128: COMPLETE
 anietieben/bastion-20261223-0730-sprt-search-eval-speed-30s: COMPLETE
@@ -137,4 +138,3 @@ anietieben/bastion-20261222-1900-train-cdr512-thr2: COMPLETE
 anietieben/bastion-20261222-1900-train-cdr256-thr2: COMPLETE
 anietieben/bastion-20261222-1900-sprt-thrcorr: COMPLETE
 anietieben/bastion-20261222-1900-sprt-learned-gate: ERROR
-anietieben/bastion-20261222-1900-sprt-cdr-thr2-fixednodes: ERROR
