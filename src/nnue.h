@@ -47,6 +47,7 @@ void apply(Accumulator& dst, const Accumulator& src, int view, int kingSq,
 int evaluate(const Accumulator& acc, int stm, int pieceCount);
 int evaluate(const Accumulator& acc, const int32_t tacc[2][MAX_HIDDEN], int tscale, int stm, int pieceCount);
 int evaluate(const Accumulator& acc, const int16_t tacc[2][MAX_HIDDEN], int tscale, int stm, int pieceCount);
+// BST5 networks add cross-neuron pairwise terms a[i]*a[i+H/2]*w to the quadratic output.
 // The same calculation with an extra output's weights (0 <= head < heads).
 int evaluateHead(const Accumulator& acc, int stm, int pieceCount, int head);
 int evaluateHead(const Accumulator& acc, const int32_t tacc[2][MAX_HIDDEN], int tscale, int stm, int pieceCount, int head);

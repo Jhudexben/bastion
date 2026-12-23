@@ -97,12 +97,23 @@ def quantise(w1, b1, w2, b2):
             np.round(w2 * QB).astype("<i2"), np.round(b2 * QA * QB).astype("<i4"))
 
 
-def export_net(path, w1, b1, w2, b2, scale=400, heads=()):
-    """heads: extra outputs as (w, b) pairs shaped like (w2, b2); written as a BST4 file."""
+QX = QB   # cross weights share the output layer's /QB dequantisation in the engine
+
+
+def quantise_wx(wx, bx):
+    """Pairwise cross weights -> engine ints. wx (B, H), bx (B)."""
+    return (np.clip(np.round(wx * QX), -32768, 32767).astype("<i2"),
+            np.round(bx * QA * QB).astype("<i4"))
+
+
+def export_net(path, w1, b1, w2, b2, scale=400, heads=(), wx=None, bx=None):
+    """heads: extra outputs as (w, b) pairs shaped like (w2, b2); written as a BST4 file.
+    wx/bx: optional pairwise cross weights (B, H) / (B,) -> BST5."""
     q1, qb1, q2, qb2 = quantise(w1, b1, w2, b2)
+    bst5 = wx is not None
     with open(path, "wb") as f:
-        if heads:
-            f.write(b"BST4" + struct.pack("<iiiii", q1.shape[1], q2.shape[0], int(scale), IB, len(heads)))
+        if bst5 or heads:
+            f.write((b"BST5" if bst5 else b"BST4") + struct.pack("<iiiii", q1.shape[1], q2.shape[0], int(scale), IB, len(heads)))
         elif IB == 1:
             f.write(b"BST2" + struct.pack("<iii", q1.shape[1], q2.shape[0], int(scale)))
         else:
@@ -111,9 +122,12 @@ def export_net(path, w1, b1, w2, b2, scale=400, heads=()):
         for hw, hb in heads:
             _, _, qh, qhb = quantise(w1, b1, hw, hb)
             f.write(qh.tobytes()); f.write(qhb.tobytes())
+        if bst5:
+            qx, qbx = quantise_wx(wx, bx)
+            f.write(qx.tobytes()); f.write(qbx.tobytes())
 
 
-def np_engine_eval(recs, w1, b1, w2, b2, scale=400):
+def np_engine_eval(recs, w1, b1, w2, b2, scale=400, wx=None, bx=None):
     """Bit-exact copy of NN::evaluate in src/nnue.cpp, on quantised weights."""
     q1, qb1, q2, qb2 = quantise(w1, b1, w2, b2)
     q1p = np.vstack([q1.astype(np.int64), np.zeros((1, q1.shape[1]), dtype=np.int64)])
@@ -124,8 +138,17 @@ def np_engine_eval(recs, w1, b1, w2, b2, scale=400):
     b = np.clip(q1p[xn].sum(axis=1) + qb1, 0, QA)
     w = q2[k].astype(np.int64)
     total = (a * w[:, :h] * a + b * w[:, h:] * b).sum(axis=1)
+    if wx is not None:
+        qx, qbx = quantise_wx(wx, bx)
+        xk = qx[k].astype(np.int64)
+        h2 = h // 2
+        cross = (a[:, :h2] * a[:, h2:] * xk[:, :h2] + b[:, :h2] * b[:, h2:] * xk[:, h2:]).sum(axis=1)
+        total = total + cross
+        qb2e = qb2[k].astype(np.int64) + qbx[k].astype(np.int64)
+    else:
+        qb2e = qb2[k].astype(np.int64)
     inner = np.sign(total) * (np.abs(total) // QA)                          # C++ division truncates
-    v = (inner + qb2[k].astype(np.int64)) * int(scale)
+    v = (inner + qb2e) * int(scale)
     return (np.sign(v) * (np.abs(v) // (QA * QB))).astype(np.int64)      # C++ division truncates
 
 
@@ -287,7 +310,8 @@ def load_teacher(path, torch, device):
     with open(path, "rb") as f:
         data = f.read()
     magic = data[:4]
-    if magic == b"BST4":
+    bst5 = magic == b"BST5"
+    if bst5 or magic == b"BST4":
         h, nb, sc, tib, nh = struct.unpack_from("<iiiii", data, 4); off = 24
     elif magic == b"BST3":
         h, nb, sc, tib = struct.unpack_from("<iiii", data, 4); nh = 0; off = 20
@@ -315,6 +339,11 @@ def load_teacher(path, torch, device):
     q2 = take("<i2", nb * 2 * h).reshape(nb, 2 * h)
     qb2 = take("<i4", nb)
     off += nh * (nb * 2 * h * 2 + nb * 4)   # the teacher's own extra outputs are not needed
+    if bst5:
+        qx = take("<i2", nb * h).reshape(nb, h)
+        qbx = take("<i4", nb)
+        P["wx"] = torch.from_numpy(qx.astype(np.float32) / QX).to(device)
+        P["bx"] = torch.from_numpy(qbx.astype(np.float32) / (QA * QB)).to(device)
 
     def deq(a, div):
         return torch.from_numpy(a.astype(np.float32) / div).to(device)
@@ -361,7 +390,7 @@ def distill_target(torch, tout, score, result, args):
 
 
 # ---------------------------------------------------------------- torch code
-def build(torch, hidden, buckets, device, seed=1, heads=0, factorize=True, distill=False):
+def build(torch, hidden, buckets, device, seed=1, heads=0, factorize=True, distill=False, pairwise=False):
     g = torch.Generator().manual_seed(seed)
     w1 = (torch.randn(PAD + 1, hidden, generator=g) * 0.1)
     w1[PAD] = 0
@@ -391,6 +420,10 @@ def build(torch, hidden, buckets, device, seed=1, heads=0, factorize=True, disti
         if heads >= 2:
             params["wu"] = torch.randn(buckets, 2 * hidden, generator=g) * 0.01
             params["bu"] = torch.zeros(buckets)
+    if pairwise:
+        # BST5 cross-neuron weights; zero init lets them grow from the quadratic solution.
+        params["wx"] = torch.zeros(buckets, hidden)
+        params["bx"] = torch.zeros(buckets)
     return {k: v.to(device).requires_grad_(True) for k, v in params.items()}
 
 
@@ -469,6 +502,11 @@ def forward(torch, P, xs, xn, bucket, all_heads=False, ts=None, tn=None):
     hcat = torch.cat([a * a, b * b], dim=1)
     pick = lambda h, w, bias: (h @ P[w].t() + P[bias]).gather(1, bucket[:, None]).squeeze(1)
     out = pick(hcat, "w2", "b2")
+    if "wx" in P:
+        # BST5 pairwise cross terms: a[i]*a[i+H/2] and b[i]*b[i+H/2], H/2 weights each.
+        h2 = a.shape[1] // 2
+        cross = torch.cat([a[:, :h2] * a[:, h2:], b[:, :h2] * b[:, h2:]], dim=1)
+        out = out + pick(cross, "wx", "bx")
     if not all_heads:
         return out
     # The extra outputs read the hidden layer but do not train it: run D showed that letting them
@@ -493,7 +531,11 @@ def to_numpy(P):
     return {k: v.detach().cpu().numpy().astype(np.float32) for k, v in P.items()}
 
 
-def selftest(torch, engine, files, device, hidden=64):
+def wx_pair(W):
+    return (W["wx"], W["bx"]) if "wx" in W else (None, None)
+
+
+def selftest(torch, engine, files, device, hidden=64, pairwise=False):
     """Checks that this trainer and the engine agree, before any GPU time is spent."""
     recs = np.fromfile(files[0], dtype=REC, count=20000)
     raw = torch.from_numpy(recs.view(np.uint8).reshape(-1, REC_SIZE).copy()).to(device)
@@ -510,22 +552,24 @@ def selftest(torch, engine, files, device, hidden=64):
     print("selftest decode:", "ok" if same else "MISMATCH"); ok &= same
 
     # 2. exported network in the engine against the bit-exact reference, and against the float model
-    P = build(torch, hidden, 8, device, seed=7, heads=2)
+    P = build(torch, hidden, 8, device, seed=7, heads=2, pairwise=pairwise)
     with torch.no_grad():
         P["b1"] += 0.3; P["b2"] += torch.linspace(-0.2, 0.2, 8, device=device)
+        if pairwise: P["wx"] += torch.randn_like(P["wx"]) * 0.05   # mixed signs: quantisation errors cancel
     W = to_numpy(P)
     with torch.no_grad():
         P["bd"] += 0.2; P["wu"] += 0.02
     W = to_numpy(P)
     st_path = os.path.join(tempfile.gettempdir(), "selftest.nnue")
-    export_net(st_path, W["w1"], W["b1"], W["w2"], W["b2"], 400, head_pairs(W))
+    wx, bx = wx_pair(W)
+    export_net(st_path, W["w1"], W["b1"], W["w2"], W["b2"], 400, head_pairs(W), wx, bx)
     n = min(2000, len(recs))
     rows = np.array([[int(v) for v in line.split()] for line in
                      subprocess.run([engine, "nneval", st_path, files[0], str(n)],
                                     capture_output=True, text=True).stdout.splitlines()
                      if line.strip() and all(v.lstrip("-").isdigit() for v in line.split())][-n:], dtype=np.int64)
     eng = rows[:, 0] if rows.ndim == 2 and rows.shape[1] == 3 else np.zeros(0)
-    ref = np_engine_eval(recs[:n], W["w1"], W["b1"], W["w2"], W["b2"], 400)
+    ref = np_engine_eval(recs[:n], W["w1"], W["b1"], W["w2"], W["b2"], 400, wx, bx)
     exact = len(eng) == n and np.array_equal(eng, ref)
     for col, (hw, hb) in enumerate(head_pairs(W), start=1):
         exact = exact and np.array_equal(rows[:, col], np_engine_eval(recs[:n], W["w1"], W["b1"], hw, hb, 400))
@@ -535,8 +579,11 @@ def selftest(torch, engine, files, device, hidden=64):
     err = float(np.median(np.abs(flt - ref)))
     # Rounding the weights to integers adds an error that grows with the width of the layer:
     # about 4 at width 64 with these test weights, so allow 12 scaled by sqrt(width / 64).
-    # (The exact check above is the one that matters; this only catches a wrong scale.)
-    close = err < 12 * (hidden / 64) ** 0.5
+    # Pairwise cross terms add H/2 products of two noisy activations, roughly doubling the
+    # quantization noise, so the bound is doubled. (The exact check above is what matters;
+    # this only catches a wrong scale.)
+    tol = 12 * (hidden / 64) ** 0.5 * (2 if pairwise else 1)
+    close = err < tol
     print(f"selftest float model vs engine: median difference {err:.2f} centipawns",
           "ok" if close else "TOO LARGE"); ok &= close
 
@@ -601,6 +648,7 @@ def main():
     ap.add_argument("--eg-oversample", type=int, default=1, help="repeat low-piece endgame records (<=12 pcs) N times")
     ap.add_argument("--distill", default="", help="teacher .nnue (with optional THR1/THR2 table) to distil into this net")
     ap.add_argument("--distill-wdl", type=float, default=0.0, help="blend this weight of the data target into the teacher target")
+    ap.add_argument("--pairwise", action="store_true", help="BST5: add H/2 pairwise cross terms per side to the output")
     args = ap.parse_args()
 
     import torch
@@ -618,12 +666,13 @@ def main():
     print(f"device {device}, torch {torch.__version__}, {len(files)} data files", flush=True)
 
     if args.selftest:
-        sys.exit(0 if selftest(torch, args.selftest, files, device, args.hidden) else 1)
+        sys.exit(0 if selftest(torch, args.selftest, files, device, args.hidden, args.pairwise) else 1)
 
     if args.export_only:
         ck = torch.load(args.init, map_location="cpu")
         W = {k: v.numpy().astype(np.float32) for k, v in ck["params"].items()}
-        export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale, head_pairs(W))
+        wx, bx = wx_pair(W)
+        export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale, head_pairs(W), wx, bx)
         if THREATS and "wt" in W:
             append_threat_table(args.out, fold_wt(W), THREATS["count"], THREATS["mask"], thr2=args.thr2)
         print("saved", args.out, "scale", args.scale, ("THR2" if args.thr2 else ""))
@@ -642,11 +691,14 @@ def main():
         ck = torch.load(args.init, map_location=device)
         P = {k: v.to(device).requires_grad_(True) for k, v in ck["params"].items()}
         hidden, buckets = P["w1"].shape[1], P["w2"].shape[0]
+        if args.pairwise and "wx" not in P:
+            P["wx"] = torch.zeros(buckets, hidden, device=device, requires_grad=True)
+            P["bx"] = torch.zeros(buckets, device=device, requires_grad=True)
         print(f"starting from {args.init} (hidden {hidden}, buckets {buckets})")
     else:
         hidden, buckets = args.hidden, args.buckets
         P = build(torch, hidden, buckets, device, heads=args.heads, factorize=not args.no_factorize,
-                  distill=bool(args.distill))
+                  distill=bool(args.distill), pairwise=args.pairwise)
     opt = torch.optim.Adam(list(P.values()), lr=args.lr)
 
     total_steps = max(1, int(data.total * args.passes / args.batch))
@@ -688,7 +740,8 @@ def main():
 
     def save():
         W = to_numpy(P)
-        export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale, head_pairs(W))
+        wx, bx = wx_pair(W)
+        export_net(args.out, W["w1"], W["b1"], W["w2"], W["b2"], args.scale, head_pairs(W), wx, bx)
         if THREATS:
             append_threat_table(args.out, fold_wt(W), THREATS["count"], THREATS["mask"], thr2=args.thr2)
         if args.ckpt:

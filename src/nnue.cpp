@@ -23,6 +23,12 @@ alignas(32) static int16_t W2[MAX_BUCKETS][2 * MAX_HIDDEN];
 static int32_t B2[MAX_BUCKETS];
 alignas(32) static int16_t W2H[2][MAX_BUCKETS][2 * MAX_HIDDEN];
 static int32_t B2H[2][MAX_BUCKETS];
+// BST5: pairwise cross terms. For i < hidden/2 the output gains
+//   a[i]*a[i+H/2]*WX[k][i] + b[i]*b[i+H/2]*WX[k][H/2+i],
+// folded into the same int64 sum before the /QA normalisation.
+alignas(32) static int16_t WX[MAX_BUCKETS][MAX_HIDDEN];
+static int32_t BX[MAX_BUCKETS];
+static bool hasWX = false;
 static int32_t outScale = 400;
 struct CacheEntry {
     alignas(32) int16_t acc[MAX_HIDDEN];
@@ -51,8 +57,9 @@ static int bucketOf(int ks) {
 bool loadMemory(const unsigned char* d, size_t size) {
     int32_t h = 0, nb = 1, sc = 400, ib = 1, nh = 0;
     size_t head = 8;
+    const bool bst5 = size >= 4 && std::memcmp(d, "BST5", 4) == 0;
     if (size < 16) return false;
-    if (std::memcmp(d, "BST4", 4) == 0) {
+    if (bst5 || std::memcmp(d, "BST4", 4) == 0) {
         if (size < 24) return false;
         std::memcpy(&h, d + 4, 4); std::memcpy(&nb, d + 8, 4); std::memcpy(&sc, d + 12, 4);
         std::memcpy(&ib, d + 16, 4); std::memcpy(&nh, d + 20, 4);
@@ -80,6 +87,16 @@ bool loadMemory(const unsigned char* d, size_t size) {
     for (int x = 0; x < nh; x++) {
         for (int k = 0; k < nb; k++) { std::memcpy(W2H[x][k], p, size_t(h) * 4); p += size_t(h) * 4; }
         std::memcpy(B2H[x], p, size_t(nb) * 4); p += size_t(nb) * 4;
+    }
+    hasWX = false;
+    if (bst5) {
+        // WX section: per bucket H int16 cross weights + one int32 bias.
+        size_t xneed = size_t(nb) * (size_t(h) * 2 + 4);
+        if (size >= size_t(p - d) + xneed) {
+            for (int k = 0; k < nb; k++) { std::memcpy(WX[k], p, size_t(h) * 2); p += size_t(h) * 2; }
+            for (int k = 0; k < nb; k++) { std::memcpy(&BX[k], p, 4); p += 4; }
+            hasWX = true;
+        }
     }
     heads = nh;
     hidden = h; buckets = nb; outScale = sc; inBuckets = ib;
@@ -195,23 +212,24 @@ void apply(Accumulator& dst, const Accumulator& src, int view, int kingSq,
 }
 
 template <typename T>
-static int outputOfT(const Accumulator& acc, const T (*tacc)[MAX_HIDDEN], int tscale, int stm, const int16_t* w, int32_t bias);
+static int outputOfT(const Accumulator& acc, const T (*tacc)[MAX_HIDDEN], int tscale, int stm, const int16_t* w, int32_t bias,
+                     const int16_t* wx = nullptr, int32_t biasX = 0);
 int outputScale() { return outScale; }
 
 int evaluate(const Accumulator& acc, int stm, int pieceCount) {
     // Output bucket by piece count: 2-5 pieces use bucket 0, ..., 30-32 use the last one.
     int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
-    return outputOfT<int32_t>(acc, nullptr, 1, stm, W2[k], B2[k]);
+    return outputOfT<int32_t>(acc, nullptr, 1, stm, W2[k], B2[k], hasWX ? WX[k] : nullptr, hasWX ? BX[k] : 0);
 }
 
 int evaluate(const Accumulator& acc, const int32_t tacc[2][MAX_HIDDEN], int tscale, int stm, int pieceCount) {
     int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
-    return outputOfT<int32_t>(acc, tacc, tscale, stm, W2[k], B2[k]);
+    return outputOfT<int32_t>(acc, tacc, tscale, stm, W2[k], B2[k], hasWX ? WX[k] : nullptr, hasWX ? BX[k] : 0);
 }
 
 int evaluate(const Accumulator& acc, const int16_t tacc[2][MAX_HIDDEN], int tscale, int stm, int pieceCount) {
     int k = buckets == 1 ? 0 : std::clamp((pieceCount - 2) / 4, 0, buckets - 1);
-    return outputOfT<int16_t>(acc, tacc, tscale, stm, W2[k], B2[k]);
+    return outputOfT<int16_t>(acc, tacc, tscale, stm, W2[k], B2[k], hasWX ? WX[k] : nullptr, hasWX ? BX[k] : 0);
 }
 
 int evaluateHead(const Accumulator& acc, int stm, int pieceCount, int head) {
@@ -231,7 +249,8 @@ int evaluateHead(const Accumulator& acc, const int16_t tacc[2][MAX_HIDDEN], int 
 
 // T is the element type of tacc: int32_t for THR1 files, int16_t for THR2.
 template <typename T>
-static int outputOfT(const Accumulator& acc, const T (*tacc)[MAX_HIDDEN], int tscale, int stm, const int16_t* w, int32_t bias) {
+static int outputOfT(const Accumulator& acc, const T (*tacc)[MAX_HIDDEN], int tscale, int stm, const int16_t* w, int32_t bias,
+                     const int16_t* wx, int32_t biasX) {
     const int16_t* us = acc.v[stm];
     const int16_t* them = acc.v[stm ^ 1];
     const T* tus = tacc ? tacc[stm] : nullptr;
@@ -304,6 +323,21 @@ static int outputOfT(const Accumulator& acc, const T (*tacc)[MAX_HIDDEN], int ts
         int32_t a = std::clamp<int32_t>(tacc ? int32_t(us[i]) + int32_t(tus[i]) * tscale : us[i], 0, QA);
         int32_t b = std::clamp<int32_t>(tacc ? int32_t(them[i]) + int32_t(tthem[i]) * tscale : them[i], 0, QA);
         sum += a * w[i] * a + b * w[hidden + i] * b;
+    }
+    if (wx) {
+        // BST5 pairwise cross terms: a[i]*a[i+H/2] and b[i]*b[i+H/2] for i < H/2.
+        // Same units as the quadratic terms, so they join `sum` before /QA.
+        const int16_t* wxu = wx;
+        const int16_t* wxt = wx + hidden / 2;
+        const int h2 = hidden / 2;
+        for (int j = 0; j < h2; j++) {
+            int32_t ai = std::clamp<int32_t>(int32_t(us[j]) + (tacc ? int32_t(tus[j]) * tscale : 0), 0, QA);
+            int32_t aj = std::clamp<int32_t>(int32_t(us[j + h2]) + (tacc ? int32_t(tus[j + h2]) * tscale : 0), 0, QA);
+            int32_t bi = std::clamp<int32_t>(int32_t(them[j]) + (tacc ? int32_t(tthem[j]) * tscale : 0), 0, QA);
+            int32_t bj = std::clamp<int32_t>(int32_t(them[j + h2]) + (tacc ? int32_t(tthem[j + h2]) * tscale : 0), 0, QA);
+            sum += int64_t(ai) * aj * wxu[j] + int64_t(bi) * bj * wxt[j];
+        }
+        bias += biasX;
     }
     return int((sum / QA + bias) * outScale / (QA * QB));
 }

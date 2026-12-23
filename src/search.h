@@ -6,14 +6,26 @@
 #include <memory>
 #include <vector>
 
+// 16-byte transposition entry: one 64-byte bucket holds four of them (one cache line).
+// info packs depth(7b) | flag(2b: 0 none,1 exact,2 lower,3 upper) | pv(1b) | age(6b).
+// A zero seval means "no usable static eval stored" (evals are never mate scores here).
 struct TTEntry {
     U64 key;
     int16_t score;
+    int16_t seval;      // static evaluation stored with the result
     Move move;
-    int8_t depth;
-    uint8_t flag;   // 0 none, 1 exact, 2 lower bound, 3 upper bound
-    uint8_t age;    // search number when last used (replacement choice)
+    uint16_t info;
+
+    int tDepth() const { return info & 0x7F; }
+    int tFlag() const { return (info >> 7) & 3; }
+    bool tPv() const { return (info & 0x200) != 0; }
+    int tAge() const { return (info >> 10) & 0x3F; }
+    void setInfo(int depth, int flag, bool pv, int age) {
+        info = uint16_t((depth & 0x7F) | ((flag & 3) << 7) | (pv ? 0x200 : 0) | ((age & 0x3F) << 10));
+    }
+    void refreshAge(int age) { info = uint16_t((info & ~0xFC00) | ((age & 0x3F) << 10)); }
 };
+static constexpr int TT_BUCKET = 4;   // entries per bucket: 4 * 16B = 64B
 
 struct Limits {
     int depth = MAX_PLY - 1;
@@ -50,6 +62,7 @@ public:
     U64 nodes = 0;
     int lastScore = 0, lastDepth = 0;   // result of the last completed iteration
     std::vector<Move> rootSkip;         // root moves to leave out (used to find alternatives)
+    Move resultMove = MOVE_NONE;        // best move found by the last think() (helpers vote with it)
 
 private:
     int search(const Position& pos, int alpha, int beta, int depth, int ply, bool nullOk, bool cutNode = false);
@@ -88,6 +101,7 @@ private:
     int16_t corrNonPawn[2][2][16384];   // learned error by side's non-pawn piece configuration
     static constexpr int THR_CORR_SIZE = 16384;
     int16_t corrThrDelta[2][THR_CORR_SIZE];   // learned error by the threat-row delta of the move played
+    Move counterHist[12][64];         // countermove: the quiet move that refuted the previous move's piece/to
     int stPiece[MAX_PLY + 4], stTo[MAX_PLY + 4];   // move played at each ply (index ply + 2), -1 if none
     Move excluded[MAX_PLY + 4];         // move left out during a singular-extension test
     int rootDepth = 0;

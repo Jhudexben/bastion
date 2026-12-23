@@ -19,6 +19,8 @@ DISTILL_RUN=${DISTILL_RUN:-}     # results run holding the distillation teacher 
 DISTILL_NET=${DISTILL_NET:-}     # teacher network name inside that run's nets/
 DISTILL_WDL=${DISTILL_WDL:-0}    # weight of game result blended into the teacher target
 EG_OVERSAMPLE=${EG_OVERSAMPLE:-1}
+PAIRWISE=${PAIRWISE:-0}         # 1 = BST5 pairwise cross terms in the output layer
+PA_OPTS=""; [ "$PAIRWISE" = "1" ] && PA_OPTS="--pairwise"
 IN=${IN:-/kaggle/input}
 CK=/kaggle/working/ckpt
 NETS="$OUT/nets"
@@ -46,7 +48,7 @@ if [ "$LEELA_M" -lt "${MIN_LEELA_M:-0}" ] || [ "$SELF_M" -lt "${MIN_SELF_M:-0}" 
 fi
 
 FIRST=$(find "$IN" -name '*-*.bin' -size +1M 2>/dev/null | head -1)
-python3 tools/train_gpu.py --selftest ./bastion --data "$FIRST" --hidden "$HIDDEN" --in-buckets "$IN_BUCKETS" || { echo "SELF-TEST FAILED: not training"; exit 1; }
+python3 tools/train_gpu.py --selftest ./bastion --data "$FIRST" --hidden "$HIDDEN" --in-buckets "$IN_BUCKETS" $PA_OPTS || { echo "SELF-TEST FAILED: not training"; exit 1; }
 bash kaggle/push.sh "$OUT" "Progress: train $STAMP, data found and self-test passed" > /dev/null
 
 DISTILL_OPT=""
@@ -76,13 +78,13 @@ THR2_OPT=""; [ "${THR2:-0}" = "1" ] && THR2_OPT="--thr2"
 
 if [ "$SELF_N" != 0 ] && [ "$SKIP_SELF" != 1 ]; then
     echo "=== self: self-play data only"
-    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $THR2_OPT $DISTILL_OPT $EG_OPT \
+    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $THR2_OPT $DISTILL_OPT $EG_OPT $PA_OPTS \
         --passes 8 --max-seconds "$(secs "$SELF_HOURS")" --ckpt "$CK/self$TAG.pt" --out "$NETS/self$TAG-s400.nnue" \
         && variants self$TAG && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, self done"
 fi
 if [ "$LEELA_N" != 0 ]; then
     echo "=== leela: Leela data only"
-    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $THR2_OPT $DISTILL_OPT $EG_OPT \
+    python3 tools/train_gpu.py --data "$IN/**/leela-*.bin" --hidden "$HIDDEN" --buckets "$BUCKETS" --in-buckets "$IN_BUCKETS" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} --loss-pow "$LOSS_POW" $THR2_OPT $DISTILL_OPT $EG_OPT $PA_OPTS \
         --passes 3 --max-seconds "$(secs "$LEELA_HOURS")" --ckpt "$CK/leela$TAG.pt" --out "$NETS/leela$TAG-s400.nnue" \
         && variants leela$TAG && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, leela done"
 fi
@@ -95,7 +97,7 @@ if [ "$DEEP_N" != 0 ]; then
         [ -z "$INIT" ] && break
         echo "=== $KIND: fine-tune of $(basename "$INIT") on $KIND-* positions"
         cp "$INIT" "$CK/$KIND$TAG.pt"
-        python3 tools/train_gpu.py --data "$IN/**/$KIND-*.bin" --init "$INIT" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} \
+        python3 tools/train_gpu.py --data "$IN/**/$KIND-*.bin" --init "$INIT" --heads "${HEADS:-0}" ${THREATS:+--threats $THREATS} $PA_OPTS \
             --passes "${DEEP_PASSES:-6}" --lr "${DEEP_LR:-0.0003}" --lr-end 0.00002 --max-seconds "$(secs "${DEEP_HOURS:-3}")" \
             --ckpt "$CK/$KIND$TAG.pt" --out "$NETS/$KIND$TAG-s400.nnue" \
             && variants "$KIND$TAG" && bash kaggle/push.sh "$OUT" "Progress: train $STAMP, $KIND done"
@@ -103,7 +105,7 @@ if [ "$DEEP_N" != 0 ]; then
 fi
 if [ "$SELF_N" != 0 ] && [ -f "$CK/leela$TAG.pt" ]; then
     echo "=== mix: leela network fine-tuned on self-play data"
-    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --init "$CK/leela$TAG.pt" \
+    python3 tools/train_gpu.py --data "$IN/**/self-*.bin" --init "$CK/leela$TAG.pt" $PA_OPTS \
         --passes 1 --lr 0.0002 --lr-end 0.00002 --max-seconds "$(secs "$TUNE_HOURS")" \
         --ckpt "$CK/mix$TAG.pt" --out "$NETS/mix$TAG-s400.nnue" && variants mix$TAG
 fi
