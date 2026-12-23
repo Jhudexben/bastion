@@ -1,0 +1,20 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+version 6 flipped-input False: 120 positions, flipped batches detected 0, our pawns mean rank 2.29
+version 7 flipped-input False: 120 positions, flipped batches detected 0, our pawns mean rank 2.06
+version 6 flipped-input True: 120 positions, flipped batches detected 1, our pawns mean rank 1.86
+rejected: {'transformed': 1, 'deleted': 1, 'bad_value': 1, 'kept': 0}
+results (draw, loss): [1, 0] scores: [0, -439]
+ALL OK
+files already converted by earlier runs: 4383
+8254 tar files in test91/; 4383 already used; 1936 selected (every 2)
+progress: 0 min, 1 files, 127,417 positions kept (83% of read), 0.0 GB
+progress: 1 min, 2 files, 334,407 positions kept (83% of read), 0.0 GB
+progress: 1 min, 3 files, 552,226 positions kept (82% of read), 0.0 GB
+progress: 1 min, 4 files, 808,236 positions kept (83% of read), 0.0 GB
+ERROR training-run2-test91-20261216-1217.tar: ValueError: no pawns found, cannot detect orientation
+progress: 11 min, 85 files, 16,548,139 positions kept (82% of read), 0.5 GB
+progress: 21 min, 175 files, 32,423,105 positions kept (82% of read), 0.9 GB
+progress: 31 min, 241 files, 48,367,828 positions kept (82% of read), 1.4 GB
+progress: 41 min, 302 files, 64,434,624 positions kept (82% of read), 1.8 GB
+progress: 51 min, 362 files, 80,501,952 positions kept (82% of read), 2.3 GB
