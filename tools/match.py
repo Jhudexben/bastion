@@ -168,6 +168,11 @@ def main():
             results += list(ex.map(lambda i: play(i, args), batch))
             if args.state:
                 json.dump(results, open(args.state, "w"))
+            if len(results) % 50 == 0:
+                w, d, l = results.count(1.0), results.count(0.5), results.count(0.0)
+                n = len(results); sc = (w + d / 2) / n
+                el = int(time.time() - t0)
+                print(f"progress: {n} games ({el // 60}m{el % 60:02d}s): +{w} ={d} -{l} score {sc:.1%}", flush=True)
             if args.sprt and len(results) >= 20 and len(results) % 2 == 0:
                 w, d, l = results.count(1.0), results.count(0.5), results.count(0.0)
                 n = len(results); sc = (w + d / 2) / n
