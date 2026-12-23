@@ -1,0 +1,22 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+=== Base (main) bench ===
+bench nodes 192602 time 183 nps 1052469
+=== Candidate (feat/search-eval-speed) bench ===
+bench nodes 156548 time 151 nps 1036741
+progress: 100 games (15m19s): +18 =80 -2 score 58.0%
+progress: 200 games (30m56s): +31 =157 -12 score 54.8%
+progress: 300 games (46m36s): +39 =240 -21 score 53.0%
+progress: 400 games (62m35s): +52 =319 -29 score 52.9%
+A vs B: +58 =328 -30  score 53.4% over 416 games
+Elo difference: +23  (95% interval +8 to +39)
+SPRT [0.0, 10.0]: LLR +3.06 (accept above +2.94, reject below -2.94)
+SPRT verdict: ACCEPTED
+# Branch SPRT 20261223-083436 (feat/search-eval-speed vs main at 10+0.1)
+
+- Result: +58 =328 -30  score 53.4% over 416 games
+- Elo difference: +23  (95% interval +8 to +39)
+- Verdict: ACCEPTED
+job exit status: 0
