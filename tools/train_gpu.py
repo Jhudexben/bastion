@@ -304,9 +304,7 @@ def threat_arrays(raw_np, T=None, threads=4):
 TEACHER = None   # set by load_teacher: dict(path, P, cfg, hidden, buckets, ib)
 
 
-def load_teacher(path, torch, device):
-    """Reads a trained network (including its THR1/THR2 table) as a frozen distillation teacher."""
-    global TEACHER
+def read_nnue(path, torch, device, load_heads=False):
     with open(path, "rb") as f:
         data = f.read()
     magic = data[:4]
@@ -320,9 +318,7 @@ def load_teacher(path, torch, device):
     elif magic == b"BSTN":
         (h,) = struct.unpack_from("<i", data, 4); nb, sc, tib, nh, off = 1, 400, 1, 0, 8
     else:
-        raise ValueError(f"unknown teacher network format {magic!r}")
-    if tib != IB:
-        raise ValueError(f"teacher input buckets {tib} != student input buckets {IB}")
+        raise ValueError(f"unknown network format {magic!r}")
     rows = 768 * tib
     end = len(data)
     if end >= 16 and data[-16:-12] in (b"THR1", b"THR2"):
@@ -338,22 +334,25 @@ def load_teacher(path, torch, device):
     qb1 = take("<i2", h)
     q2 = take("<i2", nb * 2 * h).reshape(nb, 2 * h)
     qb2 = take("<i4", nb)
-    off += nh * (nb * 2 * h * 2 + nb * 4)   # the teacher's own extra outputs are not needed
-    if bst5:
-        qx = take("<i2", nb * h).reshape(nb, h)
-        qbx = take("<i4", nb)
-        P["wx"] = torch.from_numpy(qx.astype(np.float32) / QX).to(device)
-        P["bx"] = torch.from_numpy(qbx.astype(np.float32) / (QA * QB)).to(device)
-
-    def deq(a, div):
-        return torch.from_numpy(a.astype(np.float32) / div).to(device)
-
+    deq = lambda a, div: torch.from_numpy(a.astype(np.float32) / div).to(device)
     P = {
         "w1": torch.cat([deq(q1, QA), torch.zeros(1, h, device=device)], dim=0),
         "b1": deq(qb1, QA),
         "w2": deq(q2, QB),
         "b2": torch.from_numpy(qb2.astype(np.float32) / (QA * QB)).to(device),
     }
+    for x in range(nh):
+        qhx = take("<i2", nb * 2 * h).reshape(nb, 2 * h)
+        qhbx = take("<i4", nb)
+        if load_heads and x < 2:
+            wname, bname = ("wd", "bd") if x == 0 else ("wu", "bu")
+            P[wname] = deq(qhx, QB)
+            P[bname] = torch.from_numpy(qhbx.astype(np.float32) / (QA * QB)).to(device)
+    if bst5:
+        qx = take("<i2", nb * h).reshape(nb, h)
+        qbx = take("<i4", nb)
+        P["wx"] = torch.from_numpy(qx.astype(np.float32) / QX).to(device)
+        P["bx"] = torch.from_numpy(qbx.astype(np.float32) / (QA * QB)).to(device)
     cfg = None
     if end < len(data):
         foot = data[-16:]
@@ -370,9 +369,18 @@ def load_teacher(path, torch, device):
         cfg = threat_cfg(mask)
         if cfg["count"] != count:
             raise ValueError(f"teacher feature count {count} != {cfg['count']} for mask {mask}")
-    TEACHER = dict(path=path, P=P, cfg=cfg, hidden=h, buckets=nb, ib=tib)
-    print(f"distill teacher {os.path.basename(path)}: hidden {h}, buckets {nb}, "
-          f"threats {('mask ' + str(cfg['mask'])) if cfg else 'none'}", flush=True)
+    return dict(P=P, cfg=cfg, hidden=h, buckets=nb, ib=tib, heads=nh)
+
+
+def load_teacher(path, torch, device):
+    """Reads a trained network (including its THR1/THR2 table) as a frozen distillation teacher."""
+    global TEACHER
+    info = read_nnue(path, torch, device, load_heads=False)
+    if info["ib"] != IB:
+        raise ValueError(f"teacher input buckets {info['ib']} != student input buckets {IB}")
+    TEACHER = dict(path=path, P=info["P"], cfg=info["cfg"], hidden=info["hidden"], buckets=info["buckets"], ib=info["ib"])
+    print(f"distill teacher {os.path.basename(path)}: hidden {info['hidden']}, buckets {info['buckets']}, "
+          f"threats {('mask ' + str(info['cfg']['mask'])) if info['cfg'] else 'none'}", flush=True)
 
 
 def teacher_forward(torch, xs, xn, counts, ts=None, tn=None):
