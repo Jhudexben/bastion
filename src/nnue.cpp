@@ -94,7 +94,7 @@ bool loadMemory(const unsigned char* d, size_t size) {
         size_t xneed = size_t(nb) * (size_t(h) * 2 + 4);
         if (size >= size_t(p - d) + xneed) {
             for (int k = 0; k < nb; k++) { std::memcpy(WX[k], p, size_t(h) * 2); p += size_t(h) * 2; }
-            for (int k = 0; k < nb; k++) { std::memcpy(&BX[k], p, 4); p += 4; }
+            std::memcpy(BX, p, size_t(nb) * 4); p += size_t(nb) * 4;
             hasWX = true;
         }
     }
