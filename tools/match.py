@@ -168,7 +168,7 @@ def main():
             results += list(ex.map(lambda i: play(i, args), batch))
             if args.state:
                 json.dump(results, open(args.state, "w"))
-            if len(results) % 50 == 0:
+            if len(results) % 10 == 0:
                 w, d, l = results.count(1.0), results.count(0.5), results.count(0.0)
                 n = len(results); sc = (w + d / 2) / n
                 el = int(time.time() - t0)
