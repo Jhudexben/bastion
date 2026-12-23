@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-22 21:35 UTC
+# Kaggle inventory 2026-12-23 07:13 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -105,7 +105,7 @@ anietieben/bastion-20261116-0545-train-b-kb1024,bastion-20261116-0545-train-b-kb
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
-anietieben/bastion-keys,bastion-keys,320,2026-11-15 04:42:08.210000,0,0,0.25
+anietieben/bastion-keys,bastion-keys,321,2026-12-23 07:12:22.110000,0,0,0.25
 anietieben/gw-offline,gw-offline,443880586,2026-12-02 23:00:49.493000,0,0,0.1875
 anietieben/klent-rl-training-4,klent_rl_training_4,3155341,2026-02-21 15:50:49.673000,0,0,0.25
 anietieben/klent-rl-training-3,klent_rl_training_3,3159379,2026-02-21 13:23:09.943000,0,0,0.25
@@ -123,12 +123,12 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
-anietieben/bastion-20261222-2120-sprt-thrcorr: RUNNING
-anietieben/bastion-20261222-1900-train-cdr512-thr2: RUNNING
-anietieben/bastion-20261222-1900-train-cdr256-thr2: RUNNING
+anietieben/bastion-20261222-2120-sprt-thrcorr: ERROR
+anietieben/bastion-20261222-1900-train-cdr512-thr2: COMPLETE
+anietieben/bastion-20261222-1900-train-cdr256-thr2: COMPLETE
 anietieben/bastion-20261222-1900-sprt-thrcorr: COMPLETE
-anietieben/bastion-20261222-1900-sprt-learned-gate: RUNNING
-anietieben/bastion-20261222-1900-sprt-cdr-thr2-fixednodes: RUNNING
+anietieben/bastion-20261222-1900-sprt-learned-gate: ERROR
+anietieben/bastion-20261222-1900-sprt-cdr-thr2-fixednodes: ERROR
 anietieben/bastion-20261212-0140-sprt-dual-net-vs-n6-30s: COMPLETE
 anietieben/bastion-20261212-0140-sprt-dual-net-vs-n6-10s: COMPLETE
 anietieben/bastion-20261212-0140-sprt-dual-net-10s: COMPLETE
