@@ -1,7 +1,9 @@
 #include "threatnet.h"
 #include "position.h"
+#include "cdr512_order.h"
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <vector>
 #ifdef __AVX2__
@@ -16,6 +18,63 @@ int cap = 0;
 int wtScale = 1;
 static std::vector<int16_t> table16;   // THR1: rows x NN::hidden (int16)
 static std::vector<int8_t> table8;     // THR2: rows x NN::hidden (int8, wtScale = 4)
+
+// Row-access profiler for table-layout work: BASTION_PROF=<file> counts every deduplicated
+// threat-row touch and dumps the histogram at exit.
+static bool profOn = false;
+static std::vector<uint64_t> profRows;
+static void profDump() {
+    const char* path = std::getenv("BASTION_PROF");
+    if (!path || profRows.empty()) return;
+    FILE* f = std::fopen(path, "wb");
+    if (!f) return;
+    const uint64_t n = profRows.size();
+    std::fwrite(&n, 8, 1, f);
+    std::fwrite(profRows.data(), 8, n, f);
+    std::fclose(f);
+    uint64_t tot = 0, run = 0;
+    std::vector<uint64_t> s = profRows;
+    std::sort(s.rbegin(), s.rend());
+    for (uint64_t v : s) tot += v;
+    int marks[] = {64, 128, 256, 512, 1024, 2048, 4096};
+    std::fprintf(stderr, "threat-prof: %llu rows, %llu touches; coverage:",
+                 (unsigned long long)n, (unsigned long long)tot);
+    size_t at = 0;
+    for (int m : marks) {
+        while (at < s.size() && (int)at < m) run += s[at++];
+        std::fprintf(stderr, " top%d=%.1f%%", m, tot ? 100.0 * run / tot : 0.0);
+    }
+    std::fprintf(stderr, "\n");
+}
+static void profInit() {
+    if (!std::getenv("BASTION_PROF")) return;
+    profOn = true;
+    const size_t rows = wtScale == 4 ? table8.size() / size_t(NN::hidden)
+                                     : table16.size() / size_t(NN::hidden);
+    profRows.assign(rows, 0);
+    std::atexit(profDump);
+}
+static inline void profTouch(uint32_t row) {
+    if (profOn && row < profRows.size()) profRows[row]++;
+}
+
+// Access-frequency row permutation (CDR mask, THR2): profiling shows the top ~1k of 3936 rows
+// serve >96% of touches, so hot rows are moved to a compact prefix that stays cache-resident.
+// rowMap[oldRow] = newRow; the table itself is physically permuted at load.
+static std::vector<uint32_t> rowMap;
+static void applyRowOrder(int32_t m, int32_t c, int32_t h) {
+    rowMap.clear();
+    if (m != 44 || c != 3936 || h != NN::hidden || table8.empty()) return;
+    const int n = NN::hidden;
+    rowMap.resize(c);
+    std::vector<int8_t> tmp(table8.size());
+    for (int nw = 0; nw < c; nw++) {
+        const int old = kCdr512Order[nw];
+        rowMap[old] = uint32_t(nw);
+        std::memcpy(tmp.data() + size_t(nw) * n, table8.data() + size_t(old) * n, n);
+    }
+    table8.swap(tmp);
+}
 
 // Same cap as tools/train_gpu.py (THREAT_CAP), so engine and trainer see the same features.
 static int capFor(int m) {
@@ -56,7 +115,7 @@ bool load(const std::string& path) {
                      && std::fread(table8.data(), 1, n, f) == n;
                 if (ok) wtScale = 4;
             }
-            if (ok) { loaded = true; mask = m; cap = capFor(m); }
+            if (ok) { loaded = true; mask = m; cap = capFor(m); applyRowOrder(m, c, h); profInit(); }
         }
     }
     std::fclose(f);
@@ -120,6 +179,8 @@ static int dedupeCounts(const uint32_t* addIdx, int nAdd, const uint32_t* subIdx
         if (vals[s] != 0) {
             outIdx[m] = keys[s] - 1;
             outCnt[m] = vals[s];
+            if (profOn) profTouch(outIdx[m]);
+            if (!rowMap.empty()) outIdx[m] = rowMap[outIdx[m]];
             m++;
         }
     }
