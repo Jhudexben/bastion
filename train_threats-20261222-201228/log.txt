@@ -1,0 +1,114 @@
+already applied: trainer integrated in tools/train_gpu.py
+already applied: kaggle/jobs/train.sh: '--heads "${HEADS:-0}" ${THREATS:+--threats $THREATS}'
+already applied: kaggle/jobs/train.sh: '--export-only ${THREATS:+--threats $THREATS}'
+already applied: kaggle/jobs/net_test.sh: '${AOPTS:+--a-options "$AOPTS"} ${BOPTS:+--b-options "$BOPTS"'
+overlay applied
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+self-play files: 0 (0.0 million positions)
+leela files: 12 (1838.3 million positions)
+fine-tune files (deep orig): 0
+device cuda, torch 2.11.0+cu130, 1 data files
+selftest decode: ok
+selftest engine vs integer reference: ok
+selftest float model vs engine: median difference 10.62 centipawns ok
+selftest small net vs integer reference: ok
+selftest feature range: ok
+=== leela: Leela data only
+threat inputs CDR: 3936 features, up to 112 per position
+device cuda, torch 2.11.0+cu130, 12 data files
+1,837,062,295 training positions
+/tmp/bastion/tools/train_gpu.py:756: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+    67.3M seen    1.7%  train 0.00846  val 0.02036  lr 0.000999  112k/s  10 min
+   134.2M seen    3.3%  train 0.00657  val 0.01924  lr 0.000997  112k/s  20 min
+   201.3M seen    5.0%  train 0.00636  val 0.01875  lr 0.000994  112k/s  30 min
+   268.3M seen    6.7%  train 0.00628  val 0.01837  lr 0.000989  112k/s  40 min
+   335.4M seen    8.3%  train 0.00619  val 0.01807  lr 0.000983  112k/s  50 min
+   402.5M seen   10.0%  train 0.00616  val 0.01784  lr 0.000976  112k/s  60 min
+   469.6M seen   11.7%  train 0.00610  val 0.01763  lr 0.000968  112k/s  70 min
+   536.8M seen   13.3%  train 0.00615  val 0.01752  lr 0.000958  112k/s  80 min
+   603.9M seen   15.0%  train 0.00611  val 0.01731  lr 0.000947  112k/s  90 min
+   671.0M seen   16.7%  train 0.00611  val 0.01718  lr 0.000935  112k/s  100 min
+   738.2M seen   18.3%  train 0.00611  val 0.01713  lr 0.000922  112k/s  110 min
+   805.3M seen   20.0%  train 0.00605  val 0.01699  lr 0.000907  112k/s  120 min
+   872.4M seen   21.7%  train 0.00602  val 0.01698  lr 0.000892  112k/s  130 min
+   939.6M seen   23.3%  train 0.00609  val 0.01693  lr 0.000875  112k/s  140 min
+  1006.7M seen   25.0%  train 0.00604  val 0.01676  lr 0.000858  112k/s  150 min
+  1073.9M seen   26.7%  train 0.00604  val 0.01679  lr 0.000839  112k/s  160 min
+  1141.0M seen   28.3%  train 0.00602  val 0.01661  lr 0.000820  112k/s  170 min
+  1208.1M seen   30.0%  train 0.00600  val 0.01665  lr 0.000800  112k/s  180 min
+  1275.3M seen   31.7%  train 0.00603  val 0.01656  lr 0.000779  112k/s  190 min
+  1342.5M seen   33.3%  train 0.00601  val 0.01656  lr 0.000757  112k/s  200 min
+  1409.6M seen   35.0%  train 0.00601  val 0.01637  lr 0.000735  112k/s  210 min
+  1476.7M seen   36.7%  train 0.00600  val 0.01637  lr 0.000712  112k/s  220 min
+  1543.8M seen   38.3%  train 0.00600  val 0.01622  lr 0.000689  112k/s  230 min
+  1611.1M seen   40.0%  train 0.00598  val 0.01615  lr 0.000665  112k/s  240 min
+  1678.3M seen   41.7%  train 0.00601  val 0.01615  lr 0.000640  112k/s  250 min
+  1745.4M seen   43.3%  train 0.00601  val 0.01608  lr 0.000616  112k/s  260 min
+  1812.6M seen   45.0%  train 0.00596  val 0.01603  lr 0.000591  112k/s  270 min
+  1879.6M seen   46.7%  train 0.00588  val 0.01600  lr 0.000566  112k/s  280 min
+  1946.7M seen   48.3%  train 0.00591  val 0.01594  lr 0.000540  112k/s  290 min
+  2013.9M seen   50.0%  train 0.00582  val 0.01594  lr 0.000515  112k/s  300 min
+  2081.1M seen   51.7%  train 0.00592  val 0.01580  lr 0.000490  112k/s  310 min
+  2148.2M seen   53.3%  train 0.00588  val 0.01570  lr 0.000464  112k/s  320 min
+  2215.4M seen   55.0%  train 0.00588  val 0.01577  lr 0.000439  112k/s  330 min
+  2282.6M seen   56.7%  train 0.00594  val 0.01566  lr 0.000414  112k/s  340 min
+  2349.8M seen   58.3%  train 0.00589  val 0.01561  lr 0.000389  112k/s  350 min
+  2417.0M seen   60.0%  train 0.00594  val 0.01558  lr 0.000365  112k/s  360 min
+  2484.2M seen   61.7%  train 0.00587  val 0.01551  lr 0.000341  112k/s  370 min
+  2551.4M seen   63.3%  train 0.00588  val 0.01543  lr 0.000318  112k/s  380 min
+  2618.6M seen   65.0%  train 0.00591  val 0.01536  lr 0.000295  112k/s  390 min
+  2685.8M seen   66.7%  train 0.00590  val 0.01538  lr 0.000272  112k/s  400 min
+  2752.9M seen   68.3%  train 0.00592  val 0.01533  lr 0.000251  112k/s  410 min
+  2820.1M seen   70.0%  train 0.00592  val 0.01526  lr 0.000230  112k/s  420 min
+  2887.3M seen   71.7%  train 0.00596  val 0.01525  lr 0.000210  112k/s  430 min
+  2954.5M seen   73.3%  train 0.00589  val 0.01515  lr 0.000190  112k/s  440 min
+  3021.7M seen   75.0%  train 0.00593  val 0.01513  lr 0.000172  112k/s  450 min
+  3088.8M seen   76.7%  train 0.00592  val 0.01509  lr 0.000154  112k/s  460 min
+  3156.0M seen   78.3%  train 0.00594  val 0.01506  lr 0.000138  112k/s  470 min
+  3223.2M seen   80.0%  train 0.00590  val 0.01501  lr 0.000123  112k/s  480 min
+  3290.3M seen   81.7%  train 0.00597  val 0.01496  lr 0.000108  112k/s  490 min
+  3357.5M seen   83.3%  train 0.00598  val 0.01495  lr 0.000095  112k/s  500 min
+  3424.6M seen   85.0%  train 0.00596  val 0.01492  lr 0.000083  112k/s  510 min
+  3491.8M seen   86.7%  train 0.00599  val 0.01488  lr 0.000072  112k/s  520 min
+  3558.9M seen   88.3%  train 0.00598  val 0.01485  lr 0.000062  112k/s  530 min
+  3626.0M seen   90.0%  train 0.00597  val 0.01484  lr 0.000054  112k/s  540 min
+  3693.1M seen   91.7%  train 0.00595  val 0.01483  lr 0.000046  112k/s  550 min
+  3760.2M seen   93.3%  train 0.00582  val 0.01482  lr 0.000041  112k/s  560 min
+  3827.4M seen   95.0%  train 0.00583  val 0.01480  lr 0.000036  112k/s  570 min
+  3894.5M seen   96.7%  train 0.00586  val 0.01480  lr 0.000033  112k/s  580 min
+  3961.6M seen   98.3%  train 0.00580  val 0.01480  lr 0.000031  112k/s  590 min
+finished: 4028.3M positions seen, val 0.01479, 600 min
+saved /tmp/bastion/results/train_threats-20261222-201228/nets/leela-tr2-cdr-s400.nnue
+threat inputs CDR: 3936 features, up to 112 per position
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train_threats-20261222-201228/nets/leela-tr2-cdr-s110.nnue scale 110 THR2
+threat inputs CDR: 3936 features, up to 112 per position
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train_threats-20261222-201228/nets/leela-tr2-cdr-s130.nnue scale 130 THR2
+threat inputs CDR: 3936 features, up to 112 per position
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train_threats-20261222-201228/nets/leela-tr2-cdr-s145.nnue scale 145 THR2
+threat inputs CDR: 3936 features, up to 112 per position
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train_threats-20261222-201228/nets/leela-tr2-cdr-s160.nnue scale 160 THR2
+PUSH FAILED: results are in the notebook output
+# Training 20261222-201228
+
+- hidden 512, output buckets 8, input buckets 8
+- networks written:
+  - leela-tr2-cdr-s110.nnue
+  - leela-tr2-cdr-s130.nnue
+  - leela-tr2-cdr-s145.nnue
+  - leela-tr2-cdr-s160.nnue
+  - leela-tr2-cdr-s400.nnue
+
+Final lines of each run:
+    === leela: Leela data only
+    finished: 4028.3M positions seen, val 0.01479, 600 min
+job exit status: 0

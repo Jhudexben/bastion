@@ -1,0 +1,102 @@
+already applied: trainer integrated in tools/train_gpu.py
+already applied: kaggle/jobs/train.sh: '--heads "${HEADS:-0}" ${THREATS:+--threats $THREATS}'
+already applied: kaggle/jobs/train.sh: '--export-only ${THREATS:+--threats $THREATS}'
+already applied: kaggle/jobs/net_test.sh: '${AOPTS:+--a-options "$AOPTS"} ${BOPTS:+--b-options "$BOPTS"'
+overlay applied
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+self-play files: 0 (0.0 million positions)
+leela files: 12 (1838.3 million positions)
+fine-tune files (deep orig): 0
+device cuda, torch 2.11.0+cu130, 1 data files
+selftest decode: ok
+selftest engine vs integer reference: ok
+selftest float model vs engine: median difference 7.02 centipawns ok
+selftest small net vs integer reference: ok
+selftest feature range: ok
+=== leela: Leela data only
+threat inputs CDR: 3936 features, up to 112 per position
+device cuda, torch 2.11.0+cu130, 12 data files
+1,837,062,295 training positions
+/tmp/bastion/tools/train_gpu.py:756: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+    96.0M seen    2.1%  train 0.00748  val 0.02016  lr 0.000999  160k/s  10 min
+   192.4M seen    4.2%  train 0.00614  val 0.01922  lr 0.000996  160k/s  20 min
+   289.1M seen    6.3%  train 0.00584  val 0.01867  lr 0.000991  161k/s  30 min
+   385.9M seen    8.3%  train 0.00579  val 0.01843  lr 0.000983  161k/s  40 min
+   483.0M seen   10.4%  train 0.00578  val 0.01814  lr 0.000974  161k/s  50 min
+   580.0M seen   12.5%  train 0.00575  val 0.01802  lr 0.000963  161k/s  60 min
+   676.9M seen   14.6%  train 0.00578  val 0.01771  lr 0.000950  161k/s  70 min
+   773.7M seen   16.7%  train 0.00571  val 0.01751  lr 0.000935  161k/s  80 min
+   870.7M seen   18.8%  train 0.00571  val 0.01733  lr 0.000918  161k/s  90 min
+   967.6M seen   20.8%  train 0.00572  val 0.01727  lr 0.000900  161k/s  100 min
+  1064.4M seen   22.9%  train 0.00569  val 0.01725  lr 0.000880  161k/s  110 min
+  1161.3M seen   25.0%  train 0.00570  val 0.01717  lr 0.000858  161k/s  120 min
+  1258.2M seen   27.1%  train 0.00571  val 0.01709  lr 0.000835  161k/s  130 min
+  1354.9M seen   29.2%  train 0.00571  val 0.01693  lr 0.000810  161k/s  140 min
+  1450.8M seen   31.3%  train 0.00572  val 0.01701  lr 0.000784  161k/s  150 min
+  1546.7M seen   33.3%  train 0.00568  val 0.01685  lr 0.000757  161k/s  160 min
+  1642.7M seen   35.4%  train 0.00566  val 0.01687  lr 0.000729  161k/s  170 min
+  1739.0M seen   37.5%  train 0.00568  val 0.01676  lr 0.000701  161k/s  180 min
+  1835.8M seen   39.6%  train 0.00568  val 0.01661  lr 0.000671  161k/s  190 min
+  1932.6M seen   41.7%  train 0.00566  val 0.01653  lr 0.000640  161k/s  200 min
+  2028.7M seen   43.8%  train 0.00569  val 0.01653  lr 0.000610  161k/s  210 min
+  2125.1M seen   45.8%  train 0.00568  val 0.01645  lr 0.000578  161k/s  220 min
+  2221.2M seen   47.9%  train 0.00565  val 0.01624  lr 0.000547  161k/s  230 min
+  2317.4M seen   50.0%  train 0.00562  val 0.01631  lr 0.000515  161k/s  240 min
+  2413.6M seen   52.1%  train 0.00565  val 0.01619  lr 0.000483  161k/s  250 min
+  2510.3M seen   54.2%  train 0.00564  val 0.01621  lr 0.000452  161k/s  260 min
+  2606.7M seen   56.3%  train 0.00560  val 0.01607  lr 0.000420  161k/s  270 min
+  2703.0M seen   58.3%  train 0.00562  val 0.01594  lr 0.000389  161k/s  280 min
+  2798.9M seen   60.4%  train 0.00567  val 0.01594  lr 0.000359  161k/s  290 min
+  2895.9M seen   62.5%  train 0.00567  val 0.01583  lr 0.000329  161k/s  300 min
+  2993.1M seen   64.6%  train 0.00566  val 0.01577  lr 0.000300  161k/s  310 min
+  3090.0M seen   66.7%  train 0.00571  val 0.01566  lr 0.000272  161k/s  320 min
+  3187.1M seen   68.8%  train 0.00567  val 0.01561  lr 0.000245  161k/s  330 min
+  3284.2M seen   70.8%  train 0.00571  val 0.01550  lr 0.000220  161k/s  340 min
+  3380.4M seen   72.9%  train 0.00571  val 0.01550  lr 0.000195  161k/s  350 min
+  3476.8M seen   75.0%  train 0.00571  val 0.01548  lr 0.000172  161k/s  360 min
+  3573.2M seen   77.1%  train 0.00571  val 0.01543  lr 0.000150  161k/s  370 min
+  3670.0M seen   79.2%  train 0.00575  val 0.01541  lr 0.000130  161k/s  380 min
+  3767.0M seen   81.3%  train 0.00575  val 0.01530  lr 0.000112  161k/s  390 min
+  3863.8M seen   83.3%  train 0.00576  val 0.01528  lr 0.000095  161k/s  400 min
+  3960.6M seen   85.4%  train 0.00577  val 0.01524  lr 0.000080  161k/s  410 min
+  4057.0M seen   87.5%  train 0.00576  val 0.01518  lr 0.000067  161k/s  420 min
+  4153.3M seen   89.6%  train 0.00573  val 0.01515  lr 0.000056  161k/s  430 min
+  4249.4M seen   91.7%  train 0.00580  val 0.01512  lr 0.000046  161k/s  440 min
+  4345.5M seen   93.8%  train 0.00581  val 0.01509  lr 0.000039  161k/s  450 min
+  4442.3M seen   95.8%  train 0.00583  val 0.01508  lr 0.000034  161k/s  460 min
+  4538.9M seen   97.9%  train 0.00581  val 0.01505  lr 0.000031  161k/s  470 min
+finished: 4634.3M positions seen, val 0.01504, 480 min
+saved /tmp/bastion/results/train_threats-20261222-201431/nets/leela-tr2-cdr-h256-s400.nnue
+threat inputs CDR: 3936 features, up to 112 per position
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train_threats-20261222-201431/nets/leela-tr2-cdr-h256-s110.nnue scale 110 THR2
+threat inputs CDR: 3936 features, up to 112 per position
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train_threats-20261222-201431/nets/leela-tr2-cdr-h256-s130.nnue scale 130 THR2
+threat inputs CDR: 3936 features, up to 112 per position
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train_threats-20261222-201431/nets/leela-tr2-cdr-h256-s145.nnue scale 145 THR2
+threat inputs CDR: 3936 features, up to 112 per position
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train_threats-20261222-201431/nets/leela-tr2-cdr-h256-s160.nnue scale 160 THR2
+PUSH FAILED: results are in the notebook output
+# Training 20261222-201431
+
+- hidden 256, output buckets 8, input buckets 8
+- networks written:
+  - leela-tr2-cdr-h256-s110.nnue
+  - leela-tr2-cdr-h256-s130.nnue
+  - leela-tr2-cdr-h256-s145.nnue
+  - leela-tr2-cdr-h256-s160.nnue
+  - leela-tr2-cdr-h256-s400.nnue
+
+Final lines of each run:
+    === leela: Leela data only
+    finished: 4634.3M positions seen, val 0.01504, 480 min
+job exit status: 0
