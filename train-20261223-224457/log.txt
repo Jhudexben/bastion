@@ -12,3 +12,20 @@ selftest engine vs integer reference: ok
 selftest float model vs engine: median difference 17.45 centipawns ok
 selftest small net vs integer reference: ok
 selftest feature range: ok
+=== leela: Leela data only
+device cuda, torch 2.11.0+cu130, 12 data files
+1,837,062,295 training positions
+/tmp/bastion/tools/train_gpu.py:825: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  run += float(loss); nrun += 1
+starting from nets/bastion-n6.nnue (hidden 512, buckets 8)
+   152.4M seen   39.7%  train 0.06137  val 0.01537  lr 0.000274  254k/s  10 min
+   305.3M seen   79.4%  train 0.06162  val 0.01512  lr 0.000068  254k/s  20 min
+finished: 384.6M positions seen, val 0.01502, 25 min
+saved /tmp/bastion/results/train-20261223-224457/nets/leela-n6pw-s400.nnue
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261223-224457/nets/leela-n6pw-s400.nnue scale 400 
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261223-224457/nets/leela-n6pw-s250.nnue scale 250 
+device cuda, torch 2.11.0+cu130, 1 data files
+saved /tmp/bastion/results/train-20261223-224457/nets/leela-n6pw-s160.nnue scale 160 
