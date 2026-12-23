@@ -24,6 +24,9 @@ Tunable TUNE[T_COUNT] = {
     {"SmallGateK", 150, 150, 0, 400, 25},
     {"SplitDepth",   0,   0, 0,  12,  1},
     {"SmallScalePct", 100, 100, 20, 200, 5},
+    {"GateDepth",      3,   3, 0,  64,  1},
+    {"GateWin",        0,   0,-100,200,  5},
+    {"GateDepthPen",   0,   0,-200,400, 10},
 };
 
 bool setTunable(const char* name, int value) {

@@ -306,12 +306,17 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     bool usedFast = false;
     int staticEval = -INF;
     if (!inCheck) {
-        const int splitD = TV(T_SPLIT_DEPTH);
-        if (splitD > 0 && SmallNN::loaded)
-            staticEval = evaluate(pos, alpha, beta, &usedFast, 0,
-                                  (!pvNode && depth <= splitD - 1) ? EVAL_FAST : EVAL_BIG);
-        else
+        const int splitD = TV(T_SPLIT_DEPTH), gateD = TV(T_GATE_DEPTH);
+        if (SmallNN::loaded && !pvNode) {
+            if (splitD > 0 && depth <= splitD - 1)
+                staticEval = evaluate(pos, alpha, beta, &usedFast, depth, EVAL_FAST);
+            else if (depth <= gateD)
+                staticEval = evaluate(pos, alpha, beta, &usedFast, depth, EVAL_GATE);
+            else
+                staticEval = evaluate(pos);
+        } else {
             staticEval = (!pvNode && depth <= 3) ? evaluate(pos, alpha, beta, &usedFast, 0) : evaluate(pos);
+        }
     }
     // Margin added to pruning when the network says its own score is unsure (UncertK, default off).
     const int unc = inCheck ? 0 : LastUncert * TV(T_UNC_K) / 100;

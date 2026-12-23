@@ -236,7 +236,9 @@ int evaluate(const Position& pos, int alpha, int beta, bool* usedFast, int gateD
                 const int gap = std::max(0, SmallNN::evaluateHead(pos.smallAcc, pos.stm, pc, 0));
                 margin = TV(T_SMALL_GATE_BASE) + gap * TV(T_SMALL_GATE_K) / 100;
             }
-            if (gateDepth > 0) margin += gateDepth * 45;
+            margin += gateDepth * TV(T_GATE_DPEN);
+            margin -= std::min(beta - alpha - 1, 16) * TV(T_GATE_WIN);
+            margin = std::max(margin, -100);
             if (GateScalePct != 100) margin = margin * GateScalePct / 100;
             if (fs >= beta + margin || fs <= alpha - margin) {
                 if (usedFast) *usedFast = true;

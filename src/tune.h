@@ -23,6 +23,9 @@ enum {
     T_SMALL_GATE_K,              // learned gate: percent of predicted error added to the floor
     T_SPLIT_DEPTH,               // split-depth eval: 0=gate, >=1 uses SmallNN on non-PV qs / depth <= SplitDepth-1
     T_SMALL_SCALE,               // SmallNN output scale percent (e.g. 64 aligns 250-scale n6 to 160-scale threat net)
+    T_GATE_DEPTH,                // max non-PV depth where the small-net gate may skip the big eval (0=off)
+    T_GATE_WIN,                  // gate margin subtracted per unit of window width beyond 1 (cap 16)
+    T_GATE_DPEN,                 // gate margin added per remaining depth (0=flat; was hardcoded 45, never active)
     T_COUNT
 };
 
