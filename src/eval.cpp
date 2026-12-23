@@ -189,7 +189,14 @@ static inline int scaleDraw(const Position& pos, int s) {
     return s * drawScale(pos, s >= 0 ? pos.stm : pos.stm ^ 1) / 64;
 }
 
-int evaluate(const Position& pos, int alpha, int beta, bool* usedFast, int gateDepth) {
+static inline int evalSmall(const Position& pos, int pc) {
+    int s = SmallNN::evaluate(pos.smallAcc, pos.stm, pc);
+    if (TV(T_SMALL_SCALE) != 100) s = s * TV(T_SMALL_SCALE) / 100;
+    s = scaleDraw(pos, s);
+    return s * (200 - std::min(pos.halfmove, 100)) / 200;
+}
+
+int evaluate(const Position& pos, int alpha, int beta, bool* usedFast, int gateDepth, EvalMode mode) {
     if (usedFast) *usedFast = false;
     LastUncert = 0;
     if (Variant) {
@@ -204,6 +211,11 @@ int evaluate(const Position& pos, int alpha, int beta, bool* usedFast, int gateD
         return 0;
 
     if (NN::loaded) {
+        if (mode == EVAL_FAST && SmallNN::loaded) {
+            pos.ensureSmallAcc();
+            if (usedFast) *usedFast = true;
+            return evalSmall(pos, popcount(pos.occ()));
+        }
 #ifndef ACC_CHECK
         const uint32_t ep = EvalEpoch.load(std::memory_order_relaxed);
         const U64 ckey = pos.key ^ (NN::heads && TV(T_DRAW_AV) ? U64(RootSide + 1) * 0x9e3779b97f4a7c15ULL : 0ULL);
@@ -213,11 +225,10 @@ int evaluate(const Position& pos, int alpha, int beta, bool* usedFast, int gateD
             return int(ce->score) * (200 - std::min(pos.halfmove, 100)) / 200;
         }
 #endif
-        if (SmallNN::loaded && alpha > -MATE_BOUND && beta < MATE_BOUND) {
+        if (mode == EVAL_GATE && SmallNN::loaded && alpha > -MATE_BOUND && beta < MATE_BOUND) {
             pos.ensureSmallAcc();
             const int pc = popcount(pos.occ());
-            int fs = scaleDraw(pos, SmallNN::evaluate(pos.smallAcc, pos.stm, pc));
-            fs = fs * (200 - std::min(pos.halfmove, 100)) / 200;
+            int fs = evalSmall(pos, pc);
             int margin = TV(T_SMALL_MARGIN);
             if (SmallNN::heads > 0 && TV(T_SMALL_GATE_K) > 0) {
                 // The small net's head 0 predicts its expected error against the big net, so the

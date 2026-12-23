@@ -1,4 +1,4 @@
-// Fast secondary NNUE (H <= 128, plain PSQT) for dual-net search gating.
+// Fast secondary NNUE (H <= 512, plain PSQT) for dual-net gating / split-depth eval.
 #include "smallnn.h"
 #include <algorithm>
 #include <cstdio>

@@ -22,6 +22,8 @@ Tunable TUNE[T_COUNT] = {
     {"SmallGateMargin", 180, 180, 50, 500, 20},
     {"SmallGateBase", 40, 40, 0, 500, 20},
     {"SmallGateK", 150, 150, 0, 400, 25},
+    {"SplitDepth",   0,   0, 0,  12,  1},
+    {"SmallScalePct", 100, 100, 20, 200, 5},
 };
 
 bool setTunable(const char* name, int value) {

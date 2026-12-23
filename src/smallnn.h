@@ -1,4 +1,4 @@
-// Fast secondary evaluation network (H <= 128, plain PSQT) for dual-net gating.
+// Fast secondary evaluation network (H <= 512, plain PSQT) for dual-net gating / split-depth eval.
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -6,7 +6,7 @@
 
 namespace SmallNN {
 
-constexpr int MAX_HIDDEN = 128;
+constexpr int MAX_HIDDEN = 512;
 constexpr int MAX_BUCKETS = 8;
 constexpr int MAX_IN_BUCKETS = 8;
 

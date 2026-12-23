@@ -206,7 +206,10 @@ int Searcher::qsearch(const Position& pos, int alpha, int beta, int ply) {
     bool inCheck = pos.inCheck();
     int best = -INF, stand = -INF;
     if (!inCheck) {
-        stand = best = evaluate(pos, alpha, beta);
+        const EvalMode qsMode = (SmallNN::loaded && TV(T_SPLIT_DEPTH) > 0)
+                              ? ((beta - alpha <= 1) ? EVAL_FAST : EVAL_BIG)
+                              : EVAL_GATE;
+        stand = best = evaluate(pos, alpha, beta, nullptr, 0, qsMode);
         if (best >= beta) return best;
         if (best > alpha) alpha = best;
     }
@@ -301,9 +304,15 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     }
 
     bool usedFast = false;
-    int staticEval = inCheck ? -INF
-                   : ((!pvNode && depth <= 3) ? evaluate(pos, alpha, beta, &usedFast, 0)
-                                              : evaluate(pos));
+    int staticEval = -INF;
+    if (!inCheck) {
+        const int splitD = TV(T_SPLIT_DEPTH);
+        if (splitD > 0 && SmallNN::loaded)
+            staticEval = evaluate(pos, alpha, beta, &usedFast, 0,
+                                  (!pvNode && depth <= splitD - 1) ? EVAL_FAST : EVAL_BIG);
+        else
+            staticEval = (!pvNode && depth <= 3) ? evaluate(pos, alpha, beta, &usedFast, 0) : evaluate(pos);
+    }
     // Margin added to pruning when the network says its own score is unsure (UncertK, default off).
     const int unc = inCheck ? 0 : LastUncert * TV(T_UNC_K) / 100;
 #ifdef EXP

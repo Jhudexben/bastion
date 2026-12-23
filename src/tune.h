@@ -21,6 +21,8 @@ enum {
     T_SMALL_MARGIN,              // dual-net gate margin around [alpha, beta] to skip big net eval
     T_SMALL_GATE_BASE,           // learned gate: fixed margin floor (with a small net that has an uncertainty head)
     T_SMALL_GATE_K,              // learned gate: percent of predicted error added to the floor
+    T_SPLIT_DEPTH,               // split-depth eval: 0=gate, >=1 uses SmallNN on non-PV qs / depth <= SplitDepth-1
+    T_SMALL_SCALE,               // SmallNN output scale percent (e.g. 64 aligns 250-scale n6 to 160-scale threat net)
     T_COUNT
 };
 

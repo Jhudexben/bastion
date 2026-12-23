@@ -6,8 +6,10 @@ extern const int PieceValue[7];
 
 void initEval();
 
+enum EvalMode { EVAL_GATE = 0, EVAL_FAST = 1, EVAL_BIG = 2 };
+
 // Static evaluation in centipawns from the side to move's point of view.
-int evaluate(const Position& pos, int alpha = -INF, int beta = INF, bool* usedFast = nullptr, int gateDepth = 0);
+int evaluate(const Position& pos, int alpha = -INF, int beta = INF, bool* usedFast = nullptr, int gateDepth = 0, EvalMode mode = EVAL_GATE);
 void bumpEvalCache();
 extern thread_local int GateScalePct;
 
