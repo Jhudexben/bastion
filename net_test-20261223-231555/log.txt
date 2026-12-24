@@ -1,0 +1,46 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+testing networks from /tmp/res/train-20261223-224457/nets
+=== leela-n6pw-s250
+info string network loaded, hidden size 512
+progress: 20 games (3m03s): +2 =14 -4 score 45.0%
+progress: 40 games (6m21s): +5 =27 -8 score 46.2%
+progress: 60 games (9m17s): +6 =41 -13 score 44.2%
+progress: 80 games (12m43s): +7 =56 -17 score 43.8%
+progress: 100 games (16m14s): +10 =70 -20 score 45.0%
+progress: 120 games (19m33s): +11 =84 -25 score 44.2%
+progress: 140 games (22m45s): +14 =100 -26 score 45.7%
+progress: 160 games (25m45s): +15 =114 -31 score 45.0%
+progress: 180 games (28m50s): +17 =128 -35 score 45.0%
+progress: 200 games (32m20s): +17 =142 -41 score 44.0%
+progress: 220 games (35m20s): +21 =155 -44 score 44.8%
+progress: 240 games (38m40s): +26 =166 -48 score 45.4%
+progress: 260 games (42m20s): +28 =183 -49 score 46.0%
+progress: 280 games (45m51s): +30 =197 -53 score 45.9%
+progress: 300 games (49m02s): +33 =211 -56 score 46.2%
+A vs B: +33 =220 -59  score 45.8% over 312 games
+Elo difference: -29  (95% interval -50 to -8)
+SPRT [0.0, 10.0]: LLR -3.05 (accept above +2.94, reject below -2.94)
+SPRT verdict: REJECTED
+=== leela-n6pw-s400
+info string network loaded, hidden size 512
+progress: 20 games (3m15s): +3 =12 -5 score 45.0%
+progress: 40 games (6m22s): +5 =27 -8 score 46.2%
+progress: 60 games (9m55s): +7 =40 -13 score 45.0%
+progress: 80 games (13m26s): +7 =50 -23 score 40.0%
+progress: 100 games (16m44s): +11 =62 -27 score 42.0%
+progress: 120 games (19m52s): +13 =73 -34 score 41.2%
+progress: 140 games (22m54s): +14 =91 -35 score 42.5%
+progress: 160 games (25m58s): +15 =105 -40 score 42.2%
+progress: 180 games (29m42s): +16 =117 -47 score 41.4%
+A vs B: +16 =117 -47  score 41.4% over 180 games
+Elo difference: -60  (95% interval -91 to -31)
+SPRT [0.0, 10.0]: LLR -3.02 (accept above +2.94, reject below -2.94)
+SPRT verdict: REJECTED
+# Network test 20261223-231555 (each against the current network, 3000 games at 10+0.1)
+
+| Network | Result | Elo difference |
+|---|---|---|
+| leela-n6pw-s250 | progress: 20 games (3m03s): +2 =14 -4 score 45.0% | -29  (95% interval -50 to -8) |
+| leela-n6pw-s400 | progress: 20 games (3m15s): +3 =12 -5 score 45.0% | -60  (95% interval -91 to -31) |
+job exit status: 0
