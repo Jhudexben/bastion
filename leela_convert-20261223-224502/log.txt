@@ -61,3 +61,23 @@ progress: 267 min, 1113 files, 478,988,994 positions kept (82% of read), 13.4 GB
 progress: 278 min, 1134 files, 498,471,941 positions kept (82% of read), 14.0 GB
 progress: 289 min, 1156 files, 521,691,318 positions kept (82% of read), 14.6 GB
 progress: 300 min, 1174 files, 543,876,751 positions kept (82% of read), 15.2 GB
+results pushed (Progress: leela_convert 20261223-224502, 548567655 positions)
+progress: 311 min, 1191 files, 563,291,757 positions kept (82% of read), 15.8 GB
+ERROR training-run2-test91-20260219-1617.tar: ValueError: no pawns found, cannot detect orientation
+progress: 321 min, 1207 files, 581,101,872 positions kept (82% of read), 16.3 GB
+ERROR training-run2-test91-20260218-1617.tar: ValueError: no pawns found, cannot detect orientation
+progress: 331 min, 1219 files, 596,773,950 positions kept (82% of read), 16.7 GB
+ERROR training-run2-test91-20260217-1617.tar: ValueError: no pawns found, cannot detect orientation
+ERROR training-run2-test91-20260219-1417.tar: ValueError: no pawns found, cannot detect orientation
+progress: 341 min, 1227 files, 609,402,138 positions kept (82% of read), 17.1 GB
+progress: 356 min, 1229 files, 624,887,088 positions kept (82% of read), 17.5 GB
+# Leela conversion 20261223-224502
+
+- source: https://storage.lczero.org/files/training_data/test91/
+- files converted: 1229, errors: 20
+- records read: 758,277,433
+- positions kept (quiet, legal, not in check): 624,887,088
+- output size: 17.50 GB in /kaggle/working/data (files leela-20261223-224502-*.bin)
+- time: 5.94 hours, 105.3 million positions per hour
+- licence: Leela Chess Zero training data, Open Database License (ODbL 1.0)
+job exit status: 0
