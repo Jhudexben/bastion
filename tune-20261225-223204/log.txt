@@ -1,0 +1,4 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+bench nodes 156548 time 277 nps 565155
+| SmallGateBase | 40 | 36.6 | -0.2 |
