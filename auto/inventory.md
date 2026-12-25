@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-25 22:42 UTC
+# Kaggle inventory 2026-12-25 22:43 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,6 +9,7 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
+,[Private Notebook],,2010-04-01 00:00:00,0
 ,[Private Notebook],,2010-04-01 00:00:00,0
 anietieben/bastion-20261225-0215-tune-n6,bastion-20261225-0215-tune-n6,Anietie Ben,2026-12-25 22:31:55.227000,0
 ,[Private Notebook],,2010-04-01 00:00:00,0
@@ -101,7 +102,6 @@ anietieben/bastion-20261121-1210-lichess,bastion-20261121-1210-lichess,Anietie B
 anietieben/bastion-20261121-1210-leela-convert,bastion-20261121-1210-leela-convert,Anietie Ben,2026-11-21 12:05:27.147000,0
 anietieben/bastion-20261118-0112-baseline-pure-p3,bastion-20261118-0112-baseline-pure-p3,Anietie Ben,2026-11-18 01:11:38.513000,0
 anietieben/bastion-20261118-0030-train-pure-flat,bastion-20261118-0030-train-pure-flat,Anietie Ben,2026-11-18 00:24:51.433000,0
-anietieben/bastion-20261118-0030-selfplay-pure,bastion-20261118-0030-selfplay-pure,Anietie Ben,2026-11-18 00:24:49.740000,0
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
