@@ -53,6 +53,7 @@ void Searcher::clearHistories() {
     std::memset(history, 0, sizeof(history));
 #ifdef EXP
     std::memset(contHist, 0, sizeof(contHist));
+    std::memset(counterMove, 0, sizeof(counterMove));
     std::memset(capHist, 0, sizeof(capHist));
     std::memset(corrPawn, 0, sizeof(corrPawn));
     std::memset(corrNonPawn, 0, sizeof(corrNonPawn));
@@ -65,12 +66,15 @@ void Searcher::clearHistories() {
 }
 
 #ifdef EXP
-// Sum of the continuation histories for the moves played one and two plies ago.
+// Sum of the continuation histories for the moves played 1, 2, 4 and 6 plies ago.
 int Searcher::contScore(int ply, int piece, int to) const {
     int v = 0;
-    for (int k = 1; k <= 2; k++) {
-        int p = stPiece[ply + 2 - k];
-        if (p >= 0) v += contHist[p][stTo[ply + 2 - k]][piece][to];
+    static const int ks[4] = {1, 2, 4, 6};
+    for (int k : ks) {
+        int j = ply + 2 - k;
+        if (j < 0) continue;
+        int p = stPiece[j];
+        if (p >= 0) v += contHist[p][stTo[j]][piece][to];
     }
     return v;
 }
@@ -150,6 +154,9 @@ bool Searcher::isRepetition(const Position& pos, int ply) const {
 
 void Searcher::scoreMoves(const Position& pos, MoveList& ml, Move ttMove, int ply, bool useCont) const {
     (void)useCont;
+    // The move that refuted the opponent's last move here (continuation killer).
+    const int cp = stPiece[ply + 1];
+    const Move cm = cp >= 0 ? counterMove[cp][stTo[ply + 1]] : MOVE_NONE;
     for (int i = 0; i < ml.n; i++) {
         Move m = ml.moves[i];
         int s;
@@ -167,6 +174,7 @@ void Searcher::scoreMoves(const Position& pos, MoveList& ml, Move ttMove, int pl
         }
         else if (m == killers[ply][0]) s = 900000;
         else if (m == killers[ply][1]) s = 800000;
+        else if (m == cm) s = 700000;
         else {
             s = history[pos.stm][moveFrom(m)][moveTo(m)];
 #ifdef EXP
@@ -501,7 +509,8 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
                     r = lmr[std::min(depth, 63)][std::min(legal, 63)];
                     if (pvNode) r--;
                     if (cutNode) r++;
-                    if (m == killers[ply][0] || m == killers[ply][1]) r--;
+                    if (m == killers[ply][0] || m == killers[ply][1]
+                        || (stPiece[ply + 1] >= 0 && m == counterMove[stPiece[ply + 1]][stTo[ply + 1]])) r--;
                     if (c.inCheck()) r--;
                     if (!improving) r++;
                     if (pos.thrDeltaOk && pos.thrDeltaCnt >= 28) r--;
@@ -548,6 +557,7 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
                 if (alpha >= beta) {
                     if (quiet) {
                         if (killers[ply][0] != m) { killers[ply][1] = killers[ply][0]; killers[ply][0] = m; }
+                        if (stPiece[ply + 1] >= 0) counterMove[stPiece[ply + 1]][stTo[ply + 1]] = m;
                         int bonus = std::min(depth * depth * 16, 2000);
                         auto update = [&](Move q, int b) {
                             int& h = history[pos.stm][moveFrom(q)][moveTo(q)];
@@ -558,9 +568,12 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
 #ifdef EXP
                         auto cont = [&](Move q, int b) {
                             int pc = pos.board[moveFrom(q)];
-                            for (int k = 1; k <= 2; k++) {
-                                int pp = stPiece[ply + 2 - k];
-                                if (pp >= 0) histUpdate(contHist[pp][stTo[ply + 2 - k]][pc][moveTo(q)], b);
+                            static const int ks[4] = {1, 2, 4, 6};
+                            for (int k : ks) {
+                                int j = ply + 2 - k;
+                                if (j < 0) continue;
+                                int pp = stPiece[j];
+                                if (pp >= 0) histUpdate(contHist[pp][stTo[j]][pc][moveTo(q)], b);
                             }
                         };
                         cont(m, bonus);

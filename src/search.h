@@ -83,6 +83,7 @@ private:
 #ifdef EXP
     // Search bundle added in 0.5 (on by default through -DEXP in the Makefile; passed SPRT).
     int16_t contHist[12][64][12][64];   // how well a quiet move did after a given earlier move
+    Move counterMove[12][64];           // the quiet move that refuted a given earlier move
     int16_t capHist[12][64][6];         // how well a capture did: moving piece, target square, victim
     int16_t corrPawn[2][16384];         // learned error of the static evaluation, by pawn structure
     int16_t corrNonPawn[2][2][16384];   // learned error by side's non-pawn piece configuration
