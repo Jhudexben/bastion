@@ -176,3 +176,15 @@ Status: `todo`, `testing`, `merged`, `shelved`, `rejected` (on reasoning, untest
   mask, 3,936 rows), THR2 int8 table, count-cancelled incremental threat updates, distilled small
   network with a learned uncertainty gate, CDR H512/H256 THR2 retrains, and ThrCorr (threat-delta
   correction history, off by default) queued for SPRT.
+- 2026-12-25: search-v2 move-ordering experiments (FixedNodes 20k, 400 games vs n6 each):
+  countermove table + continuation history at plies {1,2,4,6} together -61 Elo;
+  countermove alone -20; contHist {1,2,4,6} alone -16; all inconclusive-to-negative,
+  none merged. The sticky single-entry countermove and deeper continuation plies hurt;
+  the 0.5 bundle's ordering constants are co-adapted and do not accept additions cleanly.
+- 2026-12-25: BST5 pairwise cross-term output layer rejected: leela-pw (IB=1) nets
+  -21/-26/-46 and leela-n6pw (IB=8 fine-tune) -29/-60, all SPRT REJECTED timed vs n6.
+- 2026-12-25: cdr512->n6-arch distillation (leela-n6d, H512 IB8 HEADS=2, 3.0B positions,
+  val 0.00158): s250 -22 and s400 -6 per-node vs n6, s160 losing timed. The threat net's
+  edge does not compress into a plain net; cdr512 stack itself loses timed to n6
+  (~1.8x slower eval, -100/-156 SPRT). Threat-net path stays parked unless eval gets
+  much faster.
