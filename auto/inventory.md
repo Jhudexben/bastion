@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-25 22:29 UTC
+# Kaggle inventory 2026-12-25 22:31 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,6 +9,7 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
+anietieben/bastion-20261225-0215-tune-n6,bastion-20261225-0215-tune-n6,Anietie Ben,2026-12-25 22:31:53.020000,0
 ,[Private Notebook],,2010-04-01 00:00:00,0
 anietieben/bastion-20261225-0100-net-test-n6d,bastion-20261225-0100-net-test-n6d,Anietie Ben,2026-12-25 21:28:42.067000,0
 anietieben/bastion-20261224-0100-train-distill-n6d,bastion-20261224-0100-train-distill-n6d,Anietie Ben,2026-12-24 13:59:17.613000,0
@@ -101,7 +102,6 @@ anietieben/bastion-20261118-0112-baseline-pure-p3,bastion-20261118-0112-baseline
 anietieben/bastion-20261118-0030-train-pure-flat,bastion-20261118-0030-train-pure-flat,Anietie Ben,2026-11-18 00:24:51.433000,0
 anietieben/bastion-20261118-0030-selfplay-pure,bastion-20261118-0030-selfplay-pure,Anietie Ben,2026-11-18 00:24:49.740000,0
 anietieben/bastion-20261118-0030-lichess,bastion-20261118-0030-lichess,Anietie Ben,2026-11-18 00:24:47.977000,0
-anietieben/bastion-20261118-0030-baseline-v07,bastion-20261118-0030-baseline-v07,Anietie Ben,2026-11-18 00:24:45.810000,0
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
@@ -123,6 +123,7 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
+anietieben/bastion-20261225-0215-tune-n6: QUEUED
 anietieben/bastion-20261225-0100-net-test-n6d: RUNNING
 anietieben/bastion-20261224-0100-train-distill-n6d: COMPLETE
 anietieben/bastion-20261224-0015-net-test-n6pw: COMPLETE
@@ -137,4 +138,3 @@ anietieben/bastion-20261223-1500-sprt-search-upgrades-n6: COMPLETE
 anietieben/bastion-20261223-1400-train-pairwise512: COMPLETE
 anietieben/bastion-20261223-1300-branch-check-path-b: CANCEL_ACKNOWLEDGED
 anietieben/bastion-20261223-1200-train-distill-small128-cdr51: COMPLETE
-anietieben/bastion-20261223-0930-sprt-search-speed-n6: COMPLETE
