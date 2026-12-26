@@ -1,0 +1,54 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+tar training-run2-test91-20261224-0817.tar: total 265,770 positions
+tar training-run2-test91-20261224-0917.tar: total 543,248 positions
+tar training-run2-test91-20261224-1017.tar: total 660,938 positions
+tar training-run2-test91-20261224-1117.tar: total 860,172 positions
+tar training-run2-test91-20261224-1217.tar: total 1,086,494 positions
+tar training-run2-test91-20261224-1317.tar: total 1,351,996 positions
+tar training-run2-test91-20261224-1417.tar: total 1,618,319 positions
+tar training-run2-test91-20261224-1517.tar: total 1,857,289 positions
+tar training-run2-test91-20261224-1617.tar: total 2,092,677 positions
+tar training-run2-test91-20261224-1717.tar: total 2,327,412 positions
+tar training-run2-test91-20261224-1817.tar: total 2,563,169 positions
+tar training-run2-test91-20261224-1917.tar: total 2,796,582 positions
+tar training-run2-test91-20261224-2017.tar: total 3,037,702 positions
+tar training-run2-test91-20261224-2117.tar: total 3,294,003 positions
+tar training-run2-test91-20261224-2217.tar: total 3,563,855 positions
+tar training-run2-test91-20261224-2317.tar: total 3,808,693 positions
+tar training-run2-test91-20261225-0017.tar: total 4,066,699 positions
+tar training-run2-test91-20261225-0117.tar: total 4,320,516 positions
+tar training-run2-test91-20261225-0217.tar: total 4,390,313 positions
+tar training-run2-test91-20261225-0317.tar: total 4,550,941 positions
+tar training-run2-test91-20261225-0417.tar: total 4,751,972 positions
+tar training-run2-test91-20261225-0517.tar: total 4,978,853 positions
+tar training-run2-test91-20261225-0617.tar: total 5,215,588 positions
+tar training-run2-test91-20261225-0717.tar: total 5,454,499 positions
+tar training-run2-test91-20261225-0817.tar: total 5,704,703 positions
+tar training-run2-test91-20261225-0917.tar: total 5,963,633 positions
+tar training-run2-test91-20261225-1017.tar: total 6,223,800 positions
+tar training-run2-test91-20261225-1117.tar: total 6,477,698 positions
+tar training-run2-test91-20261225-1217.tar: total 6,758,655 positions
+tar training-run2-test91-20261225-1317.tar: total 7,043,248 positions
+tar training-run2-test91-20261225-1417.tar: total 7,302,065 positions
+tar training-run2-test91-20261225-1517.tar: total 7,543,288 positions
+tar training-run2-test91-20261225-1617.tar: total 7,775,934 positions
+tar training-run2-test91-20261225-1717.tar: total 7,990,850 positions
+tar training-run2-test91-20261225-1817.tar: total 8,113,642 positions
+tar training-run2-test91-20261225-1917.tar: total 8,221,037 positions
+tar training-run2-test91-20261225-2017.tar: total 8,368,988 positions
+tar training-run2-test91-20261225-2117.tar: total 8,529,583 positions
+tar training-run2-test91-20261225-2217.tar: total 8,725,813 positions
+tar training-run2-test91-20261225-2317.tar: total 8,924,581 positions
+saved /tmp/bastion/results/policy_distill-20261226-000345/bastion.policy from 8,924,581 positions
+A vs B: +202 =1022 -212  score 49.7% over 1436 games
+Elo difference: -2  (95% interval -12 to +7)
+SPRT [0.0, 10.0]: LLR -3.06 (accept above +2.94, reject below -2.94)
+SPRT verdict: REJECTED
+# Policy distill SPRT 20261226-000345 (feat/dataset-and-policy at 10+0.1)
+
+- Distill: saved /tmp/bastion/results/policy_distill-20261226-000345/bastion.policy from 8,924,581 positions
+- Result: +202 =1022 -212  score 49.7% over 1436 games
+- Elo difference: -2  (95% interval -12 to +7)
+- Verdict: REJECTED
+job exit status: 0
