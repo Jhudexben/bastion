@@ -1,4 +1,4 @@
-# Kaggle inventory 2026-12-26 00:03 UTC
+# Kaggle inventory 2026-12-26 01:01 UTC
 
 ## Notebooks
 ref,title,author,lastRunTime,totalVotes
@@ -9,7 +9,8 @@ anietieben/notebook74317f5e52,notebook74317f5e52,Anietie Ben,2026-11-14 17:39:44
 anietieben/notebook0d6f5b4536,notebook0d6f5b4536,Anietie Ben,2026-11-14 11:43:34.710000,0
 anietieben/notebook94f8fcae5b,notebook94f8fcae5b,Anietie Ben,2026-11-13 07:02:59.723000,0
 anietieben/notebook411822b477,notebook411822b477,Anietie Ben,2026-11-14 08:21:14.617000,0
-anietieben/bastion-20261225-0315-policy-distill-full,bastion-20261225-0315-policy-distill-full,Anietie Ben,2026-12-26 00:03:34.523000,0
+anietieben/bastion-20261225-1200-sprt-avx512-nnue,bastion-20261225-1200-sprt-avx512-nnue,Anietie Ben,2026-12-26 01:01:13.790000,0
+anietieben/bastion-20261225-0315-policy-distill-full,bastion-20261225-0315-policy-distill-full,Anietie Ben,2026-12-26 00:03:36.617000,0
 anietieben/bastion-20261225-0300-sprt-pathb-h256-gate-vs-n6,bastion-20261225-0300-sprt-pathb-h256-gate-vs-n6,Anietie Ben,2026-12-25 23:52:25.110000,0
 ,[Private Notebook],,2010-04-01 00:00:00,0
 ,[Private Notebook],,2010-04-01 00:00:00,0
@@ -101,7 +102,6 @@ anietieben/bastion-20261121-1212-selfplay-pure-p3-b,bastion-20261121-1212-selfpl
 anietieben/bastion-20261121-1210-tune,bastion-20261121-1210-tune,Anietie Ben,2026-11-21 12:05:32.833000,0
 anietieben/bastion-20261121-1210-selfplay-pure-p3-a,bastion-20261121-1210-selfplay-pure-p3-a,Anietie Ben,2026-11-21 12:05:31.557000,0
 anietieben/bastion-20261121-1210-lichess,bastion-20261121-1210-lichess,Anietie Ben,2026-11-21 12:05:30.073000,0
-anietieben/bastion-20261121-1210-leela-convert,bastion-20261121-1210-leela-convert,Anietie Ben,2026-11-21 12:05:27.147000,0
 
 ## Datasets
 ref,title,size,lastUpdated,downloadCount,voteCount,usabilityRating
@@ -123,8 +123,9 @@ anietieben/gga-stack-dev,gga-stack-dev,77888,2026-12-07 01:22:27.110000,0,0,0.0
 anietieben/bastion-leela,Bastion Leela,474677949,2026-11-14 02:28:57.447000,0,0,0.1875
 
 ## Status of recent Bastion runs
+anietieben/bastion-20261225-1200-sprt-avx512-nnue: RUNNING
 anietieben/bastion-20261225-0315-policy-distill-full: RUNNING
-anietieben/bastion-20261225-0300-sprt-pathb-h256-gate-vs-n6: RUNNING
+anietieben/bastion-20261225-0300-sprt-pathb-h256-gate-vs-n6: COMPLETE
 anietieben/bastion-20261225-0215-tune-n6: RUNNING
 anietieben/bastion-20261225-0100-net-test-n6d: COMPLETE
 anietieben/bastion-20261224-0100-train-distill-n6d: COMPLETE
@@ -137,4 +138,3 @@ anietieben/bastion-20261223-2255-sprt-pathb-cdr512-smalle-vs: COMPLETE
 anietieben/bastion-20261223-2255-net-test-pairwise: COMPLETE
 anietieben/bastion-20261223-1800-net-test-pairwise: COMPLETE
 anietieben/bastion-20261223-1500-sprt-search-upgrades-n6: COMPLETE
-anietieben/bastion-20261223-1400-train-pairwise512: COMPLETE
