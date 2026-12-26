@@ -53,6 +53,7 @@ void Searcher::clearHistories() {
     std::memset(history, 0, sizeof(history));
 #ifdef EXP
     std::memset(contHist, 0, sizeof(contHist));
+    std::memset(pawnHist, 0, sizeof(pawnHist));
     std::memset(capHist, 0, sizeof(capHist));
     std::memset(corrPawn, 0, sizeof(corrPawn));
     std::memset(corrNonPawn, 0, sizeof(corrNonPawn));
@@ -171,6 +172,7 @@ void Searcher::scoreMoves(const Position& pos, MoveList& ml, Move ttMove, int pl
             s = history[pos.stm][moveFrom(m)][moveTo(m)];
 #ifdef EXP
             if (useCont) s += contScore(ply, pos.board[moveFrom(m)], moveTo(m));
+            s += pawnHist[(pos.pawnKey >> 50) & 4095][pos.board[moveFrom(m)]][moveTo(m)] / 4;
 #endif
         }
         ml.scores[i] = s;
@@ -478,6 +480,11 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
             else if (sBeta >= beta) return sBeta;      // several moves beat beta: cut off now
             else if (ttScore >= beta) ext = -1;        // the hash move is not special: search it less
         }
+        // Eval-instability extension: an exact hash score that disagrees sharply with the
+        // corrected static evaluation marks a position the net misjudges; verify deeper.
+        if (ext == 0 && !root && m == ttMove && depth >= 6 && ply < 2 * rootDepth
+            && ttFlag == 1 && std::abs(ttScore) < MATE_BOUND
+            && std::abs(ttScore - staticEval) > 350) ext = 1;
 #endif
 
         Position c(pos, Position::LazyTag{});
@@ -565,6 +572,11 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
                         };
                         cont(m, bonus);
                         for (int q = 0; q < nQuiets; q++) cont(quiets[q], -bonus);
+                        auto pawnUpd = [&](Move q, int b) {
+                            histUpdate(pawnHist[(pos.pawnKey >> 50) & 4095][pos.board[moveFrom(q)]][moveTo(q)], b);
+                        };
+                        pawnUpd(m, bonus);
+                        for (int q = 0; q < nQuiets; q++) pawnUpd(quiets[q], -bonus);
 #endif
                     }
 #ifdef EXP
