@@ -1,23 +1,23 @@
-rounds so far: 2292 (4584 games)
+rounds so far: 2672 (5344 games)
 | Constant | Start | Now | Change in steps |
 |---|---|---|---|
-| EvalScale | 100 | 57.1 | -5.4 |
-| RfpMargin | 75 | 34.3 | -4.1 |
-| FutBase | 90 | 115.7 | +2.1 |
-| FutMul | 80 | 34.3 | -4.6 |
-| SeeQuiet | 60 | 60.6 | +0.1 |
-| SeeCap | 30 | 33.8 | +0.8 |
-| LmrBase | 75 | 76.9 | +0.2 |
-| LmrDiv | 225 | 229.4 | +0.3 |
-| HistDiv | 9000 | 9290.2 | +0.4 |
-| SeMul | 32 | 15.3 | -3.3 |
-| AspDelta | 25 | 13.4 | -2.9 |
-| QsDelta | 200 | 145.4 | -2.2 |
-| CorrDiv | 256 | 117.1 | -4.6 |
-| ThrCorr | 0 | 74.2 | +3.0 |
-| DrawAversion | 0 | 0.6 | +0.1 |
-| UncertK | 0 | 7.5 | +0.4 |
-| SmallGateMargin | 180 | 207.8 | +1.4 |
-| SmallGateBase | 40 | 6.4 | -1.7 |
-| SmallGateK | 150 | 239.1 | +3.6 |
-options: EvalScale=57,RfpMargin=34,FutBase=116,FutMul=34,SeeQuiet=61,SeeCap=34,LmrBase=77,LmrDiv=229,HistDiv=9290,SeMul=15,AspDelta=13,QsDelta=145,CorrDiv=117,ThrCorr=74,DrawAversion=1,UncertK=7,SmallGateMargin=208,SmallGateBase=6,SmallGateK=239
+| EvalScale | 100 | 62.0 | -4.7 |
+| RfpMargin | 75 | 33.6 | -4.1 |
+| FutBase | 90 | 127.1 | +3.1 |
+| FutMul | 80 | 41.7 | -3.8 |
+| SeeQuiet | 60 | 56.4 | -0.4 |
+| SeeCap | 30 | 36.9 | +1.4 |
+| LmrBase | 75 | 92.6 | +2.2 |
+| LmrDiv | 225 | 253.1 | +1.9 |
+| HistDiv | 9000 | 9115.4 | +0.1 |
+| SeMul | 32 | 17.3 | -2.9 |
+| AspDelta | 25 | 13.5 | -2.9 |
+| QsDelta | 200 | 140.3 | -2.4 |
+| CorrDiv | 256 | 113.9 | -4.7 |
+| ThrCorr | 0 | 82.2 | +3.3 |
+| DrawAversion | 0 | 0.3 | +0.1 |
+| UncertK | 0 | 0.0 | +0.0 |
+| SmallGateMargin | 180 | 195.1 | +0.8 |
+| SmallGateBase | 40 | 8.2 | -1.6 |
+| SmallGateK | 150 | 254.7 | +4.2 |
+options: EvalScale=62,RfpMargin=34,FutBase=127,FutMul=42,SeeQuiet=56,SeeCap=37,LmrBase=93,LmrDiv=253,HistDiv=9115,SeMul=17,AspDelta=13,QsDelta=140,CorrDiv=114,ThrCorr=82,DrawAversion=0,UncertK=0,SmallGateMargin=195,SmallGateBase=8,SmallGateK=255
