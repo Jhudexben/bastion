@@ -4,8 +4,16 @@
 #include <cstdio>
 #include <cstring>
 #include <vector>
-#ifdef __AVX2__
+#if defined(__x86_64__) || defined(__i386__)
 #include <immintrin.h>
+#endif
+
+#if defined(__GNUC__) && (defined(__x86_64__) || defined(__i386__))
+#define NNUE_X86 1
+static inline bool cpuAvx512() {
+    static const bool v = __builtin_cpu_supports("avx512f") && __builtin_cpu_supports("avx512bw");
+    return v;
+}
 #endif
 
 namespace NN {
@@ -138,8 +146,43 @@ static inline int feature(int view, int key, int piece, int sq) {
 // bucket the totals of the last position seen there, with its pieces, and only apply the
 // difference (an "accumulator cache"). The result is identical; only the cost changes.
 
+#ifdef NNUE_X86
+__attribute__((target("avx512f,avx512bw")))
+static inline void addRow512(int16_t* out, const int16_t* w, int n) {
+    for (int i = 0; i < n; i += 32) {
+        __m512i v = _mm512_loadu_si512((const __m512i*)(out + i));
+        __m512i d = _mm512_loadu_si512((const __m512i*)(w + i));
+        _mm512_storeu_si512((__m512i*)(out + i), _mm512_add_epi16(v, d));
+    }
+}
+__attribute__((target("avx512f,avx512bw")))
+static inline void subRow512(int16_t* out, const int16_t* w, int n) {
+    for (int i = 0; i < n; i += 32) {
+        __m512i v = _mm512_loadu_si512((const __m512i*)(out + i));
+        __m512i d = _mm512_loadu_si512((const __m512i*)(w + i));
+        _mm512_storeu_si512((__m512i*)(out + i), _mm512_sub_epi16(v, d));
+    }
+}
+__attribute__((target("avx512f,avx512bw")))
+static inline void applyRows512(int16_t* out, const int16_t* in,
+                                const int16_t* a0, const int16_t* a1,
+                                const int16_t* s0, const int16_t* s1, int n) {
+    for (int i = 0; i < n; i += 32) {
+        __m512i v = _mm512_loadu_si512((const __m512i*)(in + i));
+        v = _mm512_add_epi16(v, _mm512_loadu_si512((const __m512i*)(a0 + i)));
+        v = _mm512_add_epi16(v, _mm512_loadu_si512((const __m512i*)(a1 + i)));
+        v = _mm512_sub_epi16(v, _mm512_loadu_si512((const __m512i*)(s0 + i)));
+        v = _mm512_sub_epi16(v, _mm512_loadu_si512((const __m512i*)(s1 + i)));
+        _mm512_storeu_si512((__m512i*)(out + i), v);
+    }
+}
+#endif
+
 static inline void addRow(int16_t* out, const int16_t* w) {
     int i = 0;
+#ifdef NNUE_X86
+    if (cpuAvx512() && !(hidden & 31)) { addRow512(out, w, hidden); return; }
+#endif
 #ifdef __AVX2__
     for (; i + 16 <= hidden; i += 16) {
         __m256i v = _mm256_loadu_si256((const __m256i*)(out + i));
@@ -152,6 +195,9 @@ static inline void addRow(int16_t* out, const int16_t* w) {
 
 static inline void subRow(int16_t* out, const int16_t* w) {
     int i = 0;
+#ifdef NNUE_X86
+    if (cpuAvx512() && !(hidden & 31)) { subRow512(out, w, hidden); return; }
+#endif
 #ifdef __AVX2__
     for (; i + 16 <= hidden; i += 16) {
         __m256i v = _mm256_loadu_si256((const __m256i*)(out + i));
@@ -197,6 +243,12 @@ void apply(Accumulator& dst, const Accumulator& src, int view, int kingSq,
     int16_t* out = dst.v[view];
     const int16_t *a0 = row[0], *a1 = row[1], *s0 = row[2], *s1 = row[3];
     int i = 0;
+#ifdef NNUE_X86
+    if (cpuAvx512() && !(hidden & 31)) {
+        applyRows512(out, in, a0, a1, s0, s1, hidden);
+        return;
+    }
+#endif
 #ifdef __AVX2__
     for (; i + 16 <= hidden; i += 16) {
         __m256i v = _mm256_loadu_si256((const __m256i*)(in + i));
@@ -247,6 +299,35 @@ int evaluateHead(const Accumulator& acc, const int16_t tacc[2][MAX_HIDDEN], int 
     return outputOfT<int16_t>(acc, tacc, tscale, stm, W2H[head][k], B2H[head][k]);
 }
 
+#ifdef NNUE_X86
+// 32 neurons per step. Same integer math as the AVX2 path, so results are
+// bit-identical; 16 i32 lanes are emptied into the 64-bit total every 1024
+// neurons to keep the same overflow bound the AVX2 path relies on.
+__attribute__((target("avx512f,avx512bw")))
+static int64_t outputSum512(const int16_t* us, const int16_t* them, const int16_t* w, int n) {
+    const __m512i zero = _mm512_setzero_si512(), qa = _mm512_set1_epi16(QA);
+    __m512i acc32 = _mm512_setzero_si512();
+    int64_t sum = 0;
+    int32_t lanes[16];
+    for (int i = 0; i < n; i += 32) {
+        if (i && (i & 1023) == 0) {
+            _mm512_storeu_si512((__m512i*)lanes, acc32);
+            for (int k = 0; k < 16; k++) sum += lanes[k];
+            acc32 = _mm512_setzero_si512();
+        }
+        __m512i a = _mm512_min_epi16(_mm512_max_epi16(_mm512_loadu_si512((const __m512i*)(us + i)), zero), qa);
+        __m512i b = _mm512_min_epi16(_mm512_max_epi16(_mm512_loadu_si512((const __m512i*)(them + i)), zero), qa);
+        __m512i wa = _mm512_loadu_si512((const __m512i*)(w + i));
+        __m512i wb = _mm512_loadu_si512((const __m512i*)(w + n + i));
+        acc32 = _mm512_add_epi32(acc32, _mm512_madd_epi16(_mm512_mullo_epi16(a, wa), a));
+        acc32 = _mm512_add_epi32(acc32, _mm512_madd_epi16(_mm512_mullo_epi16(b, wb), b));
+    }
+    _mm512_storeu_si512((__m512i*)lanes, acc32);
+    for (int k = 0; k < 16; k++) sum += lanes[k];
+    return sum;
+}
+#endif
+
 // T is the element type of tacc: int32_t for THR1 files, int16_t for THR2.
 template <typename T>
 static int outputOfT(const Accumulator& acc, const T (*tacc)[MAX_HIDDEN], int tscale, int stm, const int16_t* w, int32_t bias,
@@ -257,6 +338,12 @@ static int outputOfT(const Accumulator& acc, const T (*tacc)[MAX_HIDDEN], int ts
     const T* tthem = tacc ? tacc[stm ^ 1] : nullptr;
     int64_t sum = 0;
     int i = 0;
+#ifdef NNUE_X86
+    if (!tacc && !wx && !(hidden & 31) && cpuAvx512()) {
+        int64_t s512 = outputSum512(us, them, w, hidden);
+        return int((s512 / QA + bias) * outScale / (QA * QB));
+    }
+#endif
 #ifdef __AVX2__
     // 16 neurons at a time. v is clamped to 0..255 and |w| <= 127, so v*w fits in 16 bits;
     // madd then forms (v*w)*v and adds neighbours into 32-bit lanes. With at most 512
