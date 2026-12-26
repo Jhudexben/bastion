@@ -1,0 +1,95 @@
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+g++ -O3 -std=c++17 -march=native -DNDEBUG -DEXP -DTM_NEW -Wall -Wextra -pthread  src/main.cpp src/bitboard.cpp src/position.cpp src/eval.cpp src/search.cpp src/nnue.cpp src/smallnn.cpp src/tune.cpp src/threatnet.cpp src/threats.cpp  -o bastion
+cp nets/bastion-n6.nnue bastion.nnue
+=== Base (main) bench ===
+bench nodes 156548 time 267 nps 586322
+=== Candidate (feat/avx512-nnue) bench ===
+bench nodes 156548 time 294 nps 532476
+progress: 20 games (3m36s): +5 =12 -3 score 55.0%
+progress: 40 games (6m49s): +8 =25 -7 score 51.2%
+progress: 60 games (10m17s): +10 =41 -9 score 50.8%
+progress: 80 games (13m46s): +16 =54 -10 score 53.8%
+progress: 100 games (17m00s): +19 =70 -11 score 54.0%
+progress: 120 games (20m04s): +22 =83 -15 score 52.9%
+progress: 140 games (23m18s): +27 =95 -18 score 53.2%
+progress: 160 games (26m21s): +29 =111 -20 score 52.8%
+progress: 180 games (29m39s): +34 =124 -22 score 53.3%
+progress: 200 games (33m05s): +36 =138 -26 score 52.5%
+progress: 220 games (35m58s): +38 =156 -26 score 52.7%
+progress: 240 games (39m06s): +40 =169 -31 score 51.9%
+progress: 260 games (42m19s): +43 =183 -34 score 51.7%
+progress: 280 games (45m41s): +47 =197 -36 score 52.0%
+progress: 300 games (48m49s): +49 =210 -41 score 51.3%
+progress: 320 games (51m46s): +54 =223 -43 score 51.7%
+progress: 340 games (55m10s): +54 =239 -47 score 51.0%
+progress: 360 games (58m14s): +59 =252 -49 score 51.4%
+progress: 380 games (61m45s): +62 =267 -51 score 51.4%
+progress: 400 games (65m09s): +64 =284 -52 score 51.5%
+progress: 420 games (68m44s): +69 =297 -54 score 51.8%
+progress: 440 games (71m34s): +74 =310 -56 score 52.0%
+progress: 460 games (74m49s): +77 =323 -60 score 51.8%
+progress: 480 games (77m48s): +79 =338 -63 score 51.7%
+progress: 500 games (81m24s): +81 =352 -67 score 51.4%
+progress: 520 games (84m37s): +85 =367 -68 score 51.6%
+progress: 540 games (88m15s): +88 =381 -71 score 51.6%
+progress: 560 games (91m56s): +88 =395 -77 score 51.0%
+progress: 580 games (95m11s): +92 =408 -80 score 51.0%
+progress: 600 games (98m12s): +94 =425 -81 score 51.1%
+progress: 620 games (101m24s): +98 =441 -81 score 51.4%
+progress: 640 games (104m29s): +100 =457 -83 score 51.3%
+progress: 660 games (107m35s): +100 =473 -87 score 51.0%
+progress: 680 games (110m32s): +101 =490 -89 score 50.9%
+progress: 700 games (113m44s): +103 =507 -90 score 50.9%
+progress: 720 games (116m23s): +104 =524 -92 score 50.8%
+progress: 740 games (119m35s): +105 =540 -95 score 50.7%
+progress: 760 games (123m10s): +109 =553 -98 score 50.7%
+progress: 780 games (126m19s): +112 =567 -101 score 50.7%
+progress: 800 games (129m31s): +116 =582 -102 score 50.9%
+progress: 820 games (132m51s): +118 =598 -104 score 50.9%
+progress: 840 games (135m58s): +122 =612 -106 score 51.0%
+progress: 860 games (139m12s): +124 =625 -111 score 50.8%
+progress: 880 games (142m24s): +125 =641 -114 score 50.6%
+progress: 900 games (145m46s): +128 =654 -118 score 50.6%
+progress: 920 games (148m43s): +131 =667 -122 score 50.5%
+progress: 940 games (152m09s): +132 =683 -125 score 50.4%
+progress: 960 games (155m44s): +134 =700 -126 score 50.4%
+progress: 980 games (159m13s): +141 =711 -128 score 50.7%
+progress: 1000 games (162m36s): +144 =726 -130 score 50.7%
+progress: 1020 games (165m42s): +145 =741 -134 score 50.5%
+progress: 1040 games (169m21s): +149 =754 -137 score 50.6%
+progress: 1060 games (172m26s): +152 =767 -141 score 50.5%
+progress: 1080 games (175m36s): +153 =783 -144 score 50.4%
+progress: 1100 games (178m40s): +158 =794 -148 score 50.5%
+progress: 1120 games (181m46s): +161 =807 -152 score 50.4%
+progress: 1140 games (185m04s): +164 =822 -154 score 50.4%
+progress: 1160 games (188m01s): +164 =842 -154 score 50.4%
+progress: 1180 games (191m11s): +164 =860 -156 score 50.3%
+progress: 1200 games (194m43s): +165 =878 -157 score 50.3%
+progress: 1220 games (197m58s): +167 =893 -160 score 50.3%
+progress: 1240 games (201m24s): +170 =908 -162 score 50.3%
+progress: 1260 games (204m35s): +172 =923 -165 score 50.3%
+progress: 1280 games (207m23s): +173 =940 -167 score 50.2%
+progress: 1300 games (210m59s): +175 =957 -168 score 50.3%
+progress: 1320 games (214m29s): +175 =976 -169 score 50.2%
+progress: 1340 games (217m58s): +178 =989 -173 score 50.2%
+progress: 1360 games (220m51s): +181 =1005 -174 score 50.3%
+progress: 1380 games (224m21s): +183 =1020 -177 score 50.2%
+progress: 1400 games (227m39s): +189 =1031 -180 score 50.3%
+progress: 1420 games (230m51s): +189 =1048 -183 score 50.2%
+progress: 1440 games (234m13s): +190 =1064 -186 score 50.1%
+progress: 1460 games (237m40s): +194 =1075 -191 score 50.1%
+progress: 1480 games (240m35s): +196 =1091 -193 score 50.1%
+progress: 1500 games (244m03s): +198 =1106 -196 score 50.1%
+progress: 1520 games (247m12s): +198 =1122 -200 score 49.9%
+progress: 1540 games (250m44s): +200 =1137 -203 score 49.9%
+A vs B: +200 =1139 -205  score 49.8% over 1544 games
+Elo difference: -1  (95% interval -10 to +8)
+SPRT [0.0, 10.0]: LLR -2.99 (accept above +2.94, reject below -2.94)
+SPRT verdict: REJECTED
+# Branch SPRT 20261226-010120 (feat/avx512-nnue vs main at 10+0.1)
+
+- Result: +200 =1139 -205  score 49.8% over 1544 games
+- Elo difference: -1  (95% interval -10 to +8)
+- Verdict: REJECTED
+job exit status: 0
