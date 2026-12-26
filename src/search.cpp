@@ -1,6 +1,7 @@
 // Bastion chess engine - alpha-beta search
 #include "search.h"
 #include "eval.h"
+#include "syzygy.h"
 #include "tune.h"
 #include <algorithm>
 #include <cmath>
@@ -422,6 +423,33 @@ int Searcher::search(const Position& pos, int alpha, int beta, int depth, int pl
     MoveList ml;
     genMoves(pos, ml, false);
     scoreMoves(pos, ml, ttMove, ply);
+
+    // Tablebase move ordering at the root: when DTZ is available, order moves
+    // by the child's DTZ. Winning: fastest conversion first, then draws, then
+    // losses. Losing: draws first, then longest resistance, then getting mated.
+    if (root) {
+        int rootDtz;
+        if (TB::probeDTZ(pos, rootDtz) && rootDtz != 0) {
+            const bool winning = rootDtz > 0;
+            for (int i = 0; i < ml.n; i++) {
+                Position c(pos, Position::LazyTag{});
+                int cd = 0;
+                if (!c.makeMove(ml.moves[i]) || !TB::probeDTZ(c, cd)) {
+                    ml.scores[i] = winning ? -1000000 : 200000;
+                    continue;
+                }
+                if (winning) {
+                    if (cd < 0)      ml.scores[i] = 100000 + cd;  // opponent losing: -1 beats -30
+                    else if (cd == 0) ml.scores[i] = 50000;      // draw
+                    else             ml.scores[i] = cd;          // opponent winning
+                } else {
+                    if (cd == 0)      ml.scores[i] = 100000;     // escape to a draw
+                    else if (cd > 0)  ml.scores[i] = 50000 + cd; // larger dtz = longer resistance
+                    else             ml.scores[i] = cd;          // we would be winning: rare
+                }
+            }
+        }
+    }
 
     int best = -INF, legal = 0, origAlpha = alpha;
     Move bestMove = MOVE_NONE;
