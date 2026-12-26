@@ -3,6 +3,7 @@
 #include "search.h"
 #include "smallnn.h"
 #include "threatnet.h"
+#include "syzygy.h"
 #include "tune.h"
 #include <algorithm>
 #include <chrono>
@@ -463,6 +464,7 @@ int main(int argc, char** argv) {
             std::cout
                       << "\noption name EvalFile type string default <none>"
                       << "\noption name SmallEvalFile type string default <none>"
+                      << "\noption name SyzygyPath type string default <none>"
                       << "\nuciok" << std::endl;
         } else if (cmd == "isready") {
             std::cout << "readyok" << std::endl;
@@ -499,6 +501,12 @@ int main(int argc, char** argv) {
                 bumpEvalCache();
                 pos.setFen(fen);
                 std::cout << "info string " << (ok ? "network loaded" : "could not load network") << std::endl;
+            }
+            else if (name == "SyzygyPath") {
+                stopSearch();
+                if (value != "<none>" && !value.empty()) TB::setPath(value);
+                std::cout << "info string syzygy " << (TB::ready() ? "ready" : "no tables")
+                          << " max " << TB::maxPieces() << " pieces" << std::endl;
             }
             else if (name == "SmallEvalFile") {
                 stopSearch();
@@ -538,6 +546,11 @@ int main(int argc, char** argv) {
             stopSearch();
         } else if (cmd == "eval") {
             std::cout << "eval " << evaluate(pos) << " cp (side to move)" << std::endl;
+        } else if (cmd == "tbprobe") {
+            std::string f;
+            std::getline(ss, f);
+            if (!f.empty() && f[0] == ' ') f.erase(0, 1);
+            TB::probeFen(f.empty() ? pos.fen() : f);
         } else if (cmd == "sealed") {
             std::cout << "sealed " << (isSealed(pos) ? "true (proven draw)" : "false") << std::endl;
         } else if (cmd == "fen") {

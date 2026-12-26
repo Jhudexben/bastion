@@ -2,6 +2,7 @@
 // The hand-written evaluation is a placeholder until the NNUE network replaces it.
 #include "eval.h"
 #include "threatnet.h"
+#include "syzygy.h"
 #include <atomic>
 #include <cmath>
 #include "tune.h"
@@ -192,6 +193,10 @@ static inline int scaleDraw(const Position& pos, int s) {
 int evaluate(const Position& pos, int alpha, int beta, bool* usedFast, int gateDepth) {
     if (usedFast) *usedFast = false;
     LastUncert = 0;
+    {
+        int tbScore;
+        if (TB::probeScore(pos, tbScore)) return tbScore;
+    }
     if (Variant) {
         if (!NN::loaded) return variantBonus(pos);
         int s = ThreatNet::evaluate(pos);
